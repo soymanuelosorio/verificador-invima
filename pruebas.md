@@ -1,6 +1,6 @@
 # Pruebas con datos reales
 
-Salida tal cual de `python verificar.py`, corrida contra la API el **14 de diciembre de 2026**.
+Salida tal cual de `python verificar.py`, corrida contra las APIs el **14 de diciembre de 2026**.
 Sin colores (`--sin-color`) para que se lea igual en cualquier terminal y en GitHub.
 
 ## 1. Producto sin registro conocido
@@ -17,7 +17,7 @@ CONSULTA  rodillera con soporte metalico ref 3129
 ==============================================================================
 
 POR QUÉ
-  · Hay 6 registros parecidos en la categoría (ver candidatos), pero ninguno
+  · Hay 7 registros parecidos en la categoría (ver candidatos), pero ninguno
     se puede confirmar como este producto: no coincide el nombre completo, ni
     la marca, ni la referencia.
   · La categoría DISPOSITIVO MÉDICO exige registro sanitario. Sin un registro
@@ -25,7 +25,7 @@ POR QUÉ
 
 CATEGORÍA   DISPOSITIVO MÉDICO · requiere registro sanitario · señal: rodillera
 
-CANDIDATOS (5 de 6)
+CANDIDATOS (5 de 7)
   1. INVIMA 2022DM-0026318   Vigente   vence 2032-12-29   MEDI VARIC PRODUCTS S.A.S
       DISPOSITIVOS MÉDICOS ORTOPÉDICOS LÍNEA BLANDA PARA MIEMBROS INFERIORES Y
       SUPERIORES: EN LAS REFRENCIAS 1.PANTORILLA, 2.MUSLERA,3. ANILLO
@@ -33,22 +33,22 @@ CANDIDATOS (5 de 6)
       ABIERTA UNIVE
       MEDICO QUIRURGICOS · FABRICAR Y VENDER · parcial (2/3 términos)
 
-  2. INVIMA 2015DM-0012731   Vencido   vence 2025-03-27   BSN MEDICAL LTDA
+  2. INVIMA 2017DM-0016695   Vigente   vence 2027-08-18   ZORAIDA JUDITH GRISALES BLANDON
+      ORTESIS DE MIENBROS SUPERIORES E INFERIORES BLANDOS - SOPORTES
+      ORTOPEDICOS DE LINEA BLANDA
+      MEDICO QUIRURGICOS · FABRICAR Y VENDER · parcial (2/3 términos)
+
+  3. INVIMA 2015DM-0012731   Vencido   vence 2025-03-27   BSN MEDICAL LTDA
       ACTIMOVE GENUVITAL - OPEN PATELLA - SOPORTE ORTOPÉDICO RODILLERA CON
       RÓTULA ABIERTA - ACTIMOVE®
       MEDICO QUIRURGICOS · IMPORTAR Y VENDER · parcial (2/3 términos)
 
-  3. INVIMA 2015DM-0012725   Vencido   vence 2025-03-27   BSN MEDICAL LTDA
+  4. INVIMA 2015DM-0012725   Vencido   vence 2025-03-27   BSN MEDICAL LTDA
       ACTIMOVE GENUMOTION - SOPORTE ORTOPÉDICO RODILLERA - ACTIMOVE®
       MEDICO QUIRURGICOS · IMPORTAR Y VENDER · parcial (2/3 términos)
 
-  4. INVIMA 2015DM-0012726   Vencido   vence 2025-03-27   BSN MEDICAL LTDA
+  5. INVIMA 2015DM-0012726   Vencido   vence 2025-03-27   BSN MEDICAL LTDA
       ACTIMOVE GENUFAST - SOPORTE ORTOPÉDICO RODILLERA ELÁSTICA - ACTIMOVE®
-      MEDICO QUIRURGICOS · IMPORTAR Y VENDER · parcial (2/3 términos)
-
-  5. INVIMA 2013DM-0010567   Vencido   vence 2023-11-15   MUELLER SPORTS MEDICINE, INC.
-      RODILLERAS, ESTABILIZADORES Y FERULAS ORTOPEDICOS PARA RODILLA Y TOBILLO
-      - MUELLER SPORTCARE ® , HG80 ®
       MEDICO QUIRURGICOS · IMPORTAR Y VENDER · parcial (2/3 términos)
 
 ALERTAS RELACIONADAS (sin coincidencia de nombre)
@@ -63,7 +63,7 @@ AVISOS
 FUENTES
   Registros: https://www.datos.gov.co/Salud-y-Protecci-n-Social/INFORMACI-N-SOBRE-RS-Y-NSO-VIGENTES-Y-VENCIDAS/ui32-p9f2
   Alertas:   https://investigacionsanitaria.invima.gov.co/alertas-sanitarias
-  Consultas: busqueda por nombre (un termino)
+  Consultas: busqueda por nombre (texto completo (rodillera))
   Datos consultados el 2026-12-14. El dataset es público y puede ir con retraso frente al estado real del registro.
 ```
 
@@ -163,14 +163,15 @@ POR QUÉ
 CATEGORÍA   VIGILADO POR INVIMA · requiere registro sanitario · señal: la alerta la emite Medicamentos y productos biológicos
 
 SIN REGISTROS
-  Ningún registro del dataset coincide con este nombre (búsqueda: dos
-  terminos). Se descartaron 2 registro(s) que solo compartían letras, por
-  ejemplo: EMBUTIDOS DE PAVO VARIEDADES:PECHO DE PAVO PREMIUM 99% MENOS GRASA
-  SIN PIELY SIN HUESO ( PREMIUM 99% FAT FREE.
+  Ningún registro del dataset coincide con este nombre (búsqueda: texto
+  completo (echo)). Se descartaron 9 registro(s) que solo compartían letras,
+  por ejemplo: PAQUETE BÁSICO - PAQUETE DE CUBIERTA PARA SONDA DE ULTRASONIDO
+  - ECHO SET 2.
 
 ALERTAS SANITARIAS
   · 157-2026 ECHOFREE — 29-05-2026 · Producto fraudulento (Medicamentos y productos biológicos)
-      coincide con el producto  https://investigacionsanitaria.invima.gov.co/alertas-sanitarias/echofree
+      coincide con el producto
+      https://investigacionsanitaria.invima.gov.co/alertas-sanitarias/echofree
 
 ALERTAS RELACIONADAS (sin coincidencia de nombre)
   ·  Informe de seguridad sobre sistema de corazón artificial total tempora — 31-01-2018 · 
@@ -180,7 +181,7 @@ ALERTAS RELACIONADAS (sin coincidencia de nombre)
 FUENTES
   Registros: https://www.datos.gov.co/Salud-y-Protecci-n-Social/INFORMACI-N-SOBRE-RS-Y-NSO-VIGENTES-Y-VENCIDAS/ui32-p9f2
   Alertas:   https://investigacionsanitaria.invima.gov.co/alertas-sanitarias
-  Consultas: busqueda por nombre (dos terminos)
+  Consultas: busqueda por nombre (texto completo (echo))
   Datos consultados el 2026-12-14. El dataset es público y puede ir con retraso frente al estado real del registro.
 ```
 
@@ -233,7 +234,7 @@ El mismo caso de la rodillera con `--json`, recortado a los primeros campos:
   "semaforo": "rojo",
   "resumen": "Sin registro INVIMA identificable",
   "motivos": [
-    "Hay 5 registros parecidos en la categoría (ver candidatos), pero ninguno se puede confirmar como este producto: no coincide el nombre completo, ni la marca, ni la referencia.",
+    "Hay 7 registros parecidos en la categoría (ver candidatos), pero ninguno se puede confirmar como este producto: no coincide el nombre completo, ni la marca, ni la referencia.",
     "La categoría DISPOSITIVO MÉDICO exige registro sanitario. Sin un registro que cubra este producto no se puede vender ni pautar legalmente."
   ],
   "categoria": {
@@ -255,7 +256,7 @@ El mismo caso de la rodillera con `--json`, recortado a los primeros campos:
       "dias_para_vencer": 2207,
       "grupo": "MEDICO QUIRURGICOS",
       "modalidad": "FABRICAR Y VENDER",
-      "usos": "DISPOSITIVOS MÉDICOS ORTOPÉDICOS LÍNEA BLANDA PARA MIEMBROS SUPERIORES E INFERIORES; ÚTILES PARA PREVENCIÓN, REDUCIR INFLAMACIÓN Y MEJORAR LA CIRCULACIÓN EN LA ZONA DE LA LESIÓN",
+      "usos": "",
       "expediente": "20242102",
       "contradiccion": null,
       "cobertura": 0.67,
@@ -268,18 +269,18 @@ El mismo caso de la rodillera con `--json`, recortado a los primeros campos:
       "identidad": "parcial"
     },
     {
-      "registro": "INVIMA 2015DM-0012731",
-      "producto": "ACTIMOVE GENUVITAL - OPEN PATELLA - SOPORTE ORTOPÉDICO RODILLERA CON RÓTULA ABIERTA - ACTIMOVE®",
-      "titular": "BSN MEDICAL LTDA",
-      "estado": "Vencido",
-      "vigente": false,
+      "registro": "INVIMA 2017DM-0016695",
+      "producto": "ORTESIS DE MIENBROS SUPERIORES E INFERIORES BLANDOS - SOPORTES ORTOPEDICOS DE LINEA BLANDA",
+      "titular": "ZORAIDA JUDITH GRISALES BLANDON",
+      "estado": "Vigente",
+      "vigente": true,
       "fecha_expedicion": "sin fecha",
-      "fecha_vencimiento": "2025-03-27",
-      "dias_para_vencer": -627,
+      "fecha_vencimiento": "2027-08-18",
+      "dias_para_vencer": 247,
       "grupo": "MEDICO QUIRURGICOS",
-      "modalidad": "IMPORTAR Y VENDER",
-      "usos": "",
-      "expediente": "20089769",
+      "modalidad": "FABRICAR Y VENDER",
+      "usos": "SOPORTES ORTOPEDICOS DE LINEA BLANDA FABRICADOS EN NEOPRENO, QUE MEDIANTE EL EPROVECHAMIENTO DE LA COMPRESION Y EL CALOR PERMITEN EL TRATAMIENTO DE DOLENCIAS, ADEMAS DE BRINDAR SOPORTE ADICIONAL A ARTICULACIONES DEBILES,SUS USOS SON: PARA EL TOBILLO TOBILLERA NEOPRENO ABIERTA,TOBILLERA NEOPRENO CERRADA,PARA LAS RODILLAS:RODILLERA ABIERTA,RODILLERA CERRADA,RODILLERA AJUSTABLE,RODILLERA SUBROTULIANA, PARA LA MUÑECA: MEÑEQUERA  DE NEOPRENO,PARA LOS CODOS:  CODO DE TENISTA,SOPORTE DE CODO CERRADO , SOPORTE DE CODO CON CODO DE TENISTA AJUSTABLE,  SOPORTE DE CODO  AJUSTABLE.",
+      "expediente": "20131885",
       "contradiccion": null,
       "cobertura": 0.67,
       "terminos_cubiertos": [

@@ -19,6 +19,7 @@ import argparse
 import datetime as dt
 import html as htmlmod
 import json
+import os
 import re
 import sys
 import time
@@ -216,16 +217,27 @@ class ErrorFuente(Exception):
 def http_get(url, params=None, timeout=30, reintentos=2, acepta="application/json"):
     if params:
         url = url + "?" + urllib.parse.urlencode(params)
+    cabeceras = {"User-Agent": UA, "Accept": acepta}
+    token = os.environ.get("SOCRATA_APP_TOKEN")
+    if token and "datos.gov.co" in url:
+        cabeceras["X-App-Token"] = token
+
     ultimo = None
     for intento in range(reintentos + 1):
         try:
-            req = urllib.request.Request(
-                url, headers={"User-Agent": UA, "Accept": acepta}
-            )
+            req = urllib.request.Request(url, headers=cabeceras)
             with urllib.request.urlopen(req, timeout=timeout) as resp:
                 return resp.read().decode("utf-8", "replace")
         except urllib.error.HTTPError as e:
             ultimo = e
+            if e.code == 403:
+                # datos.gov.co limita las consultas sin token: se reintenta con
+                # mas espera y se explica al usuario si no alcanza.
+                ultimo = ("HTTP 403: el portal esta limitando las consultas. "
+                          "Espera unos segundos y vuelve a intentar, o define la "
+                          "variable SOCRATA_APP_TOKEN con un token de datos.gov.co")
+                time.sleep(3 + 3 * intento)
+                continue
             if e.code in (400, 404):
                 break
         except Exception as e:  # red, timeout, DNS
@@ -349,18 +361,49 @@ def _consulta_like(tokens):
     return " and ".join("upper(producto) like '%%%s%%'" % t.upper() for t in tokens)
 
 
+def _buscar_texto(tokens, limite=MAX_CANDIDATOS):
+    """Busqueda de texto completo de Socrata ($q): usa el indice, es la mas rapida."""
+    crudo = http_get(API_RS, {
+        "$q": " ".join(tokens),
+        "$select": CAMPOS,
+        "$limit": limite,
+    }, reintentos=1)
+    datos = json.loads(crudo)
+    if not isinstance(datos, list):
+        raise ErrorFuente("respuesta inesperada del buscador de texto")
+    return datos
+
+
 def buscar_por_nombre(consulta, tokens):
     """
-    Busca candidatos por nombre con relajacion progresiva:
-      1) todos los tokens significativos (AND)
-      2) los dos mas largos
-      3) el mas largo
-      4) prefijo de 5 letras del mas largo (para variantes de escritura)
+    Busca candidatos por nombre, de la forma mas barata a la mas cara:
+
+      1) texto completo de Socrata con todos los terminos (usa indice)
+      2) texto completo con el termino mas largo
+      3) LIKE con todos los terminos, y se va relajando
+      4) LIKE por prefijo de 5 letras (capta variantes de escritura)
+
     Devuelve (filas, estrategia_usada).
     """
     if not tokens:
         return [], "sin tokens"
     orden = sorted(tokens, key=len, reverse=True)
+
+    # Una estrategia que falla no puede tumbar la consulta completa: datos.gov.co
+    # responde 403 a algunas busquedas de texto (por ejemplo "$q=echo free").
+    try:
+        filas = _buscar_texto(orden[:6])
+    except ErrorFuente:
+        filas = []
+    if filas:
+        return _dedupe(filas), "texto completo (%s)" % " ".join(orden[:6])
+    try:
+        filas = _buscar_texto(orden[:1])
+    except ErrorFuente:
+        filas = []
+    if filas:
+        return _dedupe(filas), "texto completo (%s)" % orden[0]
+
     intentos = []
     if len(orden) >= 3:
         intentos.append(("todos los terminos", orden[:4]))
@@ -376,18 +419,20 @@ def buscar_por_nombre(consulta, tokens):
                 "$limit": MAX_CANDIDATOS,
             })
         except ErrorFuente:
-            raise
+            continue
         if filas:
             return _dedupe(filas), etiqueta
 
-    # ultimo intento: prefijo (capta 'lullabites' -> 'lullabi')
     raiz = orden[0][:5]
     if len(raiz) >= 4:
-        filas = socrata(API_RS, {
-            "$where": "upper(producto) like '%%%s%%'" % raiz.upper(),
-            "$select": CAMPOS,
-            "$limit": MAX_CANDIDATOS,
-        })
+        try:
+            filas = socrata(API_RS, {
+                "$where": "upper(producto) like '%%%s%%'" % raiz.upper(),
+                "$select": CAMPOS,
+                "$limit": MAX_CANDIDATOS,
+            })
+        except ErrorFuente:
+            filas = []
         if filas:
             return _dedupe(filas), "prefijo '%s'" % raiz
     return [], "sin resultados"

@@ -109,6 +109,10 @@ Opciones:
 Códigos de salida: `0` si la consulta se resolvió (sea verde, amarillo o rojo), `2` si no
 se pudo consultar una fuente.
 
+Si haces muchas consultas seguidas, datos.gov.co empieza a responder `403`. La herramienta
+reintenta con espera y luego lo dice. Para uso intensivo, saca un token gratuito en
+datos.gov.co y expórtalo como `SOCRATA_APP_TOKEN`; la herramienta lo envía solo.
+
 ## Cómo decide
 
 ### Si le pasas un número
@@ -129,8 +133,10 @@ con el registro, porque el registro usa el nombre técnico del fabricante. Por e
 búsqueda es progresiva y honesta:
 
 1. Se quitan palabras de relleno (`con`, `para`, `ref`, `pack`...) y los números de referencia.
-2. Se busca con todos los términos y se va relajando: todos, dos, uno, y al final por
-   prefijo de cinco letras (para variantes de escritura).
+2. Se busca primero con el índice de texto completo del portal (rápido incluso con
+   palabras comunes como "crema"), y si no hay nada se pasa a `LIKE` relajando los
+   términos: todos, dos, uno, y al final por prefijo de cinco letras (para variantes de
+   escritura).
 3. Cada candidato se puntúa por cobertura de términos y por frase literal.
 4. Un candidato solo se marca **confirmado** cuando la consulta aparece literal dentro del
    nombre del producto registrado, o cuando la referencia (`ref 3129`) aparece en el
