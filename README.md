@@ -113,6 +113,8 @@ Si haces muchas consultas seguidas, datos.gov.co empieza a responder `403`. La h
 reintenta con espera y luego lo dice. Para uso intensivo, saca un token gratuito en
 datos.gov.co y expórtalo como `SOCRATA_APP_TOKEN`; la herramienta lo envía solo.
 
+Las pruebas unitarias (sin conexión a internet) se corren desde la raíz del repo con `python -m unittest`.
+
 ## Cómo decide
 
 ### Si le pasas un número
@@ -248,6 +250,7 @@ en un verde.
 verificar.py    # todo el programa: consulta, puntaje, alertas, salida
 README.md       # este archivo
 pruebas.md      # salida completa de los cuatro casos, con fecha
+tests/test_registro.py  # pruebas unitarias de parece_registro
 ```
 
 ## Fuentes oficiales

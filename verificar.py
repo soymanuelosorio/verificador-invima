@@ -281,9 +281,18 @@ def parece_registro(texto):
 
     Criterio: cadena corta, solo codigo (letras/numeros/guiones), con al menos
     4 digitos, y ademas con guion o con un prefijo conocido del INVIMA.
+    El unico espacio permitido es el del prefijo opcional INVIMA
+    ("INVIMA 2022DM-0026318"). Un nombre con varias palabras, como
+    "Creatina 5000mg" o "Cargador 3000 mAh", no es un registro: al quitar
+    los espacios empieza por M, C o A y se confundiria con un numero.
     Asi 'REF 3129' no se confunde con un registro, pero 'SD2017-0003989',
     'INVIMA 2022DM-0026318' y 'C-1234' si se reconocen.
     """
+    bruto = re.sub(r"\s+", " ", sin_acentos(texto).upper()).strip()
+    if " " in bruto and not bruto.startswith("INVIMA "):
+        return False
+    if bruto.startswith("INVIMA ") and " " in bruto[len("INVIMA "):]:
+        return False
     t = canonizar_registro(texto)
     if not t or len(t) > 32:
         return False
