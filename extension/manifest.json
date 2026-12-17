@@ -1,10 +1,10 @@
 {
   "manifest_version": 3,
-  "name": "Verificador INVIMA",
-  "description": "Comprueba el registro sanitario de un producto en el Portal de Datos Abiertos antes de pautar.",
+  "name": "Verificador de registro sanitario",
+  "description": "Herramienta independiente sin afiliación al INVIMA para consultar registros sanitarios en el Portal de Datos Abiertos www.datos.gov.co.",
   "version": "1.0.0",
   "action": {
-    "default_title": "Verificador INVIMA",
+    "default_title": "Verificador de registro sanitario",
     "default_popup": "popup.html",
     "default_icon": {
       "16": "icons/icon-16.png",

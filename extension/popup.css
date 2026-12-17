@@ -95,6 +95,10 @@ button.secundario,
   border: 1px solid var(--linea);
 }
 
+#panel-token[hidden] {
+  display: none !important;
+}
+
 details {
   margin-top: 12px;
   padding: 8px 10px;

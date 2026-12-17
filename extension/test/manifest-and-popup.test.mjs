@@ -18,6 +18,7 @@ import {
   URL_DATASET,
   armarError,
   armarVista,
+  decidirPanelToken,
   textoDiasParaVencer,
   textoFechaDataset,
   validarEntrada,
@@ -82,8 +83,13 @@ function textosVista(vista) {
 test("el manifiesto es MV3 y solo pide storage y www.datos.gov.co", () => {
   const manifiesto = JSON.parse(leer("manifest.json"));
   assert.equal(manifiesto.manifest_version, 3);
-  assert.equal(manifiesto.name, "Verificador INVIMA");
-  assert.match(manifiesto.description, /registro sanitario/i);
+  assert.equal(manifiesto.name, "Verificador de registro sanitario");
+  assert.equal(
+    manifiesto.description,
+    "Herramienta independiente sin afiliación al INVIMA para consultar registros sanitarios en el Portal de Datos Abiertos www.datos.gov.co.",
+  );
+  assert.match(manifiesto.description, /sin afiliación al INVIMA/);
+  assert.equal(manifiesto.action.default_title, "Verificador de registro sanitario");
   assert.equal(manifiesto.action.default_popup, "popup.html");
   assert.deepEqual(manifiesto.permissions, ["storage"]);
   assert.deepEqual(manifiesto.host_permissions, ["https://www.datos.gov.co/*"]);
@@ -276,6 +282,24 @@ test("el bloque de alertas no va en letra chica", () => {
   assert.ok(bloque);
   assert.match(bloque[1], /font-size:\s*16px/);
   assert.match(bloque[1], /font-weight:\s*700/);
+});
+
+test("el panel del token nace oculto y solo un 429 lo muestra", () => {
+  const html = leer("popup.html");
+  assert.match(html, /<details id="panel-token" hidden>/);
+  assert.equal(/<details id="panel-token"[^>]*open/.test(html), false);
+  assert.match(leer("popup.css"), /#panel-token\[hidden\]\s*\{[^}]*display:\s*none\s*!important/);
+  assert.equal(decidirPanelToken("E_429"), "mostrar");
+  assert.equal(decidirPanelToken("E_403"), "ocultar");
+  assert.equal(decidirPanelToken("E_RED"), "sin-cambio");
+  assert.equal(armarError({ codigo: "E_429" }).ofrecerToken, true);
+  assert.equal(armarError({ codigo: "E_403" }).ofrecerToken, false);
+  const popup = leer("popup.js");
+  assert.match(popup, /decidirPanelToken/);
+  assert.match(popup, /panel\.hidden = false/);
+  assert.match(popup, /panel\.hidden = true/);
+  assert.match(leer("popup.html"), /Verificador de registro sanitario/);
+  assert.match(leer("popup.html"), /sin afiliación al INVIMA/);
 });
 
 test("el pie del popup ya trae la fuente y la fecha no disponible", () => {

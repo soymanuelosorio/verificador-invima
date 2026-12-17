@@ -123,6 +123,10 @@ sirve como vigente aunque las filas sean de antes.
    `errores` y el veredicto sigue igual. El Python **no** lee esa fecha: solo
    imprime la fecha de la consulta.
 
+El nombre público es **Verificador de registro sanitario**. Es una herramienta
+independiente sin afiliación al INVIMA. La fuente de los datos es el Portal
+de Datos Abiertos www.datos.gov.co.
+
 ## Cargar la extensión en Chrome
 
 1. Abrir `chrome://extensions`.

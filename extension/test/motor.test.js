@@ -6,7 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { almacenamientoMemoria, crearMotor } from "../motor/index.js";
-import { ErrorMotor } from "../motor/http.js";
+import { ErrorMotor, crearHttp, llevaToken, origenDe } from "../motor/http.js";
 import { TEXTO_ATRIBUCION } from "../motor/atribucion.js";
 import { FIXTURES, fecha, fetchDeDataset, fila, leerJson } from "./arnes.js";
 
@@ -66,6 +66,120 @@ test("el token se envia solo cuando se configura", async () => {
   const conToken = crearMotor({ fetchImpl: fetchFalso, almacenamiento: null, token: "abc123" });
   await conToken.evaluar("C-1234");
   assert.equal(cabeceras[0]["X-App-Token"], "abc123");
+});
+
+test("el token no sale hacia un origen parecido", async () => {
+  // El token es del usuario: no puede viajar a un host que solo se parece.
+  const parecidos = [
+    "https://www.datos.gov.co.ejemplo.com/resource/ui32-p9f2.json",
+    "https://datos.gov.co/resource/ui32-p9f2.json",
+    "http://www.datos.gov.co/resource/ui32-p9f2.json",
+    "https://ejemplo.com/www.datos.gov.co/resource/ui32-p9f2.json",
+    "https://www.datos.gov.co@ejemplo.com/resource/ui32-p9f2.json",
+  ];
+  const cabeceras = [];
+  const fetchFalso = async (url, opts) => {
+    cabeceras.push({ url, headers: opts.headers });
+    return { ok: true, status: 200, text: async () => "[]" };
+  };
+  const http = crearHttp({ fetchImpl: fetchFalso, token: "secreto", dormir: async () => {} });
+  for (const url of parecidos) {
+    await http.getJson(url);
+  }
+  assert.equal(cabeceras.length, parecidos.length);
+  for (const c of cabeceras) {
+    assert.ok(!("X-App-Token" in c.headers), `no debe llevar token: ${c.url}`);
+  }
+});
+
+test("el token si sale hacia el origen exacto", async () => {
+  const cabeceras = [];
+  const fetchFalso = async (url, opts) => {
+    cabeceras.push(opts.headers);
+    return { ok: true, status: 200, text: async () => "[]" };
+  };
+  const http = crearHttp({ fetchImpl: fetchFalso, token: "secreto", dormir: async () => {} });
+  await http.getJson("https://www.datos.gov.co/resource/ui32-p9f2.json");
+  await http.getJson("https://www.datos.gov.co/api/views/ui32-p9f2.json");
+  assert.equal(cabeceras.length, 2);
+  for (const h of cabeceras) assert.equal(h["X-App-Token"], "secreto");
+});
+
+test("el origen se compara parseado, no por texto", () => {
+  assert.equal(origenDe("https://www.datos.gov.co/resource/x.json?a=1"), "https://www.datos.gov.co");
+  assert.equal(origenDe("https://www.datos.gov.co.ejemplo.com/x"), "https://www.datos.gov.co.ejemplo.com");
+  assert.equal(origenDe("no es una url"), null);
+  assert.equal(llevaToken("https://www.datos.gov.co/resource/x.json", "tk"), true);
+  assert.equal(llevaToken("https://www.datos.gov.co.ejemplo.com/x", "tk"), false);
+  assert.equal(llevaToken("https://www.datos.gov.co/resource/x.json", null), false);
+});
+
+test("con token, una redireccion no se sigue y se trata como fallo", async () => {
+  const pedidos = [];
+  const fetchFalso = async (url, opts) => {
+    pedidos.push({ url, opts });
+    if (url.includes("/api/views/")) return { ok: true, status: 200, text: async () => METADATA };
+    return {
+      ok: false,
+      status: 302,
+      headers: { get: (n) => (String(n).toLowerCase() === "location" ? "https://otro-sitio.ejemplo.com/recoge" : null) },
+      text: async () => "",
+    };
+  };
+  const motor = crearMotor({ fetchImpl: fetchFalso, almacenamiento: null, token: "tk-123", dormir: async () => {} });
+  const e = await esperarError(motor.evaluar("C-1234"));
+  assert.ok(e instanceof ErrorMotor);
+  assert.equal(e.codigo, "E_RESPUESTA");
+  assert.equal(e.http, 302);
+  assert.equal(e.reintentable, false, "un redirect no se reintenta");
+  assert.match(e.mensaje, /redirigir/);
+  assert.match(e.detalle, /otro-sitio\.ejemplo\.com/, "el error dice a donde apuntaba");
+  const conToken = pedidos.filter((p) => p.opts.headers["X-App-Token"] === "tk-123");
+  assert.ok(conToken.length >= 1, "la peticion si llevaba el token");
+  for (const p of conToken) {
+    assert.equal(p.opts.redirect, "manual", "con token no se siguen redirecciones");
+  }
+  assert.equal(pedidos.filter((p) => p.url.includes("/resource/")).length, 1, "no puede haber una segunda peticion detras del redirect");
+});
+
+test("sin token, la peticion no cambia de politica de redirecciones", async () => {
+  const pedidos = [];
+  const fetchFalso = async (url, opts) => {
+    pedidos.push({ url, opts });
+    if (url.includes("/api/views/")) return { ok: true, status: 200, text: async () => METADATA };
+    return { ok: true, status: 200, text: async () => "[]" };
+  };
+  const motor = crearMotor({ fetchImpl: fetchFalso, almacenamiento: null, dormir: async () => {} });
+  await motor.evaluar("C-1234");
+  assert.ok(pedidos.length >= 1);
+  for (const p of pedidos) {
+    assert.equal(p.opts.headers["X-App-Token"], undefined);
+    assert.equal(p.opts.redirect, undefined, "sin token se deja el comportamiento de siempre");
+  }
+});
+
+test("redirect manual en el fetch real: el 302 se ve y no se sigue", async () => {
+  const http = await import("node:http");
+  const servidor = http.createServer((req, res) => {
+    if (req.url === "/va") {
+      res.writeHead(302, { Location: "/alla" });
+      res.end();
+      return;
+    }
+    res.writeHead(200, { "Content-Type": "application/json" });
+    res.end("[]");
+  });
+  await new Promise((listo) => servidor.listen(0, "127.0.0.1", listo));
+  const { port } = servidor.address();
+  try {
+    const manual = await fetch(`http://127.0.0.1:${port}/va`, { redirect: "manual" });
+    assert.equal(manual.status, 302, "con manual el 3xx se ve");
+    assert.equal(manual.headers.get("location"), "/alla");
+    const normal = await fetch(`http://127.0.0.1:${port}/va`);
+    assert.equal(normal.status, 200, "sin manual el cliente lo sigue: por eso hace falta la politica");
+  } finally {
+    await new Promise((listo) => servidor.close(listo));
+  }
 });
 
 test("fallo de red: dos reintentos y E_RED", async () => {

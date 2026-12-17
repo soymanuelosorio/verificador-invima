@@ -1,16 +1,16 @@
-# Ficha de la tienda — Verificador INVIMA
+# Ficha de la tienda — Verificador de registro sanitario
 
 ## Nombre
 
-Verificador INVIMA
+Verificador de registro sanitario
 
 ## Descripción breve
 
-Comprueba el registro sanitario de un producto en datos.gov.co antes de pautar.
+Herramienta independiente sin afiliación al INVIMA. Consulta registros sanitarios en datos.gov.co.
 
 ## Descripción
 
-Verificador INVIMA consulta el dataset público de registros sanitarios y
+Herramienta independiente sin afiliación al INVIMA. Consulta el dataset público de registros sanitarios y
 notificaciones sanitarias obligatorias del INVIMA y resume si el número está
 vigente, vence pronto, no aparece, o si el producto queda fuera del ámbito.
 

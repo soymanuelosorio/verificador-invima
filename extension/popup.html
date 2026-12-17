@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Verificador INVIMA</title>
+  <title>Verificador de registro sanitario</title>
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
   <header class="cabecera">
     <img src="icons/icon-32.png" width="32" height="32" alt="">
     <div>
-      <h1>Verificador INVIMA</h1>
-      <p>Número de registro o nombre del producto</p>
+      <h1>Verificador de registro sanitario</h1>
+      <p>Herramienta independiente, sin afiliación al INVIMA. Número de registro o nombre del producto.</p>
     </div>
   </header>
 
@@ -41,7 +41,7 @@
   <section id="error" hidden role="alert"></section>
   <section id="resultado" hidden aria-live="polite"></section>
 
-  <details id="panel-token">
+  <details id="panel-token" hidden>
     <summary>Token de datos.gov.co</summary>
     <p id="nota-token"></p>
     <p id="estado-token"></p>

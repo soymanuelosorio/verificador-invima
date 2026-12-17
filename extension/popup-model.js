@@ -122,6 +122,16 @@ export function validarEntrada(texto) {
  * E_CACHE no se muestra y no interrumpe.
  * E_CANCELADO tampoco: lo provocó el propio popup al abortar.
  */
+/**
+ * El panel del token no existe en la pantalla hasta un 429.
+ * Un 403 lo esconde aunque ya se hubiera mostrado.
+ */
+export function decidirPanelToken(codigo) {
+  if (codigo === "E_429") return "mostrar";
+  if (codigo === "E_403") return "ocultar";
+  return "sin-cambio";
+}
+
 export function armarError(error) {
   const codigo = error && error.codigo ? error.codigo : "E_RESPUESTA";
   if (codigo === "E_CACHE" || codigo === "E_CANCELADO") {
