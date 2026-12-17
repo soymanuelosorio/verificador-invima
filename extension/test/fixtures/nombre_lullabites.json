@@ -1,0 +1,158 @@
+{
+ "caso": "nombre_lullabites",
+ "consulta": "Lullabites",
+ "esperado": {
+  "alertas": [],
+  "avisos": [],
+  "base_legal": {
+   "extra": "No hay una norma verificada para esta categoria en esta version de la herramienta. No se cita ninguna para no inventarla.",
+   "fuente": "",
+   "norma": null,
+   "tramite": ""
+  },
+  "busqueda": {
+   "codigo": {
+    "base": "LULLABITES",
+    "canon": "LULLABITES",
+    "coincidencias": 0,
+    "consulta": "replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'LULLABITES%' or replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'INVIMALULLABITES%'",
+    "motivo_salto": null,
+    "nivel": null,
+    "revision": null,
+    "se_busco": true
+   },
+   "nombre": {
+    "confirmadas": 0,
+    "descartados": 10,
+    "estrategia": "prefijo 'lulla'",
+    "parciales": 0,
+    "tokens": [
+     "lullabites"
+    ]
+   }
+  },
+  "categoria": {
+   "ambito": null,
+   "autoridad": "INVIMA",
+   "base_legal": {
+    "extra": "No hay una norma verificada para esta categoria en esta version de la herramienta. No se cita ninguna para no inventarla.",
+    "fuente": "",
+    "norma": null,
+    "tramite": ""
+   },
+   "categoria": "DESCONOCIDA",
+   "discrepancia": null,
+   "origen": "palabras",
+   "prohibicion_confirmada": false,
+   "prohibido_pautar": false,
+   "requiere_registro": null,
+   "senales": []
+  },
+  "consulta": "Lullabites",
+  "consultas_api": [
+   "rsynso (replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'LULLABITES%' or replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'INVIMALULLABITES%')",
+   "busqueda por nombre (prefijo 'lulla')"
+  ],
+  "descartados": {
+   "ejemplo": "LAMPARA DE FOTOTERAPIA  LULLABY",
+   "total": 10
+  },
+  "estado": "AVERIGUA",
+  "estrategia_busqueda": "prefijo 'lulla'",
+  "fecha_consulta": "2026-12-17",
+  "fuentes": {
+   "alertas": "https://investigacionsanitaria.invima.gov.co/alertas-sanitarias",
+   "registros": "https://www.datos.gov.co/Salud-y-Protecci-n-Social/INFORMACI-N-SOBRE-RS-Y-NSO-VIGENTES-Y-VENCIDAS/ui32-p9f2"
+  },
+  "motivo_principal": "sin_evidencia",
+  "motivos": [
+   "No aparece ningún registro para «Lullabites» en el dataset del INVIMA: se buscó el código LULLABITES en la columna rsynso y el nombre con los términos [lullabites].",
+   "El nombre no dice qué tipo de producto es, así que no puedo saber si necesita registro. Si es suplemento, alimento, cosmético, medicamento o dispositivo médico, sí lo necesita: usa --tipo para forzar la categoría (por ejemplo --tipo suplemento)."
+  ],
+  "normalizado": {
+   "codigo": {
+    "base": "LULLABITES",
+    "canon": "LULLABITES",
+    "motivo_salto": null,
+    "revision": null,
+    "se_busca": true
+   },
+   "crudo": "Lullabites",
+   "nombre": {
+    "refs": [],
+    "tokens": [
+     "lullabites"
+    ]
+   }
+  },
+  "registros": [],
+  "resumen": "Sin registro y sin categoría clara",
+  "semaforo": "amarillo",
+  "terminos_busqueda": [
+   "lullabites"
+  ],
+  "tipo": "sin_resultado",
+  "via": "ninguna",
+  "via_confirmacion": "nombre"
+ },
+ "opciones": {
+  "tipo": null,
+  "titular": null
+ },
+ "respuestas": [
+  {
+   "cuerpo": "[]\n",
+   "params": {
+    "$limit": 200,
+    "$select": "rsynso,producto,titular,estadoregistro,fechavencimiento,fechaexpedicion,grupo,modalidad,usos,expediente,nivelriesgo,nombredireccion,rol,nombrerol,vidautil",
+    "$where": "replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') = 'LULLABITES' or replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') = 'INVIMALULLABITES'"
+   },
+   "url": "https://www.datos.gov.co/resource/ui32-p9f2.json"
+  },
+  {
+   "cuerpo": "[]\n",
+   "params": {
+    "$limit": 200,
+    "$select": "rsynso,producto,titular,estadoregistro,fechavencimiento,fechaexpedicion,grupo,modalidad,usos,expediente,nivelriesgo,nombredireccion,rol,nombrerol,vidautil",
+    "$where": "replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'LULLABITES%' or replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'INVIMALULLABITES%'"
+   },
+   "url": "https://www.datos.gov.co/resource/ui32-p9f2.json"
+  },
+  {
+   "cuerpo": "[]\n",
+   "params": {
+    "$limit": 300,
+    "$q": "lullabites",
+    "$select": "rsynso,producto,titular,estadoregistro,fechavencimiento,fechaexpedicion,grupo,modalidad,usos,expediente,nivelriesgo,nombredireccion,rol,nombrerol,vidautil"
+   },
+   "url": "https://www.datos.gov.co/resource/ui32-p9f2.json"
+  },
+  {
+   "cuerpo": "[]\n",
+   "params": {
+    "$limit": 300,
+    "$q": "lullabites",
+    "$select": "rsynso,producto,titular,estadoregistro,fechavencimiento,fechaexpedicion,grupo,modalidad,usos,expediente,nivelriesgo,nombredireccion,rol,nombrerol,vidautil"
+   },
+   "url": "https://www.datos.gov.co/resource/ui32-p9f2.json"
+  },
+  {
+   "cuerpo": "[]\n",
+   "params": {
+    "$limit": 300,
+    "$select": "rsynso,producto,titular,estadoregistro,fechavencimiento,fechaexpedicion,grupo,modalidad,usos,expediente,nivelriesgo,nombredireccion,rol,nombrerol,vidautil",
+    "$where": "upper(producto) like '%LULLABITES%'"
+   },
+   "url": "https://www.datos.gov.co/resource/ui32-p9f2.json"
+  },
+  {
+   "cuerpo": "[{\"rsynso\":\"INVIMA 2019EBC-0003050-R1\",\"producto\":\"LAMPARA DE FOTOTERAPIA  LULLABY\",\"titular\":\"GE MEDICAL SYSTEMS INFORMATION TECHNOLOGIES, INC\",\"estadoregistro\":\"Vigente\",\"fechavencimiento\":\"2029-10-15T00:00:00.000\",\"fechaexpedicion\":\"2008-12-29T00:00:00.000\",\"grupo\":\"MEDICO QUIRURGICOS\",\"modalidad\":\"IMPORTAR Y VENDER\",\"expediente\":\"19998041\",\"nombredireccion\":\"DIRECCIÓN DE DISPOSITIVOS MÉDICOS\",\"rol\":\"FABRICANTE\",\"nombrerol\":\"OHMEDA MEDICAL\"}\n,{\"rsynso\":\"INVIMA 2019EBC-0003050-R1\",\"producto\":\"LAMPARA DE FOTOTERAPIA  LULLABY\",\"titular\":\"GE MEDICAL SYSTEMS INFORMATION TECHNOLOGIES, INC\",\"estadoregistro\":\"Vigente\",\"fechavencimiento\":\"2029-10-15T00:00:00.000\",\"fechaexpedicion\":\"2008-12-29T00:00:00.000\",\"grupo\":\"MEDICO QUIRURGICOS\",\"modalidad\":\"IMPORTAR Y VENDER\",\"expediente\":\"19998041\",\"nombredireccion\":\"DIRECCIÓN DE DISPOSITIVOS MÉDICOS\",\"rol\":\"ACONDICIONADOR\",\"nombrerol\":\"G BARCO S.A.\"}\n,{\"rsynso\":\"INVIMA 2019EBC-0003050-R1\",\"producto\":\"LAMPARA DE FOTOTERAPIA  LULLABY\",\"titular\":\"GE MEDICAL SYSTEMS INFORMATION TECHNOLOGIES, INC\",\"estadoregistro\":\"Vigente\",\"fechavencimiento\":\"2029-10-15T00:00:00.000\",\"fechaexpedicion\":\"2008-12-29T00:00:00.000\",\"grupo\":\"MEDICO QUIRURGICOS\",\"modalidad\":\"IMPORTAR Y VENDER\",\"expediente\":\"19998041\",\"nombredireccion\":\"DIRECCIÓN DE DISPOSITIVOS MÉDICOS\",\"rol\":\"FABRICANTE\",\"nombrerol\":\"WIPRO GE HEALTHCARE PRIVATE LTD.\"}\n,{\"rsynso\":\"INVIMA 2019EBC-0003050-R1\",\"producto\":\"LAMPARA DE FOTOTERAPIA  LULLABY\",\"titular\":\"GE MEDICAL SYSTEMS INFORMATION TECHNOLOGIES, INC\",\"estadoregistro\":\"Vigente\",\"fechavencimiento\":\"2029-10-15T00:00:00.000\",\"fechaexpedicion\":\"2008-12-29T00:00:00.000\",\"grupo\":\"MEDICO QUIRURGICOS\",\"modalidad\":\"IMPORTAR Y VENDER\",\"expediente\":\"19998041\",\"nombredireccion\":\"DIRECCIÓN DE DISPOSITIVOS MÉDICOS\",\"rol\":\"IMPORTADOR\",\"nombrerol\":\"CENTRO HOSPITALARIO SERENA DEL MAR S.A\"}\n,{\"rsynso\":\"INVIMA 2019EBC-0003050-R1\",\"producto\":\"LAMPARA DE FOTOTERAPIA  LULLABY\",\"titular\":\"GE MEDICAL SYSTEMS INFORMATION TECHNOLOGIES, INC\",\"estadoregistro\":\"Vigente\",\"fechavencimiento\":\"2029-10-15T00:00:00.000\",\"fechaexpedicion\":\"2008-12-29T00:00:00.000\",\"grupo\":\"MEDICO QUIRURGICOS\",\"modalidad\":\"IMPORTAR Y VENDER\",\"expediente\":\"19998041\",\"nombredireccion\":\"DIRECCIÓN DE DISPOSITIVOS MÉDICOS\",\"rol\":\"ACONDICIONADOR\",\"nombrerol\":\"ALMACENADORES Y COMERCIO EXTERIOR S.A.S / ALCOMEX S.A.S\"}\n,{\"rsynso\":\"INVIMA 2019EBC-0003050-R1\",\"producto\":\"LAMPARA DE FOTOTERAPIA  LULLABY\",\"titular\":\"GE MEDICAL SYSTEMS INFORMATION TECHNOLOGIES, INC\",\"estadoregistro\":\"Vigente\",\"fechavencimiento\":\"2029-10-15T00:00:00.000\",\"fechaexpedicion\":\"2008-12-29T00:00:00.000\",\"grupo\":\"MEDICO QUIRURGICOS\",\"modalidad\":\"IMPORTAR Y VENDER\",\"expediente\":\"19998041\",\"nombredireccion\":\"DIRECCIÓN DE DISPOSITIVOS MÉDICOS\",\"rol\":\"IMPORTADOR\",\"nombrerol\":\"G. BARCO S.A.\"}\n,{\"rsynso\":\"INVIMA 2019EBC-0003050-R1\",\"producto\":\"LAMPARA DE FOTOTERAPIA  LULLABY\",\"titular\":\"GE MEDICAL SYSTEMS INFORMATION TECHNOLOGIES, INC\",\"estadoregistro\":\"Vigente\",\"fechavencimiento\":\"2029-10-15T00:00:00.000\",\"fechaexpedicion\":\"2008-12-29T00:00:00.000\",\"grupo\":\"MEDICO QUIRURGICOS\",\"modalidad\":\"IMPORTAR Y VENDER\",\"expediente\":\"19998041\",\"nombredireccion\":\"DIRECCIÓN DE DISPOSITIVOS MÉDICOS\",\"rol\":\"FABRICANTE\",\"nombrerol\":\"DATEX OHMEDA INC\"}\n,{\"rsynso\":\"INVIMA 2019EBC-0003050-R1\",\"producto\":\"LAMPARA DE FOTOTERAPIA  LULLABY\",\"titular\":\"GE MEDICAL SYSTEMS INFORMATION TECHNOLOGIES, INC\",\"estadoregistro\":\"Vigente\",\"fechavencimiento\":\"2029-10-15T00:00:00.000\",\"fechaexpedicion\":\"2008-12-29T00:00:00.000\",\"grupo\":\"MEDICO QUIRURGICOS\",\"modalidad\":\"IMPORTAR Y VENDER\",\"expediente\":\"19998041\",\"nombredireccion\":\"DIRECCIÓN DE DISPOSITIVOS MÉDICOS\",\"rol\":\"IMPORTADOR\",\"nombrerol\":\"SAIS IPS S.A.S ( PARA USO PROPIO )\"}\n,{\"rsynso\":\"NSOC75120-16CO\",\"producto\":\"LULLAGE ACNEXPERT FLUIDO SOLAR SPF50\",\"titular\":\"FEDCO S.A. SAN ANDRES LTDA.\",\"estadoregistro\":\"Vencido\",\"fechavencimiento\":\"2023-11-01T00:00:00.000\",\"fechaexpedicion\":\"2016-11-01T00:00:00.000\",\"grupo\":\"COSMETICOS\",\"modalidad\":\"IMPORTAR Y VENDER\",\"expediente\":\"20118203\",\"nombredireccion\":\"DIRECCIÓN DE COSMÉTICOS\",\"rol\":\"FABRICANTE\",\"nombrerol\":\"BELLA AURORA LABS S.A\"}\n,{\"rsynso\":\"NSOC75120-16CO\",\"producto\":\"LULLAGE ACNEXPERT FLUIDO SOLAR SPF50\",\"titular\":\"FEDCO S.A. SAN ANDRES LTDA.\",\"estadoregistro\":\"Vencido\",\"fechavencimiento\":\"2023-11-01T00:00:00.000\",\"fechaexpedicion\":\"2016-11-01T00:00:00.000\",\"grupo\":\"COSMETICOS\",\"modalidad\":\"IMPORTAR Y VENDER\",\"expediente\":\"20118203\",\"nombredireccion\":\"DIRECCIÓN DE COSMÉTICOS\",\"rol\":\"IMPORTADOR\",\"nombrerol\":\"FEDCO S.A. SAN ANDRES LTDA.\"}\n,{\"rsynso\":\"NSOC75120-16CO\",\"producto\":\"LULLAGE ACNEXPERT FLUIDO SOLAR SPF50\",\"titular\":\"FEDCO S.A. SAN ANDRES LTDA.\",\"estadoregistro\":\"Vencido\",\"fechavencimiento\":\"2023-11-01T00:00:00.000\",\"fechaexpedicion\":\"2016-11-01T00:00:00.000\",\"grupo\":\"COSMETICOS\",\"modalidad\":\"IMPORTAR Y VENDER\",\"expediente\":\"20118203\",\"nombredireccion\":\"DIRECCIÓN DE COSMÉTICOS\",\"rol\":\"RESPONSABLE\",\"nombrerol\":\"FEDCO S.A. SAN ANDRES LTDA.\"}\n,{\"rsynso\":\"NSOC74142-16CO\",\"producto\":\"LULLAGE ACNEXPERT SERUM 360 TRATAMIENTO INTENSIVO\",\"titular\":\"FEDCO S.A. SAN ANDRES LTDA.\",\"estadoregistro\":\"Vencido\",\"fechavencimiento\":\"2023-09-15T00:00:00.000\",\"fechaexpedicion\":\"2016-09-15T00:00:00.000\",\"grupo\":\"COSMETICOS\",\"modalidad\":\"IMPORTAR Y VENDER\",\"expediente\":\"20114926\",\"nombredireccion\":\"DIRECCIÓN DE COSMÉTICOS\",\"rol\":\"FABRICANTE\",\"nombrerol\":\"BELLA AURORA LABS S.A\"}\n,{\"rsynso\":\"NSA-0016580-2024\",\"producto\":\"PANES Y TOSTADAS VARIEDADES:1 PAN INTEGRAL, 2 PAN PULLMAN, 3 PAN DE QUESO, 4 PAN DE COCO, 5 TOSTADA INTEGRAL, 6 TOSTADA, 7 PAN DE AZUCAR, 8 PAN ALLULLA, 9 PAN ACHIRA, 10 PAN RICO, 11 PAN PERRO, 12 PAN HAMBURGUESA, 13 PAN ALIÑADO, 14 PAN BOCADILLO, 15 PAN CUAJADA, 16 PAN PALANQUETA CONCHA MEXICANA, 17 PAN PALANQUETA DE SAL, 18 PAN PAMBAZO, 19 PAN MANTEQUILLA, 20,PAN PALANQUETA DE LA ABUELA.\",\"titular\":\"SEGUNDO FABIO BUCHELI NARVAEZ PROPIETARIO DEL ESTABLECIMIENTO DE COMERCIO PANADERIA ANGANOY\",\"estadoregistro\":\"Vigente\",\"fechavencimiento\":\"2034-06-04T00:00:00.000\",\"fechaexpedicion\":\"2024-06-04T00:00:00.000\",\"grupo\":\"ALIMENTOS\",\"modalidad\":\"FABRICAR Y VENDER\",\"expediente\":\"20281182\",\"nombredireccion\":\"DIRECCION DE ALIMENTOS Y BEBIDAS\",\"rol\":\"FABRICANTE\",\"nombrerol\":\"SEGUNDO FABIO BUCHELI NARVAEZ PROPIETARIO DEL ESTABLECIMIENTO DE COMERCIO PANADERIA ANGANOY\"}\n,{\"rsynso\":\"NSOC54392-13CO\",\"producto\":\"LULLAGE ACNEXPERT SERUM 360 TRATAMIENTO INTENSIVO\",\"titular\":\"FEDCO S.A. SAN ANDRES LTDA.\",\"estadoregistro\":\"Vencido\",\"fechavencimiento\":\"2023-07-17T00:00:00.000\",\"fechaexpedicion\":\"2013-07-17T00:00:00.000\",\"grupo\":\"COSMETICOS\",\"modalidad\":\"IMPORTAR Y VENDER\",\"expediente\":\"20064386\",\"nombredireccion\":\"DIRECCIÓN DE COSMÉTICOS\",\"rol\":\"IMPORTADOR\",\"nombrerol\":\"FEDCO S.A. SAN ANDRES LTDA.\"}\n,{\"rsynso\":\"NSOC54393-13CO\",\"producto\":\"LULLAGE ACNEXPERT RENOVADOR CELULAR CONCENTRADO\",\"titular\":\"FEDCO S.A. SAN ANDRES LTDA.\",\"estadoregistro\":\"Vencido\",\"fechavencimiento\":\"2023-07-17T00:00:00.000\",\"fechaexpedicion\":\"2013-07-17T00:00:00.000\",\"grupo\":\"COSMETICOS\",\"modalidad\":\"IMPORTAR Y VENDER\",\"expediente\":\"20064387\",\"nombredireccion\":\"DIRECCIÓN DE COSMÉTICOS\",\"rol\":\"IMPORTADOR\",\"nombrerol\":\"FEDCO S.A. SAN ANDRES LTDA.\"}\n,{\"rsynso\":\"NSOC54393-13CO\",\"producto\":\"LULLAGE ACNEXPERT RENOVADOR CELULAR CONCENTRADO\",\"titular\":\"FEDCO S.A. SAN ANDRES LTDA.\",\"estadoregistro\":\"Vencido\",\"fechavencimiento\":\"2023-07-17T00:00:00.000\",\"fechaexpedicion\":\"2013-07-17T00:00:00.000\",\"grupo\":\"COSMETICOS\",\"modalidad\":\"IMPORTAR Y VENDER\",\"expediente\":\"20064387\",\"nombredireccion\":\"DIRECCIÓN DE COSMÉTICOS\",\"rol\":\"FABRICANTE\",\"nombrerol\":\"BELLA AURORA LABS S.A\"}\n,{\"rsynso\":\"NSOC54391-13CO\",\"producto\":\"LULLAGE ACNEXPERT MOUSSE LIMPIADORA\",\"titular\":\"FEDCO S.A. SAN ANDRES LTDA.\",\"estadoregistro\":\"Vencido\",\"fechavencimiento\":\"2023-07-17T00:00:00.000\",\"fechaexpedicion\":\"2013-07-17T00:00:00.000\",\"grupo\":\"COSMETICOS\",\"modalidad\":\"IMPORTAR Y VENDER\",\"expediente\":\"20064385\",\"nombredireccion\":\"DIRECCIÓN DE COSMÉTICOS\",\"rol\":\"IMPORTADOR\",\"nombrerol\":\"FEDCO S.A. SAN ANDRES LTDA.\"}\n,{\"rsynso\":\"NSOC54392-13CO\",\"producto\":\"LULLAGE ACNEXPERT SERUM 360 TRATAMIENTO INTENSIVO\",\"titular\":\"FEDCO S.A. SAN ANDRES LTDA.\",\"estadoregistro\":\"Vencido\",\"fechavencimiento\":\"2023-07-17T00:00:00.000\",\"fechaexpedicion\":\"2013-07-17T00:00:00.000\",\"grupo\":\"COSMETICOS\",\"modalidad\":\"IMPORTAR Y VENDER\",\"expediente\":\"20064386\",\"nombredireccion\":\"DIRECCIÓN DE COSMÉTICOS\",\"rol\":\"FABRICANTE\",\"nombrerol\":\"BELLA AURORA LABS S.A\"}\n,{\"rsynso\":\"NSOC54391-13CO\",\"producto\":\"LULLAGE ACNEXPERT MOUSSE LIMPIADORA\",\"titular\":\"FEDCO S.A. SAN ANDRES LTDA.\",\"estadoregistro\":\"Vencido\",\"fechavencimiento\":\"2023-07-17T00:00:00.000\",\"fechaexpedicion\":\"2013-07-17T00:00:00.000\",\"grupo\":\"COSMETICOS\",\"modalidad\":\"IMPORTAR Y VENDER\",\"expediente\":\"20064385\",\"nombredireccion\":\"DIRECCIÓN DE COSMÉTICOS\",\"rol\":\"FABRICANTE\",\"nombrerol\":\"BELLA AURORA LABS S.A\"}\n,{\"rsynso\":\"NSOC74143-16CO\",\"producto\":\"LULLAGE ACNEXPERT GEL LIMPIADOR PURIFICANTE\",\"titular\":\"FEDCO S.A. SAN ANDRES LTDA.\",\"estadoregistro\":\"Vencido\",\"fechavencimiento\":\"2023-09-15T00:00:00.000\",\"fechaexpedicion\":\"2016-09-15T00:00:00.000\",\"grupo\":\"COSMETICOS\",\"modalidad\":\"IMPORTAR Y VENDER\",\"expediente\":\"20114928\",\"nombredireccion\":\"DIRECCIÓN DE COSMÉTICOS\",\"rol\":\"FABRICANTE\",\"nombrerol\":\"BELLA AURORA LABS S.A\"}\n,{\"rsynso\":\"NSOC74143-16CO\",\"producto\":\"LULLAGE ACNEXPERT GEL LIMPIADOR PURIFICANTE\",\"titular\":\"FEDCO S.A. SAN ANDRES LTDA.\",\"estadoregistro\":\"Vencido\",\"fechavencimiento\":\"2023-09-15T00:00:00.000\",\"fechaexpedicion\":\"2016-09-15T00:00:00.000\",\"grupo\":\"COSMETICOS\",\"modalidad\":\"IMPORTAR Y VENDER\",\"expediente\":\"20114928\",\"nombredireccion\":\"DIRECCIÓN DE COSMÉTICOS\",\"rol\":\"IMPORTADOR\",\"nombrerol\":\"FEDCO S.A. SAN ANDRES LTDA.\"}\n,{\"rsynso\":\"NSOC74142-16CO\",\"producto\":\"LULLAGE ACNEXPERT SERUM 360 TRATAMIENTO INTENSIVO\",\"titular\":\"FEDCO S.A. SAN ANDRES LTDA.\",\"estadoregistro\":\"Vencido\",\"fechavencimiento\":\"2023-09-15T00:00:00.000\",\"fechaexpedicion\":\"2016-09-15T00:00:00.000\",\"grupo\":\"COSMETICOS\",\"modalidad\":\"IMPORTAR Y VENDER\",\"expediente\":\"20114926\",\"nombredireccion\":\"DIRECCIÓN DE COSMÉTICOS\",\"rol\":\"RESPONSABLE\",\"nombrerol\":\"FEDCO S.A. SAN ANDRES LTDA.\"}\n,{\"rsynso\":\"NSOC74142-16CO\",\"producto\":\"LULLAGE ACNEXPERT SERUM 360 TRATAMIENTO INTENSIVO\",\"titular\":\"FEDCO S.A. SAN ANDRES LTDA.\",\"estadoregistro\":\"Vencido\",\"fechavencimiento\":\"2023-09-15T00:00:00.000\",\"fechaexpedicion\":\"2016-09-15T00:00:00.000\",\"grupo\":\"COSMETICOS\",\"modalidad\":\"IMPORTAR Y VENDER\",\"expediente\":\"20114926\",\"nombredireccion\":\"DIRECCIÓN DE COSMÉTICOS\",\"rol\":\"IMPORTADOR\",\"nombrerol\":\"FEDCO S.A. SAN ANDRES LTDA.\"}\n,{\"rsynso\":\"NSOC74143-16CO\",\"producto\":\"LULLAGE ACNEXPERT GEL LIMPIADOR PURIFICANTE\",\"titular\":\"FEDCO S.A. SAN ANDRES LTDA.\",\"estadoregistro\":\"Vencido\",\"fechavencimiento\":\"2023-09-15T00:00:00.000\",\"fechaexpedicion\":\"2016-09-15T00:00:00.000\",\"grupo\":\"COSMETICOS\",\"modalidad\":\"IMPORTAR Y VENDER\",\"expediente\":\"20114928\",\"nombredireccion\":\"DIRECCIÓN DE COSMÉTICOS\",\"rol\":\"RESPONSABLE\",\"nombrerol\":\"FEDCO S.A. SAN ANDRES LTDA.\"}\n,{\"rsynso\":\"NSA-0007705-2019\",\"producto\":\"1. PAN SABOR A QUESO, 2.PAN MANTEQUILLA, 3.PAN CALENTANO, 4.PAN BIZCOCHO, 5. PAN MOGOLLA, 6.PAN HALLULLA, 7.PAN COCO, 8. TOSTADA REDONDA 9. TOSTADA CUADRADA 10. TOSTADA INTEGRAL 11. PAN COCO GALLETA, 12.PALANQUETA SAL, 13. PAN SABOR  CUAJADA, 14. PAN PERRO, 15. PAN HAMBURGUESA, 16.PAN SABOR BOCADILLO, 17.PAN TAJADO, 18. PAN SABOR CHOCOLATE, 19. PAN AZUCAR,20. PAN SABOR RANCHERO. CUAJADA, 14. PAN PERRO, 15. PAN HAMBURGUESA, 16.PAN SABOR BOCADILLO, 17.PAN TAJADO, 18. PAN SABOR CHOCOLATE, 19. PAN AZUCAR, 20. PAN SABOR RANCHERO.\",\"titular\":\"MARCOS LEANDRO RUALES MORA\",\"estadoregistro\":\"Vigente\",\"fechavencimiento\":\"2029-10-25T00:00:00.000\",\"fechaexpedicion\":\"2019-10-25T00:00:00.000\",\"grupo\":\"ALIMENTOS\",\"modalidad\":\"FABRICAR Y VENDER\",\"expediente\":\"20171649\",\"nombredireccion\":\"DIRECCION DE ALIMENTOS Y BEBIDAS\",\"rol\":\"FABRICANTE\",\"nombrerol\":\"MARCOS LEANDRO RUALES MORA\"}\n,{\"rsynso\":\"NSA-0019227-2024\",\"producto\":\"PAN VARIEDADES: DE PISO DULCE, CON FE, PAMBAZO REDONDO, COCO GALLETA, ALLULLA, ROSCON, ACEMA,\",\"titular\":\"HERNAN LOZANO PRIETO PROPIETARIO DEL ESTABLECIMIENTO COMERCIAL CON SABOR A TOLIMA\",\"estadoregistro\":\"Vigente\",\"fechavencimiento\":\"2034-12-18T00:00:00.000\",\"fechaexpedicion\":\"2024-12-18T00:00:00.000\",\"grupo\":\"ALIMENTOS\",\"modalidad\":\"FABRICAR Y VENDER\",\"expediente\":\"20297537\",\"nombredireccion\":\"DIRECCION DE ALIMENTOS Y BEBIDAS\",\"rol\":\"FABRICANTE\",\"nombrerol\":\"HERNAN LOZANO PRIETO PROPIETARIO DEL ESTABLECIMIENTO COMERCIAL CON SABOR A TOLIMA\"}]\n",
+   "params": {
+    "$limit": 300,
+    "$select": "rsynso,producto,titular,estadoregistro,fechavencimiento,fechaexpedicion,grupo,modalidad,usos,expediente,nivelriesgo,nombredireccion,rol,nombrerol,vidautil",
+    "$where": "upper(producto) like '%LULLA%'"
+   },
+   "url": "https://www.datos.gov.co/resource/ui32-p9f2.json"
+  }
+ ]
+}

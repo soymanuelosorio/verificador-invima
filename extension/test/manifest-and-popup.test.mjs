@@ -6,7 +6,7 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { cabecerasSocrata, CLAVE_TOKEN, TIPOS_DOCUMENTADOS } from "../claves.js";
-import { limpiarCache, ES_STUB, VERSION, evaluar } from "../motor/index.js";
+import { almacenamientoMemoria, crearMotor, VERSION } from "../motor/index.js";
 import {
   COLOR_POR_ESTADO,
   ETIQUETAS_TIPO,
@@ -22,7 +22,7 @@ import {
   textoFechaDataset,
   validarEntrada,
 } from "../popup-model.js";
-import { ARCHIVOS_RUNTIME, empaquetar, revisarRuntime } from "../scripts/empaquetar.mjs";
+import { empaquetar, listarArchivosRuntime, revisarRuntime } from "../scripts/empaquetar.mjs";
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const EXT = join(AQUI, "..");
@@ -101,7 +101,7 @@ test("el manifiesto es MV3 y solo pide storage y www.datos.gov.co", () => {
 });
 
 test("el runtime no pide el host de alertas ni lo consulta", () => {
-  const fuentes = ["popup.js", "popup-model.js", "claves.js", "motor/stub.js", "motor/index.js"];
+  const fuentes = ["popup.js", "popup-model.js", "claves.js", "motor/http.js", "motor/index.js"];
   const junto = fuentes.map(leer).join("\n");
   assert.equal(/fetch\([^)]*investigacionsanitaria/.test(junto), false);
   assert.match(leer("popup.js"), /alertas:\s*false/);
@@ -228,7 +228,8 @@ test("la caché dice hace cuánto y ofrece volver a consultar sin usarla", () =>
     }),
     { ahora },
   );
-  assert.equal(vista.cache.texto, "Consultado hace 5 minutos");
+  assert.equal(vista.cache.texto, "Datos consultados hace 5 minutos");
+  assert.equal(vista.cache.guardadoEn, "2026-12-17T14:55:00.000Z");
   assert.equal(vista.cache.boton, "Volver a consultar");
   assert.equal(vista.cache.usarCache, false);
   assert.match(vista.borrarCache.boton, /Borrar caché local/);
@@ -306,84 +307,87 @@ test("el token solo se encabeza hacia www.datos.gov.co", () => {
   );
 });
 
-test("el stub no es un veredicto y el índice apunta a él", async () => {
-  const indice = leer("motor/index.js");
-  assert.match(indice, /STUB TEMPORAL: reemplazar por el motor JS de Manuel/);
-  assert.match(indice, /from\s+["']\.\/stub\.js["']/);
-  assert.equal(ES_STUB, true);
-  assert.equal(VERSION, "0.0.0-stub");
-  const fases = [];
-  const resultado = await evaluar("serum vitamina c", {
-    alertas: false,
-    onProgreso: (evento) => fases.push(evento.fase),
+test("la fecha del dataset no se sustituye por la de la consulta", () => {
+  const vista = armarVista(
+    resultadoMinimo({
+      fechaConsulta: "2026-12-17",
+      atribucion: {
+        texto: TEXTO_FUENTE,
+        url: URL_DATASET,
+        actualizadoEn: "2026-06-15",
+      },
+    }),
+    { fechaDataset: "2020-01-01" },
+  );
+  assert.equal(vista.atribucion.fechaDataset, "Última actualización del dataset: 15 de junio de 2026");
+  assert.equal(vista.atribucion.texto, TEXTO_FUENTE);
+});
+
+test("E_CANCELADO no se muestra", () => {
+  const vista = armarError({ codigo: "E_CANCELADO", mensaje: "Consulta cancelada." });
+  assert.equal(vista.visible, false);
+  assert.equal(vista.interrumpe, false);
+  assert.equal(vista.mensaje, "");
+});
+
+test("el popup usa el motor real, el presupuesto y el token guardado", async () => {
+  assert.equal(VERSION, "1.1.0-e2");
+  assert.equal(leer("motor/index.js").includes("stub.js"), false);
+  const popup = leer("popup.js");
+  assert.match(popup, /const PRESUPUESTO_MS = 40000/);
+  assert.match(popup, /presupuestoMs:\s*PRESUPUESTO_MS/);
+  assert.match(popup, /token,/);
+  assert.match(popup, /CLAVE_TOKEN/);
+  assert.equal(/fetch\(/.test(popup), false);
+  assert.equal(popup.includes("Consulta cancelada"), false);
+
+  const almacenamiento = almacenamientoMemoria({
+    "cache:rs:X": { filas: [] },
+    "config:socrataAppToken": "secreto",
   });
-  assert.equal(resultado.semaforo, "amarillo");
-  assert.match(resultado.resumen, /no es una verificación/);
-  assert.equal(resultado.alertasConsultadas, false);
-  assert.deepEqual(resultado.alertas, []);
-  assert.deepEqual(resultado.consultasApi, ["stub: sin consulta de red"]);
-  assert.deepEqual(fases, ["normalizando", "codigo", "categoria", "listo"]);
+  const motor = crearMotor({
+    almacenamiento,
+    fetchImpl: async () => {
+      throw new Error("no debe salir a la red");
+    },
+  });
+  await motor.limpiarCache();
+  assert.deepEqual(await almacenamiento.keys(), ["config:socrataAppToken"]);
+
   await assert.rejects(
-    evaluar("  ", {}),
+    motor.evaluar("   ", { presupuestoMs: 40000, token: null }),
     (error) => error.codigo === "E_ENTRADA",
   );
   await assert.rejects(
-    evaluar("crema", { tipo: "zapato" }),
+    motor.evaluar("crema", { tipo: "zapato", presupuestoMs: 40000 }),
     (error) => error.codigo === "E_OPCION",
   );
-  await evaluar("gomitas", { tipo: "bebida" });
   const control = new AbortController();
   control.abort();
   await assert.rejects(
-    evaluar("SD2017-0003989", { senal: control.signal }),
+    motor.evaluar("C-1234", { senal: control.signal, presupuestoMs: 40000, token: "abc" }),
     (error) => error.codigo === "E_CANCELADO",
   );
-});
-
-test("limpiarCache borra solo las claves cache:", async () => {
-  const memoria = {
-    "cache:uno": { a: 1 },
-    "cache:dos": 2,
-    "config:socrataAppToken": "secreto",
-    "meta:ui32-p9f2:rowsUpdatedAt": { rowsUpdatedAt: 1 },
-  };
-  const anterior = globalThis.chrome;
-  globalThis.chrome = {
-    storage: {
-      local: {
-        async get() {
-          return { ...memoria };
-        },
-        async remove(claves) {
-          for (const clave of claves) delete memoria[clave];
-        },
-      },
-    },
-  };
-  try {
-    await limpiarCache();
-  } finally {
-    if (anterior === undefined) delete globalThis.chrome;
-    else globalThis.chrome = anterior;
-  }
-  assert.deepEqual(Object.keys(memoria).sort(), [
-    "config:socrataAppToken",
-    "meta:ui32-p9f2:rowsUpdatedAt",
-  ]);
 });
 
 test("el empaquetado valida permisos y deja fuera pruebas y docs", async () => {
   const errores = await revisarRuntime();
   assert.deepEqual(errores, []);
-  for (const prohibido of ["README.md", "STORE_LISTING.md", "test/paridad.mjs", "scripts/empaquetar.mjs", "icons/icon.svg"]) {
-    assert.equal(ARCHIVOS_RUNTIME.includes(prohibido), false);
+  const runtime = await listarArchivosRuntime();
+  for (const necesario of ["manifest.json", "popup.js", "motor/motor.js", "motor/nombre.js", "motor/atribucion.js", "icons/icon-128.png"]) {
+    assert.equal(runtime.includes(necesario), true, necesario);
+  }
+  for (const prohibido of ["README.md", "STORE_LISTING.md", "COMO-PROBAR.md", "package.json", "test/paridad.test.js", "scripts/empaquetar.mjs", "icons/icon.svg", "motor/stub.js"]) {
+    assert.equal(runtime.includes(prohibido), false, prohibido);
   }
   const informe = await empaquetar();
-  assert.equal(informe.archivos.map((archivo) => archivo.nombre).join("\n"), ARCHIVOS_RUNTIME.join("\n"));
+  assert.deepEqual(informe.archivos.map((archivo) => archivo.nombre), runtime);
   const listado = execFileSync("python3", ["-m", "zipfile", "-l", informe.ruta], { encoding: "utf8" });
-  for (const nombre of ARCHIVOS_RUNTIME) assert.match(listado, new RegExp(nombre.replace(".", "\\.")));
+  for (const nombre of runtime) assert.match(listado, new RegExp(nombre.replace(/[.]/g, "\\.")));
   assert.equal(listado.includes("README.md"), false);
   assert.equal(listado.includes("STORE_LISTING.md"), false);
-  assert.equal(listado.includes("paridad.mjs"), false);
+  assert.equal(listado.includes("package.json"), false);
+  assert.equal(listado.includes("paridad.test.js"), false);
   assert.equal(listado.includes("icon.svg"), false);
+  assert.equal(listado.includes("COMO-PROBAR.md"), false);
 });

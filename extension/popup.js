@@ -1,10 +1,5 @@
-import {
-  CLAVE_FECHA_DATASET,
-  CLAVE_TOKEN,
-  URL_DATASET,
-  URL_METADATA_DATASET,
-} from "./claves.js";
-import { evaluar, limpiarCache } from "./motor/index.js";
+import { CLAVE_TOKEN, URL_DATASET } from "./claves.js";
+import { crearMotor } from "./motor/index.js";
 import {
   ETIQUETAS_TIPO,
   NOTA_PRIVACIDAD_CACHE,
@@ -14,15 +9,42 @@ import {
   armarVista,
   fraccionProgreso,
   textoDiasParaVencer,
-  textoFechaDataset,
   textoProgreso,
   validarEntrada,
 } from "./popup-model.js";
 
+const PRESUPUESTO_MS = 40000;
+
+function almacenamientoChrome() {
+  const local = globalThis.chrome?.storage?.local;
+  if (!local) return null;
+  return {
+    async get(clave) {
+      return local.get(clave);
+    },
+    async set(clave, valor) {
+      await local.set({ [clave]: valor });
+    },
+    async remove(clave) {
+      await local.remove(clave);
+    },
+    async keys() {
+      const todo = await local.get(null);
+      return Object.keys(todo || {});
+    },
+  };
+}
+
+// Una sola instancia: el lector de rowsUpdatedAt memoriza 24 h y no se
+// vuelve a pedir el metadata en cada consulta de esta ventana.
+const motor = crearMotor({
+  almacenamiento: almacenamientoChrome(),
+  presupuestoMs: PRESUPUESTO_MS,
+});
+
 const $ = (id) => document.getElementById(id);
 
 let controlador = null;
-let fechaDataset = null;
 
 function storageLocal() {
   return globalThis.chrome?.storage?.local || null;
@@ -225,15 +247,16 @@ function pintarResultado(resultado, titularDeclarado) {
   diagnostico.append(lineaMeta("Consultas", consultas));
   caja.append(diagnostico);
 
-  for (const error of vista.errores) mostrarError(error);
+  if (vista.errores.length) {
+    diagnostico.append(nodo("h3", {}, "Avisos internos"));
+    for (const error of vista.errores) {
+      diagnostico.append(nodo("p", {}, error.mensaje));
+    }
+  }
 
   $("fecha-dataset").textContent = vista.atribucion.fechaDataset;
   $("enlace-fuente").textContent = vista.atribucion.texto;
   $("enlace-fuente").href = vista.atribucion.href || URL_DATASET_MODELO;
-}
-
-function pintarFecha() {
-  $("fecha-dataset").textContent = textoFechaDataset(fechaDataset);
 }
 
 async function leerStorage(clave) {
@@ -265,7 +288,7 @@ async function guardarToken() {
 }
 
 async function borrarCacheLocal() {
-  await limpiarCache();
+  await motor.limpiarCache();
   $("estado-cache").textContent = "Caché local borrada.";
 }
 
@@ -275,28 +298,6 @@ async function borrarToken() {
   await storage.remove(CLAVE_TOKEN);
   $("token").value = "";
   $("estado-token").textContent = "Token borrado de este navegador.";
-}
-
-async function cargarFechaDataset() {
-  const guardado = await leerStorage(CLAVE_FECHA_DATASET);
-  if (guardado) fechaDataset = guardado;
-  pintarFecha();
-  try {
-    const resp = await fetch(URL_METADATA_DATASET, {
-      headers: { Accept: "application/json" },
-    });
-    if (!resp.ok) return;
-    const meta = await resp.json();
-    const rowsUpdatedAt = meta && Object.prototype.hasOwnProperty.call(meta, "rowsUpdatedAt")
-      ? meta.rowsUpdatedAt
-      : null;
-    fechaDataset = { rowsUpdatedAt };
-    const storage = storageLocal();
-    if (storage) await storage.set({ [CLAVE_FECHA_DATASET]: fechaDataset });
-    pintarFecha();
-  } catch {
-    pintarFecha();
-  }
 }
 
 async function consultar({ usarCache }) {
@@ -317,24 +318,21 @@ async function consultar({ usarCache }) {
   $("error").replaceChildren();
   mostrarProgreso({ fase: "normalizando", paso: 0, total: 1, detalle: "Preparando" });
 
-  let cancelada = false;
   try {
-    const resultado = await evaluar(validacion.consulta, {
+    const token = (await leerStorage(CLAVE_TOKEN)) || null;
+    const resultado = await motor.evaluar(validacion.consulta, {
       tipo,
       titular,
       alertas: false,
       usarCache,
+      presupuestoMs: PRESUPUESTO_MS,
+      token,
       senal: controlador.signal,
       onProgreso: (evento) => mostrarProgreso(evento),
     });
     $("resultado").hidden = true;
     pintarResultado(resultado, titular);
   } catch (error) {
-    if (error?.name === "AbortError" || error?.codigo === "E_CANCELADO") {
-      cancelada = true;
-      $("progreso-texto").textContent = "Consulta cancelada.";
-      return;
-    }
     const vista = armarError(error);
     if (!vista.visible) return;
     $("resultado").hidden = true;
@@ -343,7 +341,7 @@ async function consultar({ usarCache }) {
   } finally {
     $("consultar").disabled = false;
     $("cancelar").hidden = true;
-    if (!cancelada) $("progreso").hidden = true;
+    $("progreso").hidden = true;
     controlador = null;
   }
 }
@@ -362,7 +360,6 @@ function arrancar() {
   $("borrar-token").addEventListener("click", () => borrarToken());
   $("borrar-cache").addEventListener("click", () => borrarCacheLocal());
   cargarToken();
-  cargarFechaDataset();
 }
 
 arrancar();

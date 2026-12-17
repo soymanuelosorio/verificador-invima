@@ -1,0 +1,1161 @@
+{
+  "id" : "ui32-p9f2",
+  "name" : "INFORMACIÓN SOBRE RS Y NSO VIGENTES Y VENCIDAS",
+  "assetType" : "dataset",
+  "attribution" : "Instituto Nacional de Vigilancia de Medicamentos y Alimentos - INVIMA, Bogotá D.C.",
+  "averageRating" : 0,
+  "category" : "Salud y Protección Social",
+  "createdAt" : 1468538421,
+  "description" : "Contiene el listado de los Registros Sanitarios  y Notificaciones Sanitarias Obligatorias Vigentes y Vencidos",
+  "diciBackend" : false,
+  "displayType" : "table",
+  "downloadCount" : 64137,
+  "hideFromCatalog" : false,
+  "hideFromDataJson" : false,
+  "licenseId" : "CC_40_BY_SA",
+  "locked" : false,
+  "newBackend" : true,
+  "numberOfComments" : 0,
+  "oid" : 37103640,
+  "provenance" : "official",
+  "publicationAppendEnabled" : false,
+  "publicationDate" : 1619790863,
+  "publicationGroup" : 11922429,
+  "publicationStage" : "published",
+  "rowsUpdatedAt" : 1797424012,
+  "rowsUpdatedBy" : "wgta-3tcy",
+  "tableId" : 18270275,
+  "totalTimesRated" : 0,
+  "viewCount" : 50004,
+  "viewLastModified" : 1779130953,
+  "viewType" : "tabular",
+  "approvals" : [ {
+    "reviewedAt" : 1528495170,
+    "reviewedAutomatically" : true,
+    "state" : "approved",
+    "submissionId" : 3572029,
+    "submissionObject" : "public_audience_request",
+    "submissionOutcome" : "change_audience",
+    "submittedAt" : 1528495170,
+    "targetAudience" : "public",
+    "workflowId" : 2188,
+    "submissionDetails" : {
+      "permissionType" : "READ"
+    },
+    "submissionOutcomeApplication" : {
+      "failureCount" : 0,
+      "status" : "success"
+    },
+    "submitter" : {
+      "id" : "wgta-3tcy",
+      "displayName" : "Invima"
+    }
+  } ],
+  "clientContext" : {
+    "clientContextVariables" : [ ],
+    "inheritedVariables" : { }
+  },
+  "columns" : [ {
+    "id" : 538760068,
+    "name" : "Expediente",
+    "dataTypeName" : "number",
+    "description" : "Número del expediente asociado al registro sanitario",
+    "fieldName" : "expediente",
+    "position" : 1,
+    "renderTypeName" : "number",
+    "tableColumnId" : 37266213,
+    "width" : 220,
+    "cachedContents" : {
+      "non_null" : "1407850",
+      "largest" : "201153911",
+      "null" : "0",
+      "top" : [ {
+        "item" : "20190868",
+        "count" : "1052"
+      }, {
+        "item" : "20161987",
+        "count" : "992"
+      }, {
+        "item" : "20162385",
+        "count" : "954"
+      }, {
+        "item" : "20162476",
+        "count" : "942"
+      }, {
+        "item" : "20173803",
+        "count" : "940"
+      }, {
+        "item" : "20161976",
+        "count" : "932"
+      }, {
+        "item" : "20173802",
+        "count" : "932"
+      }, {
+        "item" : "20162474",
+        "count" : "928"
+      }, {
+        "item" : "20173819",
+        "count" : "928"
+      }, {
+        "item" : "20173808",
+        "count" : "894"
+      }, {
+        "item" : "20173825",
+        "count" : "889"
+      }, {
+        "item" : "20173806",
+        "count" : "872"
+      }, {
+        "item" : "20162471",
+        "count" : "872"
+      }, {
+        "item" : "20173811",
+        "count" : "868"
+      }, {
+        "item" : "20173812",
+        "count" : "868"
+      }, {
+        "item" : "20173810",
+        "count" : "856"
+      }, {
+        "item" : "20173807",
+        "count" : "822"
+      }, {
+        "item" : "20211887",
+        "count" : "793"
+      }, {
+        "item" : "20161966",
+        "count" : "774"
+      }, {
+        "item" : "20173821",
+        "count" : "766"
+      } ],
+      "smallest" : "2",
+      "count" : "1407850",
+      "cardinality" : "1407850"
+    },
+    "format" : { }
+  }, {
+    "id" : 538760069,
+    "name" : "Producto",
+    "dataTypeName" : "text",
+    "description" : "Nombre del producto",
+    "fieldName" : "producto",
+    "position" : 2,
+    "renderTypeName" : "text",
+    "tableColumnId" : 37266214,
+    "width" : 196,
+    "cachedContents" : {
+      "non_null" : "1407827",
+      "largest" : " YOGURT ENTERO CON DULCE. CON FRUTA NATURAL. VARIEDADES: SABOR MORA,  SABOR FRESA, SABOR GUANÁBANA, SABOR GUAYABA FEIJOA, SABOR PIÑA, SABOR CAFÉ MOCCA, SABOR FRUTOS ROJOS, SABOR MELOCOTÓN, SABOR KIWI Y YOGURT ENTERO CON DULCE.",
+      "null" : "23",
+      "top" : [ {
+        "item" : "AGUA POTABLE TRATADA",
+        "count" : "1870"
+      }, {
+        "item" : "EAU DE PARFUM",
+        "count" : "1647"
+      }, {
+        "item" : "EYE SHADOW",
+        "count" : "1422"
+      }, {
+        "item" : "SHAMPOO",
+        "count" : "1318"
+      }, {
+        "item" : ".",
+        "count" : "900"
+      }, {
+        "item" : "GEL ANTIBACTERIAL",
+        "count" : "585"
+      }, {
+        "item" : "EAU DE TOILETTE",
+        "count" : "530"
+      }, {
+        "item" : "EYESHADOW PALETTE",
+        "count" : "504"
+      }, {
+        "item" : "EYESHADOW",
+        "count" : "491"
+      }, {
+        "item" : "ACONDICIONADOR",
+        "count" : "480"
+      }, {
+        "item" : "PERFUME",
+        "count" : "459"
+      }, {
+        "item" : "EAU DE COLOGNE",
+        "count" : "448"
+      }, {
+        "item" : "ZARA HOME HOME FRAGRANCE",
+        "count" : "433"
+      }, {
+        "item" : "MASCARA",
+        "count" : "414"
+      }, {
+        "item" : "AGUA POTABLE TRATADA, HIELO",
+        "count" : "414"
+      }, {
+        "item" : "TEC ITALY DESIGNER COLOR",
+        "count" : "405"
+      }, {
+        "item" : "LIP GLOSS",
+        "count" : "394"
+      }, {
+        "item" : "LIPSTICK",
+        "count" : "378"
+      }, {
+        "item" : "LIMPIAVIDRIOS",
+        "count" : "374"
+      }, {
+        "item" : "DETERGENTE EN POLVO",
+        "count" : "372"
+      } ],
+      "smallest" : ",",
+      "count" : "1407850",
+      "cardinality" : "1407850"
+    },
+    "format" : { }
+  }, {
+    "id" : 538760070,
+    "name" : "NivelRiesgo",
+    "dataTypeName" : "text",
+    "description" : "Indica el nivel de riesgo del producto",
+    "fieldName" : "nivelriesgo",
+    "position" : 3,
+    "renderTypeName" : "text",
+    "tableColumnId" : 37266215,
+    "width" : 232,
+    "cachedContents" : {
+      "non_null" : "180522",
+      "largest" : "null",
+      "null" : "1227328",
+      "top" : [ {
+        "item" : "I",
+        "count" : "65465"
+      }, {
+        "item" : "IIa",
+        "count" : "42084"
+      }, {
+        "item" : "III",
+        "count" : "30955"
+      }, {
+        "item" : "II",
+        "count" : "25802"
+      }, {
+        "item" : "IIb",
+        "count" : "15816"
+      }, {
+        "item" : "null",
+        "count" : "359"
+      }, {
+        "item" : "IIA",
+        "count" : "41"
+      } ],
+      "smallest" : "I",
+      "count" : "1407850",
+      "cardinality" : "1407850"
+    },
+    "format" : { }
+  }, {
+    "id" : 538760071,
+    "name" : "Usos",
+    "dataTypeName" : "text",
+    "description" : "Indica los usos del producto",
+    "fieldName" : "usos",
+    "position" : 4,
+    "renderTypeName" : "text",
+    "tableColumnId" : 37266216,
+    "width" : 148,
+    "cachedContents" : {
+      "non_null" : "100135",
+      "largest" : "ZIRCONFILL HA SIDO DESARROLLADO PARA SER UTILIZADO EN LA RESTAURACIÓN DE DIENTES ANTERIORES Y POSTERIORES",
+      "null" : "1307715",
+      "top" : [ {
+        "item" : "LENTE DESTINADO AL USO POR UN PACIENTE EN UNA MONTURA PARA GAFAS (ANTEOJOS) CON EL OBJETO DE PROPORCIONAR CORRECCIONES REFRACTIVAS DE ACUERDO CON UNA FORMULA ESPECÍFICA PARA EL PACIENTE.",
+        "count" : "295"
+      }, {
+        "item" : "LENTE DESTINADO AL USO POR UN PACIENTE EN UNA MONTURA PARA GAFAS (ANTEOJOS) CON EL OBJETO DE PROPORCIONAR CORRECCIONES REFRACTIVAS DE ACUERDO CON UNA FORMULA ESPECIFICA PARA EL PACIENTE.",
+        "count" : "263"
+      }, {
+        "item" : "XX",
+        "count" : "194"
+      }, {
+        "item" : "ESTÁ INDICADO PARA LA LIMPIEZA DE LOS DIENTES.",
+        "count" : "121"
+      }, {
+        "item" : "LOS INSTRUMENTOS QUIRÚRGICOS REUTILIZABLES PARA CIRUGÍA DE EXTREMIDADES Y ARTICULACIONES SE EMPLEAN COMO APOYO EN CIRUGÍA DE REEMPLAZO DE ARTICULACIONES, PROCEDIMIENTOS DE DIAGNÓSTICO, CIRUGÍA CON ARTROSCOPIA Y PARA PROCEDIMIENTOS DE ABLACIÓN, RESECCIÓN Y REPARACIÓN DE TEJIDOS SUAVES Y HUESO DE LAS ARTICULACIONES Y EXTREMIDADES CON EL OBJETIVO DE AYUDAR Y FACILITAR EL AJUSTE CORRECTO DE LOS IMPLANTES EN EL PACIENTE.",
+        "count" : "91"
+      }, {
+        "item" : "PARA EL CEPILLADO DE LOS DIENTES",
+        "count" : "90"
+      }, {
+        "item" : "HIGIENE DENTAL",
+        "count" : "74"
+      }, {
+        "item" : "LENTE DESTINADO AL USO POR UN PACIENTE EN UNA MONTURA PARA GAFAS (ANTEOJOS) CON EL OBJETO DE PROPORCIONAR CORRECCIONES REFRACTIVAS DE ACUERDO CON UNA FORMULA ESPECIFICA PARA EL PACIENTE",
+        "count" : "67"
+      }, {
+        "item" : "LAS MASCARILLAS CANALIZAN EL FLUJO DE AIRE DE FORMA NO INVASIVA AL PACIENTE A PARTIR DE UN DISPOSITIVO DE PRESION POSITIVA EN LAS VIAS RESPIRATORIAS.",
+        "count" : "60"
+      }, {
+        "item" : "INSTRUMENTAL DE USO EN CIRUGÍA PARA DISECCIÓN, EXTRACCIÓN Y CORTE DE TEJIDOS U ÓRGANOS INTERNOS.",
+        "count" : "59"
+      }, {
+        "item" : "USESE COMO MEDIO DE ASISTENCIA PARA MEJORAR LA MOVILIDAD",
+        "count" : "54"
+      }, {
+        "item" : "SE UTILIZA PARA ENFERMERÍA, DIAGNÓSTICO O TRANSPORTE DE RECIÉN NACIDOS Y BEBÉS EN ORGANIZACIONES MÉDICAS.",
+        "count" : "54"
+      }, {
+        "item" : "CEPILLADO DE LOS DIENTES",
+        "count" : "52"
+      }, {
+        "item" : "LOS LENTES ESTÁN DESTINADOS AL USO POR UN PACIENTE EN UNA MONTURA PARA GAFAS (ANTEOJOS) PARA PROPORCIONAR CORRECCIONES REFRACTIVAS DE ACUERDO CON UNA FORMULA ESPECIFICA PARA EL PACIENTE.",
+        "count" : "44"
+      }, {
+        "item" : "DISPOSITIVO MÉDICO DESECHABLE NO ESTÉRIL QUE CUBRE COMPLETAMENTE LAS MANOS PARA GENERAR UNA BARRERA CONTRA MATERIALES POTENCIALMENTE INFECCIOSOS Y OTROS CONTAMINANTES.",
+        "count" : "43"
+      }, {
+        "item" : "LOS LENTES OFTÁLMICOS ESTÁN DESTINADOS PARA CORREGIR PROBLEMAS VISUALES O AMETROPÍAS REFRACTIVAS COMO MIOPÍA, HIPERMETROPÍA, ASTIGMATISMO Y PRESBICIE.",
+        "count" : "43"
+      }, {
+        "item" : "LENTE DESTINADO AL USO POR UN PACIENTE EN UNA MONTURA PARA GAFAS (ANTEOJOS) CON EL OBJETO DE PROPORCIONAR CORRECCION A LAS AMETROPIAS (MIOPIA, HIPERMETROPIA, ASTIGMATISMO Y PRESBICIA)",
+        "count" : "41"
+      }, {
+        "item" : "LAS MASCARILLAS NASALES Y FACIALES CANALIZAN EL FLUJO DE MODO NO INVASIVO HACIA EL PACIENTE DESDE UN EQUIPO BINIVEL O DE PRESION POSITIVA Y CONTINUA EN LAS VIAS RESPIRATORIAS (CPAP).",
+        "count" : "41"
+      }, {
+        "item" : "LOS LENTES PARA GAFAS ESTÁN DESTINADOS PARA CORREGIR PROBLEMAS VISUALES O AMETROPÍAS REFRACTIVAS COMO MIOPÍA, HIPERMETROPÍA, ASTIGMATISMO Y PRESBICIE.",
+        "count" : "40"
+      }, {
+        "item" : "LA MESA QUIRÚRGICA TIENE POR OBJETO EL APOYO Y LA POSTURA DE LOS PACIENTES PARA LAS CIRUGÍAS, INCLUYENDO DIAGNÓSTICOS RADIOLÓGICOS INMEDIATAMENTE ANTES, DURANTE Y DESPUÉS DE LOS PROCEDIMIENTOS.",
+        "count" : "39"
+      } ],
+      "smallest" : ".",
+      "count" : "1407850",
+      "cardinality" : "1407850"
+    },
+    "format" : { }
+  }, {
+    "id" : 538760072,
+    "name" : "RSyNSO",
+    "dataTypeName" : "text",
+    "description" : "Número del registro sanitario",
+    "fieldName" : "rsynso",
+    "position" : 5,
+    "renderTypeName" : "text",
+    "tableColumnId" : 37266217,
+    "width" : 172,
+    "cachedContents" : {
+      "non_null" : "1407850",
+      "largest" : "V-3676",
+      "null" : "0",
+      "top" : [ {
+        "item" : "RIV2020-0000175",
+        "count" : "1052"
+      }, {
+        "item" : "RIV2019-0000019",
+        "count" : "992"
+      }, {
+        "item" : "RIV2019-0000039",
+        "count" : "954"
+      }, {
+        "item" : "RIV2019-0000032",
+        "count" : "942"
+      }, {
+        "item" : "RIV2020-0000125",
+        "count" : "940"
+      }, {
+        "item" : "RIV2020-0000127",
+        "count" : "932"
+      }, {
+        "item" : "RIV2019-0000025",
+        "count" : "932"
+      }, {
+        "item" : "RIV2019-0000120",
+        "count" : "928"
+      }, {
+        "item" : "RIV2019-0000031",
+        "count" : "928"
+      }, {
+        "item" : "RIV2020-0000126",
+        "count" : "894"
+      }, {
+        "item" : "RIV2019-0000117",
+        "count" : "889"
+      }, {
+        "item" : "RIV2019-0000035",
+        "count" : "872"
+      }, {
+        "item" : "RIV2020-0000128",
+        "count" : "872"
+      }, {
+        "item" : "RIV2019-0000119",
+        "count" : "868"
+      }, {
+        "item" : "RIV2019-0000121",
+        "count" : "868"
+      }, {
+        "item" : "RIV2020-0000124",
+        "count" : "856"
+      }, {
+        "item" : "RIV2020-0000129",
+        "count" : "822"
+      }, {
+        "item" : "RIV2021-0000249",
+        "count" : "793"
+      }, {
+        "item" : "RIV2019-0000027",
+        "count" : "774"
+      }, {
+        "item" : "RIV2019-0000123",
+        "count" : "766"
+      } ],
+      "smallest" : "000107",
+      "count" : "1407850",
+      "cardinality" : "1407850"
+    },
+    "format" : { }
+  }, {
+    "id" : 538760081,
+    "name" : "FechaExpedicion",
+    "dataTypeName" : "calendar_date",
+    "description" : "Fecha de expedición del registro sanitario",
+    "fieldName" : "fechaexpedicion",
+    "position" : 6,
+    "renderTypeName" : "calendar_date",
+    "tableColumnId" : 137014875,
+    "cachedContents" : {
+      "non_null" : "1407850",
+      "largest" : "4995-05-13T00:00:00.000",
+      "null" : "0",
+      "top" : [ {
+        "item" : "1900-01-01T00:00:00.000",
+        "count" : "237883"
+      }, {
+        "item" : "1999-01-01T00:00:00.000",
+        "count" : "14684"
+      }, {
+        "item" : "2019-12-04T00:00:00.000",
+        "count" : "11731"
+      }, {
+        "item" : "2019-04-22T00:00:00.000",
+        "count" : "7125"
+      }, {
+        "item" : "2019-05-02T00:00:00.000",
+        "count" : "5267"
+      }, {
+        "item" : "2019-12-19T00:00:00.000",
+        "count" : "3084"
+      }, {
+        "item" : "2022-03-16T00:00:00.000",
+        "count" : "2278"
+      }, {
+        "item" : "2019-04-30T00:00:00.000",
+        "count" : "2101"
+      }, {
+        "item" : "2025-02-19T00:00:00.000",
+        "count" : "1999"
+      }, {
+        "item" : "2019-06-14T00:00:00.000",
+        "count" : "1738"
+      }, {
+        "item" : "2024-01-23T00:00:00.000",
+        "count" : "1724"
+      }, {
+        "item" : "2022-06-14T00:00:00.000",
+        "count" : "1715"
+      }, {
+        "item" : "2024-07-24T00:00:00.000",
+        "count" : "1606"
+      }, {
+        "item" : "2016-06-03T00:00:00.000",
+        "count" : "1419"
+      }, {
+        "item" : "2019-06-20T00:00:00.000",
+        "count" : "1300"
+      }, {
+        "item" : "2020-12-23T00:00:00.000",
+        "count" : "1287"
+      }, {
+        "item" : "2020-10-20T00:00:00.000",
+        "count" : "1216"
+      }, {
+        "item" : "2019-06-11T00:00:00.000",
+        "count" : "1176"
+      }, {
+        "item" : "2024-05-22T00:00:00.000",
+        "count" : "1117"
+      }, {
+        "item" : "2019-10-01T00:00:00.000",
+        "count" : "1090"
+      } ],
+      "smallest" : "1900-01-01T00:00:00.000",
+      "count" : "1407850",
+      "cardinality" : "1407850"
+    },
+    "format" : { }
+  }, {
+    "id" : 538760073,
+    "name" : "FechaVencimiento",
+    "dataTypeName" : "calendar_date",
+    "description" : "Fecha de vencimiento del registro sanitario",
+    "fieldName" : "fechavencimiento",
+    "position" : 7,
+    "renderTypeName" : "calendar_date",
+    "tableColumnId" : 37266218,
+    "width" : 292,
+    "cachedContents" : {
+      "non_null" : "1407850",
+      "largest" : "3200-01-01T00:00:00.000",
+      "null" : "0",
+      "top" : [ {
+        "item" : "2021-09-30T00:00:00.000",
+        "count" : "53642"
+      }, {
+        "item" : "1900-01-01T00:00:00.000",
+        "count" : "20940"
+      }, {
+        "item" : "3000-01-01T00:00:00.000",
+        "count" : "6373"
+      }, {
+        "item" : "2029-06-17T00:00:00.000",
+        "count" : "6282"
+      }, {
+        "item" : "2005-01-11T00:00:00.000",
+        "count" : "4471"
+      }, {
+        "item" : "2030-02-20T00:00:00.000",
+        "count" : "4281"
+      }, {
+        "item" : "2029-07-18T00:00:00.000",
+        "count" : "4220"
+      }, {
+        "item" : "2029-06-06T00:00:00.000",
+        "count" : "3812"
+      }, {
+        "item" : "2021-10-01T00:00:00.000",
+        "count" : "3797"
+      }, {
+        "item" : "2030-01-04T00:00:00.000",
+        "count" : "3433"
+      }, {
+        "item" : "2026-12-19T00:00:00.000",
+        "count" : "2519"
+      }, {
+        "item" : "2029-06-12T00:00:00.000",
+        "count" : "2471"
+      }, {
+        "item" : "2030-02-14T00:00:00.000",
+        "count" : "2259"
+      }, {
+        "item" : "2029-03-16T00:00:00.000",
+        "count" : "2205"
+      }, {
+        "item" : "2029-07-05T00:00:00.000",
+        "count" : "1676"
+      }, {
+        "item" : "2031-01-23T00:00:00.000",
+        "count" : "1652"
+      }, {
+        "item" : "2030-01-01T00:00:00.000",
+        "count" : "1627"
+      }, {
+        "item" : "2029-07-16T00:00:00.000",
+        "count" : "1560"
+      }, {
+        "item" : "2020-07-01T00:00:00.000",
+        "count" : "1409"
+      }, {
+        "item" : "2030-02-19T00:00:00.000",
+        "count" : "1400"
+      } ],
+      "smallest" : "1900-01-01T00:00:00.000",
+      "count" : "1407850",
+      "cardinality" : "1407850"
+    },
+    "format" : {
+      "view" : "date_ymd",
+      "align" : "left"
+    }
+  }, {
+    "id" : 538760074,
+    "name" : "EstadoRegistro",
+    "dataTypeName" : "text",
+    "description" : "Estado de la vigencia del registro sanitario",
+    "fieldName" : "estadoregistro",
+    "position" : 8,
+    "renderTypeName" : "text",
+    "tableColumnId" : 37266219,
+    "width" : 268,
+    "cachedContents" : {
+      "non_null" : "1407850",
+      "largest" : "Vigente",
+      "null" : "0",
+      "top" : [ {
+        "item" : "Vigente",
+        "count" : "742278"
+      }, {
+        "item" : "Vencido",
+        "count" : "665572"
+      } ],
+      "smallest" : "Vencido",
+      "count" : "1407850",
+      "cardinality" : "1407850"
+    },
+    "format" : { }
+  }, {
+    "id" : 538760082,
+    "name" : "VidaUtil",
+    "dataTypeName" : "text",
+    "description" : "Indica el tiempo de caducidad del producto",
+    "fieldName" : "vidautil",
+    "position" : 9,
+    "renderTypeName" : "text",
+    "tableColumnId" : 137014876,
+    "cachedContents" : {
+      "non_null" : "83354",
+      "largest" : "XX",
+      "null" : "1324496",
+      "top" : [ {
+        "item" : "5",
+        "count" : "11504"
+      }, {
+        "item" : "5 AÑOS",
+        "count" : "10172"
+      }, {
+        "item" : "3",
+        "count" : "8119"
+      }, {
+        "item" : "3 AÑOS",
+        "count" : "7862"
+      }, {
+        "item" : "0",
+        "count" : "7346"
+      }, {
+        "item" : "1",
+        "count" : "4767"
+      }, {
+        "item" : "2",
+        "count" : "4051"
+      }, {
+        "item" : "2 AÑOS",
+        "count" : "3629"
+      }, {
+        "item" : "5 años",
+        "count" : "3429"
+      }, {
+        "item" : "3 años",
+        "count" : "2409"
+      }, {
+        "item" : "N/A",
+        "count" : "1353"
+      }, {
+        "item" : "2 años",
+        "count" : "1107"
+      }, {
+        "item" : "36 MESES",
+        "count" : "827"
+      }, {
+        "item" : "10 AÑOS",
+        "count" : "824"
+      }, {
+        "item" : "10",
+        "count" : "802"
+      }, {
+        "item" : "24 MESES",
+        "count" : "773"
+      }, {
+        "item" : "4",
+        "count" : "766"
+      }, {
+        "item" : "4 AÑOS",
+        "count" : "673"
+      }, {
+        "item" : "5 Años",
+        "count" : "478"
+      }, {
+        "item" : "36 meses",
+        "count" : "461"
+      } ],
+      "smallest" : ",",
+      "count" : "1407850",
+      "cardinality" : "1407850"
+    },
+    "format" : { }
+  }, {
+    "id" : 538760075,
+    "name" : "Titular",
+    "dataTypeName" : "text",
+    "description" : "Nombre del titular del registro sanitario",
+    "fieldName" : "titular",
+    "position" : 10,
+    "renderTypeName" : "text",
+    "tableColumnId" : 37266220,
+    "width" : 184,
+    "cachedContents" : {
+      "non_null" : "1407845",
+      "largest" : " PROCESADORA ASOGAR S.A.S",
+      "null" : "5",
+      "top" : [ {
+        "item" : "THERMO FISHER SCIENTIFIC COLOMBIA S.A.S",
+        "count" : "31832"
+      }, {
+        "item" : "THE ESTEE LAUDER COMPANIES  INC.",
+        "count" : "27219"
+      }, {
+        "item" : "MINISO COLOMBIA S.A.S.",
+        "count" : "17495"
+      }, {
+        "item" : "BEL STAR S.A.",
+        "count" : "16405"
+      }, {
+        "item" : "FEDCO S.A. SAN ANDRES LTDA.",
+        "count" : "12784"
+      }, {
+        "item" : "HENKEL COLOMBIANA S.A.S",
+        "count" : "12390"
+      }, {
+        "item" : "NATURA COSMETICOS LTDA",
+        "count" : "12250"
+      }, {
+        "item" : "ELCA COSMETICOS COLOMBIA S.A.S.",
+        "count" : "12115"
+      }, {
+        "item" : "ANNAR DIAGNOSTICA IMPORT S.A.S.",
+        "count" : "9540"
+      }, {
+        "item" : "ABBOTT LABORATORIES DE COLOMBIA S.A.S.",
+        "count" : "9106"
+      }, {
+        "item" : "PROCTER & GAMBLE COLOMBIA LTDA",
+        "count" : "8243"
+      }, {
+        "item" : "NATURA COSMETICOS LTDA.",
+        "count" : "7750"
+      }, {
+        "item" : "L´ORÉAL COLOMBIA S.A.S",
+        "count" : "7334"
+      }, {
+        "item" : "PROCTER & GAMBLE COLOMBIA LTDA (P&G COLOMBIA LTDA)",
+        "count" : "6629"
+      }, {
+        "item" : "PRICESMART COLOMBIA S.A.S",
+        "count" : "6332"
+      }, {
+        "item" : "ORIFLAME DE COLOMBIA S.A.",
+        "count" : "6093"
+      }, {
+        "item" : "ORIFLAME DE COLOMBIA S.A",
+        "count" : "5585"
+      }, {
+        "item" : "BOTICARIO COLOMBIA S.A.S.",
+        "count" : "5481"
+      }, {
+        "item" : "THE ESTEE LAUDER COMPANIES INC.",
+        "count" : "5402"
+      }, {
+        "item" : "FALABELLA DE COLOMBIA  S.A.",
+        "count" : "5289"
+      } ],
+      "smallest" : "02-02 SALON SAS",
+      "count" : "1407850",
+      "cardinality" : "1407850"
+    },
+    "format" : { }
+  }, {
+    "id" : 538760076,
+    "name" : "Modalidad",
+    "dataTypeName" : "text",
+    "description" : "Forma como se realiza, importa o comercializa el producto",
+    "fieldName" : "modalidad",
+    "position" : 11,
+    "renderTypeName" : "text",
+    "tableColumnId" : 37266221,
+    "width" : 208,
+    "cachedContents" : {
+      "non_null" : "1407850",
+      "largest" : "SIN CLASIFICAR",
+      "null" : "0",
+      "top" : [ {
+        "item" : "IMPORTAR Y VENDER",
+        "count" : "889186"
+      }, {
+        "item" : "FABRICAR Y VENDER",
+        "count" : "262946"
+      }, {
+        "item" : "NO APLICA",
+        "count" : "201888"
+      }, {
+        "item" : "IMPORTAR, FABRICAR Y VENDER",
+        "count" : "10666"
+      }, {
+        "item" : "ELABORAR Y VENDER",
+        "count" : "7836"
+      }, {
+        "item" : "IMPORTAR, EMPACAR Y VENDER",
+        "count" : "7142"
+      }, {
+        "item" : "IMPORTAR, ENVASAR Y VENDER",
+        "count" : "6650"
+      }, {
+        "item" : "IMPORTAR, SEMIELABORAR Y VENDER",
+        "count" : "5148"
+      }, {
+        "item" : "FABRICAR, ENVASAR Y VENDER",
+        "count" : "4517"
+      }, {
+        "item" : "EMPACAR Y VENDER",
+        "count" : "3096"
+      }, {
+        "item" : "ENVASAR Y VENDER",
+        "count" : "2661"
+      }, {
+        "item" : "FABRICAR Y EXPORTAR",
+        "count" : "1236"
+      }, {
+        "item" : "IMPORTAR, ACONDICIONAR Y VENDER",
+        "count" : "1122"
+      }, {
+        "item" : "SIN CLASIFICAR",
+        "count" : "1069"
+      }, {
+        "item" : "FABRICAR, EMPACAR Y VENDER",
+        "count" : "976"
+      }, {
+        "item" : "IMPORTAR",
+        "count" : "378"
+      }, {
+        "item" : "ELABORAR",
+        "count" : "373"
+      }, {
+        "item" : "ELABORAR Y EXPORTAR",
+        "count" : "347"
+      }, {
+        "item" : "PRODUCIR, ENVASAR Y VENDER",
+        "count" : "220"
+      }, {
+        "item" : "HIDRATAR Y VENDER",
+        "count" : "146"
+      } ],
+      "smallest" : "ELABORAR",
+      "count" : "1407850",
+      "cardinality" : "1407850"
+    },
+    "format" : { }
+  }, {
+    "id" : 538760077,
+    "name" : "Grupo",
+    "dataTypeName" : "text",
+    "description" : "Nombre grupo al que pertenece el producto",
+    "fieldName" : "grupo",
+    "position" : 12,
+    "renderTypeName" : "text",
+    "tableColumnId" : 37266222,
+    "width" : 160,
+    "cachedContents" : {
+      "non_null" : "1407850",
+      "largest" : "SUPLEMENTO DIETARIO",
+      "null" : "0",
+      "top" : [ {
+        "item" : "COSMETICOS",
+        "count" : "586538"
+      }, {
+        "item" : "MEDICO QUIRURGICOS",
+        "count" : "259533"
+      }, {
+        "item" : "ALIMENTOS",
+        "count" : "202289"
+      }, {
+        "item" : "REACTIVO DIAGNOSTICO",
+        "count" : "90020"
+      }, {
+        "item" : "REACTIVOS  IN VITRO",
+        "count" : "76641"
+      }, {
+        "item" : "MEDICAMENTOS",
+        "count" : "73931"
+      }, {
+        "item" : "ASEO Y LIMPIEZA",
+        "count" : "52378"
+      }, {
+        "item" : "BEBIDAS ALCOHOLICAS",
+        "count" : "39911"
+      }, {
+        "item" : "SUPLEMENTO DIETARIO",
+        "count" : "11896"
+      }, {
+        "item" : "BIOLOGICOS",
+        "count" : "5114"
+      }, {
+        "item" : "FITOTERAPEUTICO",
+        "count" : "3275"
+      }, {
+        "item" : "ODONTOLOGICOS",
+        "count" : "2877"
+      }, {
+        "item" : "HOMEOPATICOS",
+        "count" : "2808"
+      }, {
+        "item" : "PLAGUICIDAS",
+        "count" : "617"
+      }, {
+        "item" : "OPERACIONES",
+        "count" : "17"
+      }, {
+        "item" : "MED. OFICINALES",
+        "count" : "5"
+      } ],
+      "smallest" : "ALIMENTOS",
+      "count" : "1407850",
+      "cardinality" : "1407850"
+    },
+    "format" : { }
+  }, {
+    "id" : 538760078,
+    "name" : "NombreDireccion",
+    "dataTypeName" : "text",
+    "description" : "Nombre de la Dirección Misional que vigila el producto",
+    "fieldName" : "nombredireccion",
+    "position" : 13,
+    "renderTypeName" : "text",
+    "tableColumnId" : 37266223,
+    "width" : 280,
+    "cachedContents" : {
+      "non_null" : "1407850",
+      "largest" : "DIRECCIÓN DE OPERACIONES SANITARIAS",
+      "null" : "0",
+      "top" : [ {
+        "item" : "DIRECCIÓN DE COSMÉTICOS",
+        "count" : "639533"
+      }, {
+        "item" : "DIRECCIÓN DE DISPOSITIVOS MÉDICOS",
+        "count" : "429071"
+      }, {
+        "item" : "DIRECCION DE ALIMENTOS Y BEBIDAS",
+        "count" : "242200"
+      }, {
+        "item" : "DIRECCIÓN DE MEDICAMENTOS Y PRODUCTOS BIOLÓGICOS",
+        "count" : "97029"
+      }, {
+        "item" : "DIRECCIÓN DE OPERACIONES SANITARIAS",
+        "count" : "17"
+      } ],
+      "smallest" : "DIRECCION DE ALIMENTOS Y BEBIDAS",
+      "count" : "1407850",
+      "cardinality" : "1407850"
+    },
+    "format" : { }
+  }, {
+    "id" : 538760079,
+    "name" : "NombreRol",
+    "dataTypeName" : "text",
+    "description" : "Nombre del rol asociado al registro sanitario",
+    "fieldName" : "nombrerol",
+    "position" : 14,
+    "renderTypeName" : "text",
+    "tableColumnId" : 37266224,
+    "width" : 208,
+    "cachedContents" : {
+      "non_null" : "1407787",
+      "largest" : " TANGSHAN DIAOQIAO FOOD CO.,LTD.",
+      "null" : "63",
+      "top" : [ {
+        "item" : "SUPPLA S.A",
+        "count" : "8285"
+      }, {
+        "item" : "SUPPLA S.A.",
+        "count" : "7866"
+      }, {
+        "item" : "FEDCO S.A.",
+        "count" : "7588"
+      }, {
+        "item" : "BEL STAR S.A.",
+        "count" : "7215"
+      }, {
+        "item" : "PREBEL S.A.",
+        "count" : "7172"
+      }, {
+        "item" : "ARC ANALISIS S.A.S.",
+        "count" : "5942"
+      }, {
+        "item" : "FEDCO S.A. SAN ANDRES LTDA.",
+        "count" : "5782"
+      }, {
+        "item" : "EQUIMED LTDA.",
+        "count" : "5174"
+      }, {
+        "item" : "ANNAR DIAGNOSTICA IMPORT S.A.S",
+        "count" : "4532"
+      }, {
+        "item" : "EXÓGENA LIMITADA",
+        "count" : "4447"
+      }, {
+        "item" : "ROCHEM BIOCARE COLOMBIA S.A.S.",
+        "count" : "4438"
+      }, {
+        "item" : "FALABELLA DE COLOMBIA  S.A.",
+        "count" : "4393"
+      }, {
+        "item" : "PRICESMART COLOMBIA S.A.S",
+        "count" : "4100"
+      }, {
+        "item" : "ORIFLAME DE COLOMBIA S.A.",
+        "count" : "3988"
+      }, {
+        "item" : "BLUSH BAR S.A.S.",
+        "count" : "3645"
+      }, {
+        "item" : "SEFARCOL S.A.",
+        "count" : "3600"
+      }, {
+        "item" : "ALMACENES  EXITO S.A.",
+        "count" : "3529"
+      }, {
+        "item" : "LOGICALL S.A.",
+        "count" : "3525"
+      }, {
+        "item" : "LIFE TECHNOLOGIES CORPORATION",
+        "count" : "3518"
+      }, {
+        "item" : "SEFARCOL PRODUCTOS Y SERVICIOS S.A.",
+        "count" : "3513"
+      } ],
+      "smallest" : ",",
+      "count" : "1407850",
+      "cardinality" : "1407850"
+    },
+    "format" : { }
+  }, {
+    "id" : 538760080,
+    "name" : "Rol",
+    "dataTypeName" : "text",
+    "description" : "Tipo de rol asociado al registro sanitario",
+    "fieldName" : "rol",
+    "position" : 15,
+    "renderTypeName" : "text",
+    "tableColumnId" : 37266225,
+    "width" : 136,
+    "cachedContents" : {
+      "non_null" : "1407850",
+      "largest" : "SUPLENTE No. 3",
+      "null" : "0",
+      "top" : [ {
+        "item" : "FABRICANTE",
+        "count" : "577295"
+      }, {
+        "item" : "IMPORTADOR",
+        "count" : "301954"
+      }, {
+        "item" : "ACONDICIONADOR",
+        "count" : "197186"
+      }, {
+        "item" : "APODERADO",
+        "count" : "129121"
+      }, {
+        "item" : "REPRESENTANTE LEGAL",
+        "count" : "66152"
+      }, {
+        "item" : "QUIMICO FARMACEUTICO",
+        "count" : "51153"
+      }, {
+        "item" : "RESPONSABLE",
+        "count" : "46752"
+      }, {
+        "item" : "ENVASADOR",
+        "count" : "12729"
+      }, {
+        "item" : "EMPACADOR",
+        "count" : "5931"
+      }, {
+        "item" : "IMPORTADOR PARALELO",
+        "count" : "3585"
+      }, {
+        "item" : "REPRESENTANTE LEGAL PARALELO",
+        "count" : "2428"
+      }, {
+        "item" : "RESPONSABLE TECNICO PARALELO",
+        "count" : "2347"
+      }, {
+        "item" : "MAQUILADOR",
+        "count" : "1743"
+      }, {
+        "item" : "ACONDICIONADOR PARALELO",
+        "count" : "1646"
+      }, {
+        "item" : "COMERCIALIZADOR",
+        "count" : "1314"
+      }, {
+        "item" : "ALMACENADOR",
+        "count" : "1246"
+      }, {
+        "item" : "RESPONSABLE TECNICO",
+        "count" : "1027"
+      }, {
+        "item" : "FABRICANTE SUSTANCIA ACTIVA",
+        "count" : "930"
+      }, {
+        "item" : "EXPORTADOR",
+        "count" : "907"
+      }, {
+        "item" : "LICENCIATARIO",
+        "count" : "774"
+      } ],
+      "smallest" : "ACONDICIONADOR",
+      "count" : "1407850",
+      "cardinality" : "1407850"
+    },
+    "format" : { }
+  } ],
+  "grants" : [ {
+    "inherited" : false,
+    "type" : "viewer",
+    "flags" : [ "public" ]
+  } ],
+  "license" : {
+    "name" : "Creative Commons Attribution | Share Alike 4.0 International",
+    "logoUrl" : "images/licenses/cc30bysa.png",
+    "termsLink" : "http://creativecommons.org/licenses/by-sa/4.0/legalcode"
+  },
+  "metadata" : {
+    "custom_fields" : {
+      "Información de la Entidad" : {
+        "Municipio" : "Bogotá D.C.",
+        "Nombre de la Entidad" : "Instituto Nacional de Vigilancia de Medicamentos y Alimentos - INVIMA, Bogotá D.C.",
+        "DIVIPOLA Municipio" : "11001",
+        "Orden" : "Nacional",
+        "Sector" : "Salud",
+        "Departamento" : "Bogotá D.C."
+      },
+      "Información de Datos" : {
+        "Cobertura Geográfica" : "Nacional",
+        "Idioma" : "Español",
+        "Frecuencia de Actualización" : "Mensual"
+      }
+    }
+  },
+  "owner" : {
+    "id" : "wgta-3tcy",
+    "displayName" : "Invima",
+    "profileImageUrlLarge" : "/api/users/wgta-3tcy/profile_images/LARGE",
+    "profileImageUrlMedium" : "/api/users/wgta-3tcy/profile_images/THUMB",
+    "profileImageUrlSmall" : "/api/users/wgta-3tcy/profile_images/TINY",
+    "screenName" : "Invima",
+    "type" : "interactive",
+    "flags" : [ "acceptedEula", "mayBeStoriesCoOwner" ]
+  },
+  "query" : { },
+  "rights" : [ "read" ],
+  "tableAuthor" : {
+    "id" : "wgta-3tcy",
+    "displayName" : "Invima",
+    "profileImageUrlLarge" : "/api/users/wgta-3tcy/profile_images/LARGE",
+    "profileImageUrlMedium" : "/api/users/wgta-3tcy/profile_images/THUMB",
+    "profileImageUrlSmall" : "/api/users/wgta-3tcy/profile_images/TINY",
+    "screenName" : "Invima",
+    "type" : "interactive",
+    "flags" : [ "acceptedEula", "mayBeStoriesCoOwner" ]
+  },
+  "tags" : [ "registros sanitarios vigentes y vencidos" ],
+  "flags" : [ "default", "ownerMayBeContacted", "restorable", "restorePossibleForType" ]
+}

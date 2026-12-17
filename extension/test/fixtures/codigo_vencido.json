@@ -1,0 +1,132 @@
+{
+ "caso": "codigo_vencido",
+ "consulta": "L-003897 R1",
+ "esperado": {
+  "alertas": [],
+  "avisos": [],
+  "base_legal": {
+   "extra": "Buenas practicas: Resolucion 2674 de 2013.",
+   "fuente": "https://normograma.invima.gov.co/compilacion/docs/decreto_3075_1997.htm",
+   "norma": "Decreto Ley 019 de 2012, articulo 126: los alimentos que se fabriquen, envasen o importen para comercializacion en el territorio nacional requieren notificacion sanitaria, permiso sanitario o registro sanitario",
+   "tramite": "Reglamentado por el Decreto 539 de 2014, que derogo el Decreto 3075 de 1997."
+  },
+  "busqueda": {
+   "codigo": {
+    "base": "L003897",
+    "canon": "L003897R1",
+    "coincidencias": 1,
+    "consulta": "replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') = 'L003897R1' or replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') = 'INVIMAL003897R1' or replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') = 'L003897' or replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') = 'INVIMAL003897'",
+    "motivo_salto": null,
+    "nivel": "exacta",
+    "revision": 1,
+    "se_busco": true
+   },
+   "nombre": {
+    "confirmadas": 0,
+    "descartados": 0,
+    "estrategia": "sin tokens",
+    "parciales": 0,
+    "tokens": []
+   }
+  },
+  "candidatos_por_nombre": [],
+  "categoria": {
+   "ambito": {
+    "vigilado": true
+   },
+   "autoridad": "INVIMA",
+   "base_legal": {
+    "extra": "Buenas practicas: Resolucion 2674 de 2013.",
+    "fuente": "https://normograma.invima.gov.co/compilacion/docs/decreto_3075_1997.htm",
+    "norma": "Decreto Ley 019 de 2012, articulo 126: los alimentos que se fabriquen, envasen o importen para comercializacion en el territorio nacional requieren notificacion sanitaria, permiso sanitario o registro sanitario",
+    "tramite": "Reglamentado por el Decreto 539 de 2014, que derogo el Decreto 3075 de 1997."
+   },
+   "categoria": "ALIMENTO Y BEBIDA",
+   "discrepancia": null,
+   "origen": "dato",
+   "prohibicion_confirmada": false,
+   "prohibido_pautar": false,
+   "requiere_registro": true,
+   "senales": [
+    "dirección del INVIMA: DIRECCION DE ALIMENTOS Y BEBIDAS"
+   ]
+  },
+  "consulta": "L-003897 R1",
+  "consultas_api": [
+   "rsynso (replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') = 'L003897R1' or replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') = 'INVIMAL003897R1' or replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') = 'L003897' or replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') = 'INVIMAL003897')"
+  ],
+  "estado": "NO_VIGENTE",
+  "estrategia_busqueda": "sin tokens",
+  "fecha_consulta": "2026-12-17",
+  "fuentes": {
+   "alertas": "https://investigacionsanitaria.invima.gov.co/alertas-sanitarias",
+   "registros": "https://www.datos.gov.co/Salud-y-Protecci-n-Social/INFORMACI-N-SOBRE-RS-Y-NSO-VIGENTES-Y-VENCIDAS/ui32-p9f2"
+  },
+  "motivo_principal": "vencimiento",
+  "motivos": [
+   "El registro L-003897 R1 está en estado 'Vencido' (vencimiento 2022-01-25, titular JAVE LICORES S.A.). Un registro no vigente no cubre el producto: no se puede pautar."
+  ],
+  "normalizado": {
+   "codigo": {
+    "base": "L003897",
+    "canon": "L003897R1",
+    "motivo_salto": null,
+    "revision": 1,
+    "se_busca": true
+   },
+   "crudo": "L-003897 R1",
+   "nombre": {
+    "refs": [
+     "003897"
+    ],
+    "tokens": []
+   }
+  },
+  "referencias_detectadas": [
+   "003897"
+  ],
+  "registro_consultado": "L003897R1",
+  "registros": [
+   {
+    "clase": "",
+    "contradiccion": null,
+    "dias_para_vencer": -1787,
+    "direccion": "DIRECCION DE ALIMENTOS Y BEBIDAS",
+    "estado": "Vencido",
+    "expediente": "213",
+    "fecha_expedicion": "1992-07-30",
+    "fecha_vencimiento": "2022-01-25",
+    "grupo": "BEBIDAS ALCOHOLICAS",
+    "identidad": "confirmada",
+    "modalidad": "ELABORAR Y VENDER",
+    "producto": "RON \"VIEJO CARIBE 1917\".",
+    "registro": "L-003897 R1",
+    "rol": "JAVE LICORES S.A.",
+    "titular": "JAVE LICORES S.A.",
+    "usos": "",
+    "vigente": false
+   }
+  ],
+  "resumen": "Registro vencido",
+  "semaforo": "rojo",
+  "terminos_busqueda": [],
+  "tipo": "registro",
+  "via": "codigo",
+  "via_confirmacion": "numero"
+ },
+ "opciones": {
+  "tipo": null,
+  "titular": null
+ },
+ "respuestas": [
+  {
+   "cuerpo": "[{\"rsynso\":\"L-003897 R1\",\"producto\":\"RON \\\"VIEJO CARIBE 1917\\\".\",\"titular\":\"JAVE LICORES S.A.\",\"estadoregistro\":\"Vencido\",\"fechavencimiento\":\"2022-01-25T00:00:00.000\",\"fechaexpedicion\":\"1992-07-30T00:00:00.000\",\"grupo\":\"BEBIDAS ALCOHOLICAS\",\"modalidad\":\"ELABORAR Y VENDER\",\"expediente\":\"213\",\"nombredireccion\":\"DIRECCION DE ALIMENTOS Y BEBIDAS\",\"rol\":\"FABRICANTE\",\"nombrerol\":\"JAVE LICORES S.A.\"}]\n",
+   "params": {
+    "$limit": 200,
+    "$select": "rsynso,producto,titular,estadoregistro,fechavencimiento,fechaexpedicion,grupo,modalidad,usos,expediente,nivelriesgo,nombredireccion,rol,nombrerol,vidautil",
+    "$where": "replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') = 'L003897R1' or replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') = 'INVIMAL003897R1' or replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') = 'L003897' or replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') = 'INVIMAL003897'"
+   },
+   "url": "https://www.datos.gov.co/resource/ui32-p9f2.json"
+  }
+ ]
+}

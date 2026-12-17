@@ -6,7 +6,7 @@
  *
  * Uso: node extension/scripts/empaquetar.mjs
  */
-import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, stat, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { crc32, deflateRawSync } from "node:zlib";
@@ -14,20 +14,26 @@ import { crc32, deflateRawSync } from "node:zlib";
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SALIDA = join(RAIZ, "dist", "verificador-invima-extension.zip");
 
-export const ARCHIVOS_RUNTIME = [
+const FIJOS = [
   "manifest.json",
   "popup.html",
   "popup.css",
   "popup.js",
   "popup-model.js",
   "claves.js",
-  "icons/icon-16.png",
-  "icons/icon-32.png",
-  "icons/icon-48.png",
-  "icons/icon-128.png",
-  "motor/index.js",
-  "motor/stub.js",
 ];
+
+export async function listarArchivosRuntime() {
+  const motor = (await readdir(join(RAIZ, "motor")))
+    .filter((nombre) => nombre.endsWith(".js"))
+    .sort()
+    .map((nombre) => `motor/${nombre}`);
+  const iconos = (await readdir(join(RAIZ, "icons")))
+    .filter((nombre) => nombre.endsWith(".png"))
+    .sort()
+    .map((nombre) => `icons/${nombre}`);
+  return [...FIJOS, ...iconos, ...motor];
+}
 
 const HOST_PERMITIDO = "https://www.datos.gov.co/*";
 const HOST_PROHIBIDO = "investigacionsanitaria.invima.gov.co";
@@ -72,10 +78,11 @@ function pngTamano(buf) {
 
 export async function revisarRuntime() {
   const errores = [];
+  const archivos = await listarArchivosRuntime();
   const crudo = await readFile(join(RAIZ, "manifest.json"), "utf8");
   const manifiesto = JSON.parse(crudo);
   errores.push(...validarManifiesto(manifiesto));
-  for (const relativo of ARCHIVOS_RUNTIME) {
+  for (const relativo of archivos) {
     const ruta = join(RAIZ, relativo);
     let buf;
     try {
@@ -92,10 +99,12 @@ export async function revisarRuntime() {
       }
     }
   }
-  const sobra = ARCHIVOS_RUNTIME.filter((ruta) =>
-    /(^|\/)(test|scripts)\//.test(ruta) ||
+  const sobra = archivos.filter((ruta) =>
+    /(^|\/)(test|paridad|scripts)\//.test(ruta) ||
     ruta.endsWith("README.md") ||
     ruta.endsWith("STORE_LISTING.md") ||
+    ruta.endsWith("COMO-PROBAR.md") ||
+    ruta.endsWith("package.json") ||
     ruta.endsWith(".svg"),
   );
   errores.push(...sobra.map((ruta) => `${ruta} no es de runtime`));
@@ -164,8 +173,9 @@ export async function empaquetar() {
     error.errores = errores;
     throw error;
   }
+  const lista = await listarArchivosRuntime();
   const archivos = [];
-  for (const relativo of ARCHIVOS_RUNTIME) {
+  for (const relativo of lista) {
     archivos.push({
       nombre: relativo,
       contenido: await readFile(join(RAIZ, relativo)),

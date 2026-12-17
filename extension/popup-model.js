@@ -120,10 +120,11 @@ export function validarEntrada(texto) {
  * E_403 no se reintenta y no ofrece token.
  * E_429 no se reintenta y sí ofrece el campo del token.
  * E_CACHE no se muestra y no interrumpe.
+ * E_CANCELADO tampoco: lo provocó el propio popup al abortar.
  */
 export function armarError(error) {
   const codigo = error && error.codigo ? error.codigo : "E_RESPUESTA";
-  if (codigo === "E_CACHE") {
+  if (codigo === "E_CACHE" || codigo === "E_CANCELADO") {
     return {
       codigo,
       visible: false,
@@ -170,24 +171,24 @@ export function fraccionProgreso(evento) {
 }
 
 /**
- * "Consultado hace …" a partir de cacheGuardadoEn.
- * No reformatea días de un registro: eso es otro campo.
+ * Edad de las filas guardadas (cacheGuardadoEn / datosCrudosDe).
+ * No es la hora del recálculo ni los días de un registro.
  */
 export function textoConsultadoHace(iso, ahora = new Date()) {
   const t = new Date(iso).getTime();
-  if (!iso || Number.isNaN(t)) return "Consultado hace un momento";
+  if (!iso || Number.isNaN(t)) return "Datos consultados hace un momento";
   const seg = Math.max(0, Math.floor((ahora.getTime() - t) / 1000));
-  if (seg < 60) return "Consultado hace un momento";
+  if (seg < 60) return "Datos consultados hace un momento";
   const min = Math.floor(seg / 60);
   if (min < 60) {
-    return `Consultado hace ${min} ${min === 1 ? "minuto" : "minutos"}`;
+    return `Datos consultados hace ${min} ${min === 1 ? "minuto" : "minutos"}`;
   }
   const horas = Math.floor(min / 60);
   if (horas < 24) {
-    return `Consultado hace ${horas} ${horas === 1 ? "hora" : "horas"}`;
+    return `Datos consultados hace ${horas} ${horas === 1 ? "hora" : "horas"}`;
   }
   const dias = Math.floor(horas / 24);
-  return `Consultado hace ${dias} ${dias === 1 ? "día" : "días"}`;
+  return `Datos consultados hace ${dias} ${dias === 1 ? "día" : "días"}`;
 }
 
 /**
@@ -201,6 +202,16 @@ export function textoFechaDataset(valor) {
     valor && typeof valor === "object" && !(valor instanceof Date)
       ? valor.rowsUpdatedAt
       : valor;
+  // El motor entrega actualizadoEn como calendario YYYY-MM-DD (UTC del
+  // rowsUpdatedAt). Se muestra ese día, sin correrlo a la zona local.
+  if (typeof crudo === "string") {
+    const calendario = crudo.trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (calendario) {
+      const dia = Number(calendario[3]);
+      const mes = MESES[Number(calendario[2]) - 1];
+      return `Última actualización del dataset: ${dia} de ${mes} de ${calendario[1]}`;
+    }
+  }
   const fecha = interpretarInstante(crudo);
   if (!fecha) return FECHA_DATASET_NO_DISPONIBLE;
   const bogota = new Date(fecha.getTime() - 5 * 60 * 60 * 1000);
@@ -264,7 +275,11 @@ export function armarVista(resultado, opciones = {}) {
       : null,
     cache: desdeCache
       ? {
+          // cacheGuardadoEn es la fila más antigua que se usó, no la hora
+          // del recálculo (fechaConsulta es el día en que se muestra).
           texto: textoConsultadoHace(resultado.cacheGuardadoEn, ahora),
+          guardadoEn: resultado.cacheGuardadoEn || null,
+          datosCrudosDe: resultado.datosCrudosDe || null,
           usarCache: false,
           boton: "Volver a consultar",
         }
@@ -287,9 +302,11 @@ export function armarVista(resultado, opciones = {}) {
       origenResultado: resultado.origenResultado ?? null,
     },
     atribucion: {
-      texto: TEXTO_FUENTE,
-      href: URL_DATASET,
-      fechaDataset: textoFechaDataset(opciones.fechaDataset),
+      texto: resultado.atribucion?.texto || TEXTO_FUENTE,
+      href: resultado.atribucion?.url || URL_DATASET,
+      fechaDataset: textoFechaDataset(
+        resultado.atribucion?.actualizadoEn ?? opciones.fechaDataset,
+      ),
     },
     token: { nota: NOTA_TOKEN, clave: "config:socrataAppToken" },
   };

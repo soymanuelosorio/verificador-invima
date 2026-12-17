@@ -1,0 +1,244 @@
+{
+ "caso": "nombre_gafas",
+ "consulta": "gafas de aumento",
+ "esperado": {
+  "alertas": [],
+  "avisos": [
+   "La categoría DISPOSITIVO MÉDICO sale del registro candidato INVIMA 2022DM-0025726, no de un dato verificado para tu producto.",
+   "Ningún candidato tiene coincidencia confirmada: el dataset no trae marca ni referencia comercial, así que un nombre de catálogo de dropshipping casi nunca coincide palabra por palabra."
+  ],
+  "base_legal": {
+   "extra": "",
+   "fuente": "https://normograma.invima.gov.co/compilacion/docs/concepto_invima_2038222_2018.htm",
+   "norma": "Decreto 4725 de 2005: registro sanitario para dispositivos medicos, con clasificacion por nivel de riesgo",
+   "tramite": "Las gafas listas para leer son dispositivo medico Clase I, con registro automatico y sin formula medica: Concepto 2038222 de 2018 del INVIMA."
+  },
+  "busqueda": {
+   "codigo": {
+    "base": "GAFASDEAUMENTO",
+    "canon": "GAFASDEAUMENTO",
+    "coincidencias": 0,
+    "consulta": "replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'GAFASDEAUMENTO%' or replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'INVIMAGAFASDEAUMENTO%'",
+    "motivo_salto": null,
+    "nivel": null,
+    "revision": null,
+    "se_busco": true
+   },
+   "nombre": {
+    "confirmadas": 0,
+    "descartados": 0,
+    "estrategia": "texto completo (aumento gafas)",
+    "parciales": 4,
+    "tokens": [
+     "gafas",
+     "aumento"
+    ]
+   }
+  },
+  "categoria": {
+   "ambito": {
+    "vigilado": true
+   },
+   "autoridad": "INVIMA",
+   "base_legal": {
+    "extra": "",
+    "fuente": "https://normograma.invima.gov.co/compilacion/docs/concepto_invima_2038222_2018.htm",
+    "norma": "Decreto 4725 de 2005: registro sanitario para dispositivos medicos, con clasificacion por nivel de riesgo",
+    "tramite": "Las gafas listas para leer son dispositivo medico Clase I, con registro automatico y sin formula medica: Concepto 2038222 de 2018 del INVIMA."
+   },
+   "categoria": "DISPOSITIVO MEDICO",
+   "discrepancia": null,
+   "origen": "candidato",
+   "prohibicion_confirmada": false,
+   "prohibido_pautar": false,
+   "registro_candidato": "INVIMA 2022DM-0025726",
+   "requiere_registro": true,
+   "senales": [
+    "dirección del INVIMA: DIRECCIÓN DE DISPOSITIVOS MÉDICOS"
+   ]
+  },
+  "consulta": "gafas de aumento",
+  "consultas_api": [
+   "rsynso (replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'GAFASDEAUMENTO%' or replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'INVIMAGAFASDEAUMENTO%')",
+   "busqueda por nombre (texto completo (aumento gafas))"
+  ],
+  "estado": "AVERIGUA",
+  "estrategia_busqueda": "texto completo (aumento gafas)",
+  "fecha_consulta": "2026-12-17",
+  "fuentes": {
+   "alertas": "https://investigacionsanitaria.invima.gov.co/alertas-sanitarias",
+   "registros": "https://www.datos.gov.co/Salud-y-Protecci-n-Social/INFORMACI-N-SOBRE-RS-Y-NSO-VIGENTES-Y-VENCIDAS/ui32-p9f2"
+  },
+  "motivo_principal": "sin_evidencia",
+  "motivos": [
+   "Hay 4 registros parecidos en la categoría (ver candidatos), pero ninguno se puede confirmar como este producto: no coincide el nombre completo, ni la marca, ni la referencia.",
+   "La categoría DISPOSITIVO MÉDICO exige registro sanitario. Pide el número al proveedor: sin él no se puede cerrar la verificación."
+  ],
+  "normalizado": {
+   "codigo": {
+    "base": "GAFASDEAUMENTO",
+    "canon": "GAFASDEAUMENTO",
+    "motivo_salto": null,
+    "revision": null,
+    "se_busca": true
+   },
+   "crudo": "gafas de aumento",
+   "nombre": {
+    "refs": [],
+    "tokens": [
+     "gafas",
+     "aumento"
+    ]
+   }
+  },
+  "registros": [
+   {
+    "clase": "I",
+    "cobertura": 1.0,
+    "contradiccion": null,
+    "dias_para_vencer": 2048,
+    "direccion": "DIRECCIÓN DE DISPOSITIVOS MÉDICOS",
+    "estado": "Vigente",
+    "expediente": "20233070",
+    "fecha_expedicion": "sin fecha",
+    "fecha_vencimiento": "2032-07-26",
+    "frase_literal": false,
+    "grupo": "MEDICO QUIRURGICOS",
+    "identidad": "parcial",
+    "modalidad": "IMPORTAR Y VENDER",
+    "producto": "LENTES DE  GAFAS",
+    "referencias": [],
+    "registro": "INVIMA 2022DM-0025726",
+    "rol": "LOGICALL S.A.",
+    "terminos_cubiertos": [
+     "gafas",
+     "aumento"
+    ],
+    "titular": "CRISTIAN JAMES GARCIA",
+    "usos": "INSTRUMENTO ÓPTICO DE PLÁSTICO U OTRO MATERIAL RESISTENTE QUE TIENE DOS PLANOS REGULARES O CURVAS SUPERFICIES OPUESTAS QUE TIENEN LA PROPIEDAD DE LA VERGENCIA DE LOS ASES LUMINOSOS QUE PASAN A TRAVÉS DE ELLOS. ERAN BLANCO O FOTOSENSIBLES O CON CAMBIOS ÓPTICOS (AUMENTO) O NEUTRO, POSITIVO, EL NEGATIVO, ASTIGMÁTICA O MIXTA, LA QUE SE UTILIZAN PARA CORREGIR ENFERMEDADES DE REFRACCIÓN (LENTES ÓPTICOS), PARA PROTEGERSE DE LA LUZ SOLAR (GAFAS DE SOL) O PROTECTORES DE AGENTES FÍSICOS O RADIACIONES NOCIVAS. PUEDEN SER MINERALES U ORGÁNICOS Y PUEDE AGREGAR TRATAMIENTOS DE SUPERFICIE (ANTIREFLEJOS, ANTI-RASGUÑE, ETC.) SEGÚN LAS NECESIDADES DEL USUARIO.",
+    "vigente": true
+   },
+   {
+    "clase": "I",
+    "cobertura": 1.0,
+    "contradiccion": null,
+    "dias_para_vencer": 3184,
+    "direccion": "DIRECCIÓN DE DISPOSITIVOS MÉDICOS",
+    "estado": "Vigente",
+    "expediente": "20314118",
+    "fecha_expedicion": "sin fecha",
+    "fecha_vencimiento": "2035-09-05",
+    "frase_literal": false,
+    "grupo": "MEDICO QUIRURGICOS",
+    "identidad": "parcial",
+    "modalidad": "IMPORTAR Y VENDER",
+    "producto": "READING GLASSES GAFAS DE LECTURA",
+    "referencias": [],
+    "registro": "INVIMA 2025DM-0031076",
+    "rol": "MELYAK INTERNATIONAL S.A.S",
+    "terminos_cubiertos": [
+     "gafas",
+     "aumento"
+    ],
+    "titular": "IMPORTACIONES HENESYS S.A.S",
+    "usos": "LAS GAFAS DE LECTURA AYUDAN A COMPENSAR LA DIFICULTAD PARA ENFOCAR OBJETOS CERCANOS, COMÚN CON LA PRESBICIA, AL PROPORCIONAR UN AUMENTO DE LA VISIÓN. FACILITAN TAREAS COMO LEER, TRABAJAR CON DETALLES PEQUEÑOS Y USAR DISPOSITIVOS ELECTRÓNICOS",
+    "vigente": true
+   },
+   {
+    "clase": "I",
+    "cobertura": 1.0,
+    "contradiccion": null,
+    "dias_para_vencer": 3127,
+    "direccion": "DIRECCIÓN DE DISPOSITIVOS MÉDICOS",
+    "estado": "Vigente",
+    "expediente": "20309955",
+    "fecha_expedicion": "sin fecha",
+    "fecha_vencimiento": "2035-07-10",
+    "frase_literal": false,
+    "grupo": "MEDICO QUIRURGICOS",
+    "identidad": "parcial",
+    "modalidad": "IMPORTAR Y VENDER",
+    "producto": "NOMBRE DEL PRODUCTO: READING GLASSES  - NOMBRE GENÉRICO: GAFAS DE LECTURA",
+    "referencias": [],
+    "registro": "INVIMA 2025DM-0030790",
+    "rol": "LOGICALL S.A.",
+    "terminos_cubiertos": [
+     "gafas",
+     "aumento"
+    ],
+    "titular": "QUALITY GLASSES SAS",
+    "usos": "\"LAS GAFAS DE LECTURA AYUDAN A COMPENSAR LA DIFICULTAD PARA ENFOCAR OBJETOS CERCANOS, COMÚN CON LA PRESBICIA, AL PROPORCIONAR UN AUMENTO DE LA VISIÓN. FACILITAN TAREAS COMO LEER, TRABAJAR CON DETALLES PEQUEÑOS Y USAR DISPOSITIVOS ELECTRÓNICOS\n\"",
+    "vigente": true
+   },
+   {
+    "clase": "I",
+    "cobertura": 1.0,
+    "contradiccion": null,
+    "dias_para_vencer": 3246,
+    "direccion": "DIRECCIÓN DE DISPOSITIVOS MÉDICOS",
+    "estado": "Vigente",
+    "expediente": "20318837",
+    "fecha_expedicion": "sin fecha",
+    "fecha_vencimiento": "2035-11-06",
+    "frase_literal": false,
+    "grupo": "MEDICO QUIRURGICOS",
+    "identidad": "parcial",
+    "modalidad": "IMPORTAR Y VENDER",
+    "producto": "GAFAS DE LECTURA",
+    "referencias": [],
+    "registro": "INVIMA 2025DM-0031581",
+    "rol": "EURO VISION S.A.S",
+    "terminos_cubiertos": [
+     "gafas",
+     "aumento"
+    ],
+    "titular": "EURO VISION S.A.S",
+    "usos": "LAS GAFAS DE LECTURA LISTAS PARA USAR SON DISPOSITIVOS MÉDICOS ÓPTICOS, COMPUESTOS POR LENTES CON AUMENTO POSITIVO, DESTINADOS A COMPENSAR LOS SÍNTOMAS QUE AFECTAN LA VISIÓN CERCANA, ASOCIADOS PRINCIPALMENTE A PRESBICIA E HIPERMETROPÍA. ESTÁN INDICADAS PARA FACILITAR TAREAS CON VISIÓN PRÓXIMA, COMO LA LECTURA, ESCRITURA U OTRAS ACTIVIDADES SIMILARES QUE REQUIERAN ENFOQUE A CORTA DISTANCIA.",
+    "vigente": true
+   }
+  ],
+  "resumen": "Candidatos parecidos, ninguno confirmado",
+  "semaforo": "amarillo",
+  "terminos_busqueda": [
+   "gafas",
+   "aumento"
+  ],
+  "tipo": "nombre",
+  "total_candidatos": 4,
+  "via": "nombre_candidatos",
+  "via_confirmacion": "nombre"
+ },
+ "opciones": {
+  "tipo": null,
+  "titular": null
+ },
+ "respuestas": [
+  {
+   "cuerpo": "[]\n",
+   "params": {
+    "$limit": 200,
+    "$select": "rsynso,producto,titular,estadoregistro,fechavencimiento,fechaexpedicion,grupo,modalidad,usos,expediente,nivelriesgo,nombredireccion,rol,nombrerol,vidautil",
+    "$where": "replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') = 'GAFASDEAUMENTO' or replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') = 'INVIMAGAFASDEAUMENTO'"
+   },
+   "url": "https://www.datos.gov.co/resource/ui32-p9f2.json"
+  },
+  {
+   "cuerpo": "[]\n",
+   "params": {
+    "$limit": 200,
+    "$select": "rsynso,producto,titular,estadoregistro,fechavencimiento,fechaexpedicion,grupo,modalidad,usos,expediente,nivelriesgo,nombredireccion,rol,nombrerol,vidautil",
+    "$where": "replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'GAFASDEAUMENTO%' or replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'INVIMAGAFASDEAUMENTO%'"
+   },
+   "url": "https://www.datos.gov.co/resource/ui32-p9f2.json"
+  },
+  {
+   "cuerpo": "[{\"rsynso\":\"INVIMA 2022DM-0025726\",\"producto\":\"LENTES DE  GAFAS\",\"titular\":\"CRISTIAN JAMES GARCIA\",\"estadoregistro\":\"Vigente\",\"fechavencimiento\":\"2032-07-26T00:00:00.000\",\"fechaexpedicion\":\"1900-01-01T00:00:00.000\",\"grupo\":\"MEDICO QUIRURGICOS\",\"modalidad\":\"IMPORTAR Y VENDER\",\"usos\":\"INSTRUMENTO ÓPTICO DE PLÁSTICO U OTRO MATERIAL RESISTENTE QUE TIENE DOS PLANOS REGULARES O CURVAS SUPERFICIES OPUESTAS QUE TIENEN LA PROPIEDAD DE LA VERGENCIA DE LOS ASES LUMINOSOS QUE PASAN A TRAVÉS DE ELLOS. ERAN BLANCO O FOTOSENSIBLES O CON CAMBIOS ÓPTICOS (AUMENTO) O NEUTRO, POSITIVO, EL NEGATIVO, ASTIGMÁTICA O MIXTA, LA QUE SE UTILIZAN PARA CORREGIR ENFERMEDADES DE REFRACCIÓN (LENTES ÓPTICOS), PARA PROTEGERSE DE LA LUZ SOLAR (GAFAS DE SOL) O PROTECTORES DE AGENTES FÍSICOS O RADIACIONES NOCIVAS. PUEDEN SER MINERALES U ORGÁNICOS Y PUEDE AGREGAR TRATAMIENTOS DE SUPERFICIE (ANTIREFLEJOS, ANTI-RASGUÑE, ETC.) SEGÚN LAS NECESIDADES DEL USUARIO.\",\"expediente\":\"20233070\",\"nivelriesgo\":\"I\",\"nombredireccion\":\"DIRECCIÓN DE DISPOSITIVOS MÉDICOS\",\"rol\":\"ACONDICIONADOR\",\"nombrerol\":\"LOGICALL S.A.\",\"vidautil\":\"N.A.\"}\n,{\"rsynso\":\"INVIMA 2022DM-0025726\",\"producto\":\"LENTES DE  GAFAS\",\"titular\":\"CRISTIAN JAMES GARCIA\",\"estadoregistro\":\"Vigente\",\"fechavencimiento\":\"2032-07-26T00:00:00.000\",\"fechaexpedicion\":\"1900-01-01T00:00:00.000\",\"grupo\":\"MEDICO QUIRURGICOS\",\"modalidad\":\"IMPORTAR Y VENDER\",\"usos\":\"INSTRUMENTO ÓPTICO DE PLÁSTICO U OTRO MATERIAL RESISTENTE QUE TIENE DOS PLANOS REGULARES O CURVAS SUPERFICIES OPUESTAS QUE TIENEN LA PROPIEDAD DE LA VERGENCIA DE LOS ASES LUMINOSOS QUE PASAN A TRAVÉS DE ELLOS. ERAN BLANCO O FOTOSENSIBLES O CON CAMBIOS ÓPTICOS (AUMENTO) O NEUTRO, POSITIVO, EL NEGATIVO, ASTIGMÁTICA O MIXTA, LA QUE SE UTILIZAN PARA CORREGIR ENFERMEDADES DE REFRACCIÓN (LENTES ÓPTICOS), PARA PROTEGERSE DE LA LUZ SOLAR (GAFAS DE SOL) O PROTECTORES DE AGENTES FÍSICOS O RADIACIONES NOCIVAS. PUEDEN SER MINERALES U ORGÁNICOS Y PUEDE AGREGAR TRATAMIENTOS DE SUPERFICIE (ANTIREFLEJOS, ANTI-RASGUÑE, ETC.) SEGÚN LAS NECESIDADES DEL USUARIO.\",\"expediente\":\"20233070\",\"nivelriesgo\":\"I\",\"nombredireccion\":\"DIRECCIÓN DE DISPOSITIVOS MÉDICOS\",\"rol\":\"IMPORTADOR\",\"nombrerol\":\"GARCIA PINEDA CRISTIAN JAMES\",\"vidautil\":\"N.A.\"}\n,{\"rsynso\":\"INVIMA 2025DM-0031076\",\"producto\":\"READING GLASSES GAFAS DE LECTURA\",\"titular\":\"IMPORTACIONES HENESYS S.A.S\",\"estadoregistro\":\"Vigente\",\"fechavencimiento\":\"2035-09-05T00:00:00.000\",\"fechaexpedicion\":\"1900-01-01T00:00:00.000\",\"grupo\":\"MEDICO QUIRURGICOS\",\"modalidad\":\"IMPORTAR Y VENDER\",\"usos\":\"LAS GAFAS DE LECTURA AYUDAN A COMPENSAR LA DIFICULTAD PARA ENFOCAR OBJETOS CERCANOS, COMÚN CON LA PRESBICIA, AL PROPORCIONAR UN AUMENTO DE LA VISIÓN. FACILITAN TAREAS COMO LEER, TRABAJAR CON DETALLES PEQUEÑOS Y USAR DISPOSITIVOS ELECTRÓNICOS\",\"expediente\":\"20314118\",\"nivelriesgo\":\"I\",\"nombredireccion\":\"DIRECCIÓN DE DISPOSITIVOS MÉDICOS\",\"rol\":\"ACONDICIONADOR\",\"nombrerol\":\"MELYAK INTERNATIONAL S.A.S\",\"vidautil\":\"NA\"}\n,{\"rsynso\":\"INVIMA 2025DM-0031076\",\"producto\":\"READING GLASSES GAFAS DE LECTURA\",\"titular\":\"IMPORTACIONES HENESYS S.A.S\",\"estadoregistro\":\"Vigente\",\"fechavencimiento\":\"2035-09-05T00:00:00.000\",\"fechaexpedicion\":\"1900-01-01T00:00:00.000\",\"grupo\":\"MEDICO QUIRURGICOS\",\"modalidad\":\"IMPORTAR Y VENDER\",\"usos\":\"LAS GAFAS DE LECTURA AYUDAN A COMPENSAR LA DIFICULTAD PARA ENFOCAR OBJETOS CERCANOS, COMÚN CON LA PRESBICIA, AL PROPORCIONAR UN AUMENTO DE LA VISIÓN. FACILITAN TAREAS COMO LEER, TRABAJAR CON DETALLES PEQUEÑOS Y USAR DISPOSITIVOS ELECTRÓNICOS\",\"expediente\":\"20314118\",\"nivelriesgo\":\"I\",\"nombredireccion\":\"DIRECCIÓN DE DISPOSITIVOS MÉDICOS\",\"rol\":\"FABRICANTE\",\"nombrerol\":\"TAIZHOU CITY JINKE GLASSES CO., LTD,\",\"vidautil\":\"NA\"}\n,{\"rsynso\":\"INVIMA 2025DM-0031076\",\"producto\":\"READING GLASSES GAFAS DE LECTURA\",\"titular\":\"IMPORTACIONES HENESYS S.A.S\",\"estadoregistro\":\"Vigente\",\"fechavencimiento\":\"2035-09-05T00:00:00.000\",\"fechaexpedicion\":\"1900-01-01T00:00:00.000\",\"grupo\":\"MEDICO QUIRURGICOS\",\"modalidad\":\"IMPORTAR Y VENDER\",\"usos\":\"LAS GAFAS DE LECTURA AYUDAN A COMPENSAR LA DIFICULTAD PARA ENFOCAR OBJETOS CERCANOS, COMÚN CON LA PRESBICIA, AL PROPORCIONAR UN AUMENTO DE LA VISIÓN. FACILITAN TAREAS COMO LEER, TRABAJAR CON DETALLES PEQUEÑOS Y USAR DISPOSITIVOS ELECTRÓNICOS\",\"expediente\":\"20314118\",\"nivelriesgo\":\"I\",\"nombredireccion\":\"DIRECCIÓN DE DISPOSITIVOS MÉDICOS\",\"rol\":\"REPRESENTANTE LEGAL\",\"nombrerol\":\"SANTIAGO DE JESUS MUÑOZ PINO\",\"vidautil\":\"NA\"}\n,{\"rsynso\":\"INVIMA 2022DM-0025726\",\"producto\":\"LENTES DE  GAFAS\",\"titular\":\"CRISTIAN JAMES GARCIA\",\"estadoregistro\":\"Vigente\",\"fechavencimiento\":\"2032-07-26T00:00:00.000\",\"fechaexpedicion\":\"1900-01-01T00:00:00.000\",\"grupo\":\"MEDICO QUIRURGICOS\",\"modalidad\":\"IMPORTAR Y VENDER\",\"usos\":\"INSTRUMENTO ÓPTICO DE PLÁSTICO U OTRO MATERIAL RESISTENTE QUE TIENE DOS PLANOS REGULARES O CURVAS SUPERFICIES OPUESTAS QUE TIENEN LA PROPIEDAD DE LA VERGENCIA DE LOS ASES LUMINOSOS QUE PASAN A TRAVÉS DE ELLOS. ERAN BLANCO O FOTOSENSIBLES O CON CAMBIOS ÓPTICOS (AUMENTO) O NEUTRO, POSITIVO, EL NEGATIVO, ASTIGMÁTICA O MIXTA, LA QUE SE UTILIZAN PARA CORREGIR ENFERMEDADES DE REFRACCIÓN (LENTES ÓPTICOS), PARA PROTEGERSE DE LA LUZ SOLAR (GAFAS DE SOL) O PROTECTORES DE AGENTES FÍSICOS O RADIACIONES NOCIVAS. PUEDEN SER MINERALES U ORGÁNICOS Y PUEDE AGREGAR TRATAMIENTOS DE SUPERFICIE (ANTIREFLEJOS, ANTI-RASGUÑE, ETC.) SEGÚN LAS NECESIDADES DEL USUARIO.\",\"expediente\":\"20233070\",\"nivelriesgo\":\"I\",\"nombredireccion\":\"DIRECCIÓN DE DISPOSITIVOS MÉDICOS\",\"rol\":\"REPRESENTANTE LEGAL\",\"nombrerol\":\"CRISTIAN JAMES GARCIA\",\"vidautil\":\"N.A.\"}\n,{\"rsynso\":\"INVIMA 2022DM-0025726\",\"producto\":\"LENTES DE  GAFAS\",\"titular\":\"CRISTIAN JAMES GARCIA\",\"estadoregistro\":\"Vigente\",\"fechavencimiento\":\"2032-07-26T00:00:00.000\",\"fechaexpedicion\":\"1900-01-01T00:00:00.000\",\"grupo\":\"MEDICO QUIRURGICOS\",\"modalidad\":\"IMPORTAR Y VENDER\",\"usos\":\"INSTRUMENTO ÓPTICO DE PLÁSTICO U OTRO MATERIAL RESISTENTE QUE TIENE DOS PLANOS REGULARES O CURVAS SUPERFICIES OPUESTAS QUE TIENEN LA PROPIEDAD DE LA VERGENCIA DE LOS ASES LUMINOSOS QUE PASAN A TRAVÉS DE ELLOS. ERAN BLANCO O FOTOSENSIBLES O CON CAMBIOS ÓPTICOS (AUMENTO) O NEUTRO, POSITIVO, EL NEGATIVO, ASTIGMÁTICA O MIXTA, LA QUE SE UTILIZAN PARA CORREGIR ENFERMEDADES DE REFRACCIÓN (LENTES ÓPTICOS), PARA PROTEGERSE DE LA LUZ SOLAR (GAFAS DE SOL) O PROTECTORES DE AGENTES FÍSICOS O RADIACIONES NOCIVAS. PUEDEN SER MINERALES U ORGÁNICOS Y PUEDE AGREGAR TRATAMIENTOS DE SUPERFICIE (ANTIREFLEJOS, ANTI-RASGUÑE, ETC.) SEGÚN LAS NECESIDADES DEL USUARIO.\",\"expediente\":\"20233070\",\"nivelriesgo\":\"I\",\"nombredireccion\":\"DIRECCIÓN DE DISPOSITIVOS MÉDICOS\",\"rol\":\"FABRICANTE\",\"nombrerol\":\"DANYANG CARE OPTICAL GLASSES CO., LTD\",\"vidautil\":\"N.A.\"}\n,{\"rsynso\":\"INVIMA 2025DM-0031076\",\"producto\":\"READING GLASSES GAFAS DE LECTURA\",\"titular\":\"IMPORTACIONES HENESYS S.A.S\",\"estadoregistro\":\"Vigente\",\"fechavencimiento\":\"2035-09-05T00:00:00.000\",\"fechaexpedicion\":\"1900-01-01T00:00:00.000\",\"grupo\":\"MEDICO QUIRURGICOS\",\"modalidad\":\"IMPORTAR Y VENDER\",\"usos\":\"LAS GAFAS DE LECTURA AYUDAN A COMPENSAR LA DIFICULTAD PARA ENFOCAR OBJETOS CERCANOS, COMÚN CON LA PRESBICIA, AL PROPORCIONAR UN AUMENTO DE LA VISIÓN. FACILITAN TAREAS COMO LEER, TRABAJAR CON DETALLES PEQUEÑOS Y USAR DISPOSITIVOS ELECTRÓNICOS\",\"expediente\":\"20314118\",\"nivelriesgo\":\"I\",\"nombredireccion\":\"DIRECCIÓN DE DISPOSITIVOS MÉDICOS\",\"rol\":\"IMPORTADOR\",\"nombrerol\":\"IMPORTACIONES HENESYS S.A.S\",\"vidautil\":\"NA\"}\n,{\"rsynso\":\"INVIMA 2025DM-0030790\",\"producto\":\"NOMBRE DEL PRODUCTO: READING GLASSES  - NOMBRE GENÉRICO: GAFAS DE LECTURA\",\"titular\":\"QUALITY GLASSES SAS\",\"estadoregistro\":\"Vigente\",\"fechavencimiento\":\"2035-07-10T00:00:00.000\",\"fechaexpedicion\":\"1900-01-01T00:00:00.000\",\"grupo\":\"MEDICO QUIRURGICOS\",\"modalidad\":\"IMPORTAR Y VENDER\",\"usos\":\"\\\"LAS GAFAS DE LECTURA AYUDAN A COMPENSAR LA DIFICULTAD PARA ENFOCAR OBJETOS CERCANOS, COMÚN CON LA PRESBICIA, AL PROPORCIONAR UN AUMENTO DE LA VISIÓN. FACILITAN TAREAS COMO LEER, TRABAJAR CON DETALLES PEQUEÑOS Y USAR DISPOSITIVOS ELECTRÓNICOS\\n\\\"\",\"expediente\":\"20309955\",\"nivelriesgo\":\"I\",\"nombredireccion\":\"DIRECCIÓN DE DISPOSITIVOS MÉDICOS\",\"rol\":\"ACONDICIONADOR\",\"nombrerol\":\"LOGICALL S.A.\"}\n,{\"rsynso\":\"INVIMA 2025DM-0030790\",\"producto\":\"NOMBRE DEL PRODUCTO: READING GLASSES  - NOMBRE GENÉRICO: GAFAS DE LECTURA\",\"titular\":\"QUALITY GLASSES SAS\",\"estadoregistro\":\"Vigente\",\"fechavencimiento\":\"2035-07-10T00:00:00.000\",\"fechaexpedicion\":\"1900-01-01T00:00:00.000\",\"grupo\":\"MEDICO QUIRURGICOS\",\"modalidad\":\"IMPORTAR Y VENDER\",\"usos\":\"\\\"LAS GAFAS DE LECTURA AYUDAN A COMPENSAR LA DIFICULTAD PARA ENFOCAR OBJETOS CERCANOS, COMÚN CON LA PRESBICIA, AL PROPORCIONAR UN AUMENTO DE LA VISIÓN. FACILITAN TAREAS COMO LEER, TRABAJAR CON DETALLES PEQUEÑOS Y USAR DISPOSITIVOS ELECTRÓNICOS\\n\\\"\",\"expediente\":\"20309955\",\"nivelriesgo\":\"I\",\"nombredireccion\":\"DIRECCIÓN DE DISPOSITIVOS MÉDICOS\",\"rol\":\"IMPORTADOR\",\"nombrerol\":\"QUALITY GLASSES SAS\"}\n,{\"rsynso\":\"INVIMA 2025DM-0030790\",\"producto\":\"NOMBRE DEL PRODUCTO: READING GLASSES  - NOMBRE GENÉRICO: GAFAS DE LECTURA\",\"titular\":\"QUALITY GLASSES SAS\",\"estadoregistro\":\"Vigente\",\"fechavencimiento\":\"2035-07-10T00:00:00.000\",\"fechaexpedicion\":\"1900-01-01T00:00:00.000\",\"grupo\":\"MEDICO QUIRURGICOS\",\"modalidad\":\"IMPORTAR Y VENDER\",\"usos\":\"\\\"LAS GAFAS DE LECTURA AYUDAN A COMPENSAR LA DIFICULTAD PARA ENFOCAR OBJETOS CERCANOS, COMÚN CON LA PRESBICIA, AL PROPORCIONAR UN AUMENTO DE LA VISIÓN. FACILITAN TAREAS COMO LEER, TRABAJAR CON DETALLES PEQUEÑOS Y USAR DISPOSITIVOS ELECTRÓNICOS\\n\\\"\",\"expediente\":\"20309955\",\"nivelriesgo\":\"I\",\"nombredireccion\":\"DIRECCIÓN DE DISPOSITIVOS MÉDICOS\",\"rol\":\"FABRICANTE\",\"nombrerol\":\"TAIZHOU CITY JINKE GLASSES CO., LTD,\"}\n,{\"rsynso\":\"INVIMA 2025DM-0031581\",\"producto\":\"GAFAS DE LECTURA\",\"titular\":\"EURO VISION S.A.S\",\"estadoregistro\":\"Vigente\",\"fechavencimiento\":\"2035-11-06T00:00:00.000\",\"fechaexpedicion\":\"1900-01-01T00:00:00.000\",\"grupo\":\"MEDICO QUIRURGICOS\",\"modalidad\":\"IMPORTAR Y VENDER\",\"usos\":\"LAS GAFAS DE LECTURA LISTAS PARA USAR SON DISPOSITIVOS MÉDICOS ÓPTICOS, COMPUESTOS POR LENTES CON AUMENTO POSITIVO, DESTINADOS A COMPENSAR LOS SÍNTOMAS QUE AFECTAN LA VISIÓN CERCANA, ASOCIADOS PRINCIPALMENTE A PRESBICIA E HIPERMETROPÍA. ESTÁN INDICADAS PARA FACILITAR TAREAS CON VISIÓN PRÓXIMA, COMO LA LECTURA, ESCRITURA U OTRAS ACTIVIDADES SIMILARES QUE REQUIERAN ENFOQUE A CORTA DISTANCIA.\",\"expediente\":\"20318837\",\"nivelriesgo\":\"I\",\"nombredireccion\":\"DIRECCIÓN DE DISPOSITIVOS MÉDICOS\",\"rol\":\"IMPORTADOR\",\"nombrerol\":\"EURO VISION S.A.S\"}\n,{\"rsynso\":\"INVIMA 2025DM-0031581\",\"producto\":\"GAFAS DE LECTURA\",\"titular\":\"EURO VISION S.A.S\",\"estadoregistro\":\"Vigente\",\"fechavencimiento\":\"2035-11-06T00:00:00.000\",\"fechaexpedicion\":\"1900-01-01T00:00:00.000\",\"grupo\":\"MEDICO QUIRURGICOS\",\"modalidad\":\"IMPORTAR Y VENDER\",\"usos\":\"LAS GAFAS DE LECTURA LISTAS PARA USAR SON DISPOSITIVOS MÉDICOS ÓPTICOS, COMPUESTOS POR LENTES CON AUMENTO POSITIVO, DESTINADOS A COMPENSAR LOS SÍNTOMAS QUE AFECTAN LA VISIÓN CERCANA, ASOCIADOS PRINCIPALMENTE A PRESBICIA E HIPERMETROPÍA. ESTÁN INDICADAS PARA FACILITAR TAREAS CON VISIÓN PRÓXIMA, COMO LA LECTURA, ESCRITURA U OTRAS ACTIVIDADES SIMILARES QUE REQUIERAN ENFOQUE A CORTA DISTANCIA.\",\"expediente\":\"20318837\",\"nivelriesgo\":\"I\",\"nombredireccion\":\"DIRECCIÓN DE DISPOSITIVOS MÉDICOS\",\"rol\":\"FABRICANTE\",\"nombrerol\":\"WENZHOU PILOT OPTICS CORP., LTD.\"}\n,{\"rsynso\":\"INVIMA 2025DM-0031581\",\"producto\":\"GAFAS DE LECTURA\",\"titular\":\"EURO VISION S.A.S\",\"estadoregistro\":\"Vigente\",\"fechavencimiento\":\"2035-11-06T00:00:00.000\",\"fechaexpedicion\":\"1900-01-01T00:00:00.000\",\"grupo\":\"MEDICO QUIRURGICOS\",\"modalidad\":\"IMPORTAR Y VENDER\",\"usos\":\"LAS GAFAS DE LECTURA LISTAS PARA USAR SON DISPOSITIVOS MÉDICOS ÓPTICOS, COMPUESTOS POR LENTES CON AUMENTO POSITIVO, DESTINADOS A COMPENSAR LOS SÍNTOMAS QUE AFECTAN LA VISIÓN CERCANA, ASOCIADOS PRINCIPALMENTE A PRESBICIA E HIPERMETROPÍA. ESTÁN INDICADAS PARA FACILITAR TAREAS CON VISIÓN PRÓXIMA, COMO LA LECTURA, ESCRITURA U OTRAS ACTIVIDADES SIMILARES QUE REQUIERAN ENFOQUE A CORTA DISTANCIA.\",\"expediente\":\"20318837\",\"nivelriesgo\":\"I\",\"nombredireccion\":\"DIRECCIÓN DE DISPOSITIVOS MÉDICOS\",\"rol\":\"ACONDICIONADOR\",\"nombrerol\":\"EURO VISION S.A.S\"}]\n",
+   "params": {
+    "$limit": 300,
+    "$q": "aumento gafas",
+    "$select": "rsynso,producto,titular,estadoregistro,fechavencimiento,fechaexpedicion,grupo,modalidad,usos,expediente,nivelriesgo,nombredireccion,rol,nombrerol,vidautil"
+   },
+   "url": "https://www.datos.gov.co/resource/ui32-p9f2.json"
+  }
+ ]
+}

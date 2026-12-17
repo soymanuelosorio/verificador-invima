@@ -1,0 +1,123 @@
+{
+ "caso": "codigo_tipo_odontologico",
+ "consulta": "C-1234",
+ "esperado": {
+  "alertas": [],
+  "avisos": [],
+  "base_legal": {
+   "extra": "Si el producto es un kit de carillas de resina para el consumidor y no un dispositivo sobre medida, entonces es dispositivo medico y si exige registro (Decreto 4725 de 2005). En los dos casos, pautarlo asi no es viable.",
+   "fuente": "https://normograma.invima.gov.co/compilacion/docs/resolucion_minsaludps_0214_2022.htm",
+   "norma": "Resolucion 214 de 2022 del Ministerio de Salud: requisitos sanitarios de los dispositivos medicos sobre medida bucal. No llevan registro sanitario, pero exigen prescripcion de odontologo",
+   "tramite": "Circular Externa 008 de 2025 del Ministerio de Salud, literal A: regula la publicidad de los dispositivos medicos sobre medida bucal y la restringe frente al publico general.",
+   "verificada": "Resolución 214 de 2022, artículo 31 y Circular Externa 008 de 2025, sección A; verificadas el 2026-12-16"
+  },
+  "busqueda": {
+   "codigo": {
+    "base": "C1234",
+    "canon": "C1234",
+    "coincidencias": 0,
+    "consulta": "replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'C1234%' or replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'INVIMAC1234%'",
+    "motivo_salto": null,
+    "nivel": null,
+    "revision": null,
+    "se_busco": true
+   },
+   "nombre": {
+    "confirmadas": 0,
+    "descartados": 0,
+    "estrategia": "sin tokens",
+    "parciales": 0,
+    "tokens": []
+   }
+  },
+  "categoria": {
+   "ambito": {
+    "vigilado": true
+   },
+   "autoridad": "INVIMA",
+   "base_legal": {
+    "extra": "Si el producto es un kit de carillas de resina para el consumidor y no un dispositivo sobre medida, entonces es dispositivo medico y si exige registro (Decreto 4725 de 2005). En los dos casos, pautarlo asi no es viable.",
+    "fuente": "https://normograma.invima.gov.co/compilacion/docs/resolucion_minsaludps_0214_2022.htm",
+    "norma": "Resolucion 214 de 2022 del Ministerio de Salud: requisitos sanitarios de los dispositivos medicos sobre medida bucal. No llevan registro sanitario, pero exigen prescripcion de odontologo",
+    "tramite": "Circular Externa 008 de 2025 del Ministerio de Salud, literal A: regula la publicidad de los dispositivos medicos sobre medida bucal y la restringe frente al publico general.",
+    "verificada": "Resolución 214 de 2022, artículo 31 y Circular Externa 008 de 2025, sección A; verificadas el 2026-12-16"
+   },
+   "categoria": "ODONTOLOGICO SOBRE MEDIDA",
+   "discrepancia": null,
+   "origen": "tipo",
+   "prohibicion_confirmada": true,
+   "prohibido_pautar": true,
+   "requiere_registro": false,
+   "senales": [
+    "indicado por el usuario"
+   ],
+   "tipo_declarado": "odontologico"
+  },
+  "consulta": "C-1234",
+  "consultas_api": [
+   "rsynso (replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'C1234%' or replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'INVIMAC1234%')"
+  ],
+  "estado": "PROHIBIDO_PAUTAR",
+  "estrategia_busqueda": "sin tokens",
+  "fecha_consulta": "2026-12-17",
+  "fuentes": {
+   "alertas": "https://investigacionsanitaria.invima.gov.co/alertas-sanitarias",
+   "registros": "https://www.datos.gov.co/Salud-y-Protecci-n-Social/INFORMACI-N-SOBRE-RS-Y-NSO-VIGENTES-Y-VENCIDAS/ui32-p9f2"
+  },
+  "motivo_principal": "prohibicion",
+  "motivos": [
+   "Según el tipo que declaraste, odontologico, la Resolución 214 de 2022 (artículo 31) prohíbe la publicidad de estos dispositivos y la Circular Externa 008 de 2025 lo confirma: no debe existir ningún tipo de publicidad dirigida al público general. La premisa es tu declaración, no una verificación del producto.",
+   "Pautarlo no es un problema de registro: es un problema de publicidad. Si en realidad es un kit para el consumidor y no un dispositivo sobre medida, entonces es dispositivo médico y exige registro."
+  ],
+  "normalizado": {
+   "codigo": {
+    "base": "C1234",
+    "canon": "C1234",
+    "motivo_salto": null,
+    "revision": null,
+    "se_busca": true
+   },
+   "crudo": "C-1234",
+   "nombre": {
+    "refs": [
+     "1234"
+    ],
+    "tokens": []
+   }
+  },
+  "referencias_detectadas": [
+   "1234"
+  ],
+  "registros": [],
+  "resumen": "No se puede pautar según el tipo que declaraste",
+  "semaforo": "rojo",
+  "terminos_busqueda": [],
+  "tipo": "sin_resultado",
+  "via": "ninguna",
+  "via_confirmacion": "nombre"
+ },
+ "opciones": {
+  "tipo": "odontologico",
+  "titular": null
+ },
+ "respuestas": [
+  {
+   "cuerpo": "[]\n",
+   "params": {
+    "$limit": 200,
+    "$select": "rsynso,producto,titular,estadoregistro,fechavencimiento,fechaexpedicion,grupo,modalidad,usos,expediente,nivelriesgo,nombredireccion,rol,nombrerol,vidautil",
+    "$where": "replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') = 'C1234' or replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') = 'INVIMAC1234'"
+   },
+   "url": "https://www.datos.gov.co/resource/ui32-p9f2.json"
+  },
+  {
+   "cuerpo": "[]\n",
+   "params": {
+    "$limit": 200,
+    "$select": "rsynso,producto,titular,estadoregistro,fechavencimiento,fechaexpedicion,grupo,modalidad,usos,expediente,nivelriesgo,nombredireccion,rol,nombrerol,vidautil",
+    "$where": "replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'C1234%' or replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'INVIMAC1234%'"
+   },
+   "url": "https://www.datos.gov.co/resource/ui32-p9f2.json"
+  }
+ ]
+}
