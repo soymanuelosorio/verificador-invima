@@ -210,6 +210,40 @@ class TestReglaDura(Base):
         self.assertIn("Vencido", texto)
         self.assertIn("OTRO IMPORTADOR LTDA", texto)
         self.assertIn("no dice nada sobre tu producto", texto)
+        # El motivo principal es la discrepancia de titular, no la fecha.
+        self.assertIn("tú indicaste", res["motivos"][0])
+        self.assertIn("OTRA EMPRESA S.A.S", res["motivos"][0])
+        self.assertNotIn("renovación", texto)
+        self.assertNotIn("renueves", texto)
+
+    def test_por_vencer_con_titular_distinto_la_discrepancia_manda(self):
+        # El amarillo es el mismo, pero el usuario no puede leer primero "está
+        # por vencer": creeria que el registro es suyo. Manda la discrepancia, y
+        # no se le recomienda renovar un registro que no esta a su nombre.
+        self.filas_cod = [fila(rsynso="INVIMA 2022DM-0026318",
+                               titular="MEDI VARIC PRODUCTS S.A.S.",
+                               fechavencimiento=fecha(30))]
+        self.nivel = "exacta"
+        res = self.evaluar("INVIMA 2022DM-0026318", titular="OTRO IMPORTADOR LTDA")
+        self.assertEqual(res["semaforo"], "amarillo")
+        self.assertEqual(res["estado"], "POR_VENCER")
+        self.assertIn("otro importador", res["motivos"][0])
+        self.assertIn("OTRO IMPORTADOR LTDA", res["motivos"][0])
+        self.assertIn("MEDI VARIC PRODUCTS S.A.S", res["motivos"][0])
+        texto = " ".join(res["motivos"])
+        self.assertNotIn("renovación", texto)
+        self.assertNotIn("tramite la renovación", texto)
+        self.assertIn("Detalle secundario", texto)
+
+    def test_por_vencer_con_titular_que_coincide_si_recomienda_renovar(self):
+        self.filas_cod = [fila(rsynso="INVIMA 2022DM-0026318",
+                               titular="MEDI VARIC PRODUCTS S.A.S.",
+                               fechavencimiento=fecha(30))]
+        self.nivel = "exacta"
+        res = self.evaluar("INVIMA 2022DM-0026318",
+                           titular="MEDI VARIC PRODUCTS S.A.S.")
+        self.assertEqual(res["estado"], "POR_VENCER")
+        self.assertIn("renovación", " ".join(res["motivos"]))
 
     def test_numero_vencido_con_titular_que_coincide_es_rojo(self):
         # El numero del producto consultado esta vencido: eso si es evidencia.

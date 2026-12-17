@@ -1623,6 +1623,33 @@ def evaluar(consulta, tipo_forzado=None, sin_alertas=False, limite=5,
                 "Confirmado por número de registro: es la única vía que llega a "
                 "verde. Queda un paso humano: que ese número sea el del producto "
                 "que vas a vender y no el de una referencia parecida.")
+        elif r["vigente"] and titular_discrepa:
+            # El amarillo es el mismo, pero lo que el usuario tiene que leer
+            # primero es que el registro no está a su nombre: si no, cree que el
+            # registro es suyo y que lo unico que pasa es que esta venciendo.
+            _poner("POR_VENCER",
+                   "El número está por vencer y a nombre de otro importador: "
+                   "confírmalo antes de usarlo")
+            res["motivos"].append(
+                "El titular del registro es %s y tú indicaste %s. Eso pesa más "
+                "que la fecha: puede ser el número de otra referencia o de otro "
+                "importador, y entonces no cubre tu producto." % (
+                    r["titular"].rstrip("."), titular))
+            res["motivos"].append(
+                "Pide al proveedor el número de registro del producto que vas a "
+                "vender y compáralo con el titular del dataset. Si es otro número "
+                "y está vigente, el veredicto cambia.")
+            if r["dias_para_vencer"] is not None and r["dias_para_vencer"] <= DIAS_AVISO_VENCIMIENTO:
+                res["motivos"].append(
+                    "Detalle secundario: ese registro vence el %s (quedan %s "
+                    "días). No renueves ni tramites nada sobre un registro que no "
+                    "está a tu nombre: primero confirma de quién es el número." % (
+                        r["fecha_vencimiento"], r["dias_para_vencer"]))
+            if r["contradiccion"]:
+                res["motivos"].append(
+                    "Además, el registro figura Vigente pero %s. El dataset puede "
+                    "ir desfasado frente al estado real: confirma en el buscador "
+                    "del INVIMA." % r["contradiccion"])
         elif r["vigente"]:
             _poner("POR_VENCER", "Registro vigente pero con algo que revisar")
             if r["contradiccion"]:

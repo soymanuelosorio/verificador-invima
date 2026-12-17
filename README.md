@@ -156,7 +156,7 @@ Opciones:
 | --- | --- |
 | `--json` | Salida JSON completa (semaforo, motivos, registros, alertas, avisos, fuentes). Con `--lote`, un objeto JSON por línea, uno por producto, y el progreso por stderr. |
 | `--tipo` | Declara la categoría: `suplemento`, `alimento`, `cosmetico`, `medicamento`, `dispositivo`, `aseo`, `plaguicida`, `odontologico`, `veterinario`, `otro`. Prevalece para la exención, pero no limpia una prohibición. |
-| `--titular` | Importador o titular que declaras. Si coincide con el del registro encontrado, afina el candidato y lo dice, pero no llega a verde: es una autodeclaración. Si no coincide con el de un número de registro, el aviso no basta: ese número no llega a verde, porque puede ser de otra referencia o de otra empresa. |
+| `--titular` | Importador o titular que declaras. Si coincide con el del registro encontrado, afina el candidato y lo dice, pero no llega a verde: es una autodeclaración. Si no coincide con el de un número de registro, el aviso no basta: ese número no llega a verde, porque puede ser de otra referencia o de otra empresa. Y la discrepancia pasa a ser el motivo principal, por encima de la fecha: no se recomienda renovar un registro que no está a nombre del importador. |
 | `--lote` | Archivo con un producto por línea. Evalúa todos y resume al final, contando aparte los que no se pudieron consultar. |
 | `--pausa` | Segundos de espera entre productos de un lote (0.5 por defecto). |
 | `--sin-alertas` | No consulta el buscador de alertas. |
@@ -387,8 +387,9 @@ red y no dependen del estado de las fuentes.
   Una coincidencia de nombre con un registro vencido también es amarilla, y el estado del
   candidato se muestra aparte, para no afirmar que ese registro es del producto. Lo mismo
   con el número de registro: si el titular que declaraste no coincide con el del registro,
-  ni el vigente llega a verde ni el vencido llega a rojo. El titular que coincide sí:
-  entonces el número es del producto consultado y su estado pesa.
+  ni el vigente llega a verde ni el vencido llega a rojo, y la discrepancia se lee
+  primero, por encima del vencimiento. El titular que coincide sí: entonces el número es
+  del producto consultado y su estado pesa.
 - **"No requiere registro" se afirma con la norma, no con el nombre.** El verde de
   `NO_REQUIERE` exige que la categoría esté en la tabla de ámbito como no vigilada, con su
   razón y su norma. Sin categoría identificada, amarillo.
