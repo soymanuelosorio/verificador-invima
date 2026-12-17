@@ -62,15 +62,19 @@ class TestDecision(unittest.TestCase):
         self.assertEqual(res["estado"], "NO_ENCONTRADO")
         self.assertEqual(res["categoria"]["categoria"], "SUPLEMENTO DIETARIO")
 
-    def test_cargador_no_regulado_queda_en_amarillo(self):
-        # "No requiere registro" solo puede ser verde si la categoria sale de un
-        # dato del registro. Aqui sale de palabras, asi que no es concluyente.
+    def test_cargador_no_regulado_es_verde(self):
+        # "No requiere registro" es verde cuando la categoria esta en la tabla de
+        # ambito del INVIMA, y la salida muestra la razon y la norma.
         res, bc, _ = self.correr("Cargador 3000 mAh")
         self.assertEqual(bc.call_args[0][0]["base"], "CARGADOR3000MAH")
         self.assertEqual((res["tipo"], res["via"], res["semaforo"]),
-                         ("sin_resultado", "ninguna", "amarillo"))
-        self.assertEqual(res["estado"], "AVERIGUA")
-        self.assertEqual(res["categoria"]["origen"], "palabras")
+                         ("sin_resultado", "ninguna", "verde"))
+        self.assertEqual(res["estado"], "NO_REQUIERE")
+        self.assertEqual(res["categoria"]["categoria"], "ELECTRONICA DE CONSUMO")
+        self.assertTrue(any("Fuera del ámbito del INVIMA según" in m
+                            for m in res["motivos"]))
+        self.assertTrue(any("identificada por el nombre del producto" in m
+                            for m in res["motivos"]))
 
     def test_consulta_solo_codigo_inexistente_es_amarillo(self):
         res, bc, bn = self.correr("C 1234")

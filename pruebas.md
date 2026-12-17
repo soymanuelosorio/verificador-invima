@@ -734,7 +734,7 @@ FUENTES
   Datos consultados el 2026-12-16. El dataset es público y puede ir con retraso frente al estado real del registro.
 ```
 
-## 13. Categoria que el INVIMA no vigila, clasificada por palabras
+## 13. Mueble de hogar: fuera del ambito del INVIMA
 
 ```bash
 $ python3 verificar.py "organizador de cocina" --sin-color
@@ -745,26 +745,28 @@ $ python3 verificar.py "organizador de cocina" --sin-color
 CONSULTA  organizador de cocina
  TIPO       sin coincidencias
  BÚSQUEDA   código ORGANIZADORDECOCINA (sin coincidencias) · nombre: organizador cocina
- RESULTADO  AMARILLO  ·  El nombre apunta a una categoría que el INVIMA no vigila
- ESTADO     AVERIGUA
- CONFIRMA   solo el nombre, que no alcanza para verde
+ RESULTADO  VERDE  ·  No requiere registro del INVIMA
+ ESTADO     NO_REQUIERE
 ==============================================================================
 
 POR QUÉ
-  · No aparece registro y el nombre apunta a la categoría NO REGULADO POR
-    INVIMA, que el INVIMA no vigila (señal detectada: 'organizador').
-  · Pero esa clasificación sale de palabras del nombre, no de un dato del
-    registro: no es concluyente. Si el producto es alimento, cosmético,
-    suplemento o dispositivo, sí requiere registro. Confírmalo antes de
-    pautar.
+  · Categoría: MUEBLES Y HOGAR (señal detectada: 'organizador'). Un mueble o
+    un artículo de hogar no es un producto de uso o consumo humano con efecto
+    sobre la salud, y no está en la lista de productos que requieren registro
+    sanitario.
+  · Norma que define el ámbito: Ley 9 de 1979, artículo 457 (productos que
+    requieren registro sanitario) y Decreto 1290 de 1994, artículo 4
+    (funciones del INVIMA).
 
-CATEGORÍA   NO REGULADO POR INVIMA · no requiere registro del INVIMA · señal: organizador · estimada por palabras
+CATEGORÍA   MUEBLES Y HOGAR · no requiere registro del INVIMA · señal: organizador · estimada por palabras
 
 BASE LEGAL
-  Norma: El INVIMA no vigila esta categoria.
-  La clasificacion sale de palabras del nombre. Si el producto es alimento,
-  cosmetica, suplemento o dispositivo, si requiere registro: confirmalo antes
-  de pautar.
+  Norma: Ley 9 de 1979, artículo 457 (productos que requieren registro
+  sanitario) y Decreto 1290 de 1994, artículo 4 (funciones del INVIMA)
+  Un mueble o un artículo de hogar no es un producto de uso o consumo humano
+  con efecto sobre la salud, y no está en la lista de productos que requieren
+  registro sanitario.
+  https://www.invima.gov.co/productos-vigilados
 
 SIN REGISTROS
   Ningún registro del dataset coincide: se buscó el código ORGANIZADORDECOCINA
@@ -776,9 +778,71 @@ ALERTAS SANITARIAS
   Ninguna alerta menciona este producto ni su titular (se consultó:
   organizador de cocina, organizadordecocina, organizador).
 
+AVISOS
+  · La categoría sale de palabras del nombre. Si el producto tiene cualquier
+    componente sanitario (alimento, cosmético, suplemento, dispositivo), sí
+    requiere registro: confírmalo antes de pautar.
+
 FUENTES
   Registros: https://www.datos.gov.co/Salud-y-Protecci-n-Social/INFORMACI-N-SOBRE-RS-Y-NSO-VIGENTES-Y-VENCIDAS/ui32-p9f2
   Alertas:   https://investigacionsanitaria.invima.gov.co/alertas-sanitarias
   Consultas: rsynso (replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'ORGANIZADORDECOCINA%' or replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'INVIMAORGANIZADORDECOCINA%'); busqueda por nombre (prefijo 'organ')
+  Datos consultados el 2026-12-16. El dataset es público y puede ir con retraso frente al estado real del registro.
+```
+
+## 14. Zapatero: fuera del ambito del INVIMA
+
+```bash
+$ python3 verificar.py "zapatero de 10 niveles" --sin-color
+```
+
+```
+==============================================================================
+CONSULTA  zapatero de 10 niveles
+ TIPO       sin coincidencias
+ BÚSQUEDA   código ZAPATERODE10NIVELES (sin coincidencias) · nombre: zapatero niveles
+ RESULTADO  VERDE  ·  No requiere registro del INVIMA
+ ESTADO     NO_REQUIERE
+==============================================================================
+
+POR QUÉ
+  · Categoría: MUEBLES Y HOGAR (señal detectada: 'zapatero'). Un mueble o un
+    artículo de hogar no es un producto de uso o consumo humano con efecto
+    sobre la salud, y no está en la lista de productos que requieren registro
+    sanitario.
+  · Norma que define el ámbito: Ley 9 de 1979, artículo 457 (productos que
+    requieren registro sanitario) y Decreto 1290 de 1994, artículo 4
+    (funciones del INVIMA).
+
+CATEGORÍA   MUEBLES Y HOGAR · no requiere registro del INVIMA · señal: zapatero · estimada por palabras
+
+BASE LEGAL
+  Norma: Ley 9 de 1979, artículo 457 (productos que requieren registro
+  sanitario) y Decreto 1290 de 1994, artículo 4 (funciones del INVIMA)
+  Un mueble o un artículo de hogar no es un producto de uso o consumo humano
+  con efecto sobre la salud, y no está en la lista de productos que requieren
+  registro sanitario.
+  https://www.invima.gov.co/productos-vigilados
+
+SIN REGISTROS
+  Ningún registro del dataset coincide: se buscó el código ZAPATERODE10NIVELES
+  en la columna rsynso y el nombre con los términos [zapatero, niveles]
+  (búsqueda: texto completo (zapatero)). Se descartaron 2 registro(s) que solo
+  compartían letras, por ejemplo: GVACUUM PECTUS EXCAVATUM POSTURE CORRECTION
+  VACUUM BELL - CAMPANA DE VACÍO PARA CORRECCIÓN DE POSTURA GVACUUM .
+
+ALERTAS SANITARIAS
+  Ninguna alerta menciona este producto ni su titular (se consultó: zapatero
+  de 10 niveles, zapaterode10niveles, zapatero).
+
+AVISOS
+  · La categoría sale de palabras del nombre. Si el producto tiene cualquier
+    componente sanitario (alimento, cosmético, suplemento, dispositivo), sí
+    requiere registro: confírmalo antes de pautar.
+
+FUENTES
+  Registros: https://www.datos.gov.co/Salud-y-Protecci-n-Social/INFORMACI-N-SOBRE-RS-Y-NSO-VIGENTES-Y-VENCIDAS/ui32-p9f2
+  Alertas:   https://investigacionsanitaria.invima.gov.co/alertas-sanitarias
+  Consultas: rsynso (replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'ZAPATERODE10NIVELES%' or replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'INVIMAZAPATERODE10NIVELES%'); busqueda por nombre (texto completo (zapatero))
   Datos consultados el 2026-12-16. El dataset es público y puede ir con retraso frente al estado real del registro.
 ```

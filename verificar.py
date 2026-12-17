@@ -88,6 +88,10 @@ CATEGORIAS = [
         "aceite de coco", "avena", "granola", "barra de cereal", "nectar",
         "jugo", "infusion", "aromatizante",
     ]),
+    ("BEBIDA ALCOHOLICA", [
+        "cerveza", "vinos", "vino", "aguardiente", "ron", "whisky", "whiskey",
+        "tequila", "vodka", "licor", "champana", "aperitivo", "bebida alcoholica",
+    ]),
     ("COSMETICO", [
         "crema", "cremas", "serum", "jabon", "champu", "shampoo", "labial",
         "bloqueador", "bloqueadores", "fps", "spf", "bronceador",
@@ -111,7 +115,7 @@ CATEGORIAS = [
         "gafas", "gafa", "anteojos", "anteojo", "lentes", "lente",
         "gafas de aumento", "gafas de lectura", "gafas de sol", "monofocal",
         "bifocal", "progresivo", "opticos", "optometria",
-        "audifonos", "andadera", "inmovilizador",
+        "andadera", "inmovilizador",
     ]),
     ("ASEO Y LIMPIEZA", [
         "detergente", "limpiador", "desinfectante", "quitamanchas", "blanqueador",
@@ -123,17 +127,145 @@ CATEGORIAS = [
     ]),
 ]
 
-# Categorias que NO requieren registro sanitario del INVIMA (la vigilancia es
-# de otra autoridad o no aplica).
-NO_REGULADO = [
-    "organizador", "organizadores", "utensilio", "utensilios", "cocina",
-    "gadget", "soporte para celular", "cargador", "cable", "audifonos bluetooth",
-    "reloj inteligente", "smartwatch", "juguete", "juguetes", "ropa",
-    "camiseta", "pantalon", "zapatos", "tenis", "bolso", "cartera", "billetera",
-    "decoracion", "lampara", "cojin", "cobija", "sabana", "cortina",
-    "herramienta", "herramientas", "destornillador", "taladro",
-    "juguete para perro", "comedero", "aretes", "collar", "pulsera", "anillo",
-    "gorra", "maleta", "termo", "botella", "vaso", "plato", "cubo", "escoba",
+# Ambito de competencia del INVIMA.
+#
+# No se decide por parecido: se decide por norma. La Ley 9 de 1979 (articulo
+# 457) enumera los productos que requieren registro sanitario, el Decreto 1290
+# de 1994 fija las funciones del INVIMA y su propia lista de productos
+# vigilados dice cuales son. Lo que no esta en esa lista queda fuera de su
+# competencia, y por eso "no requiere registro" puede afirmarse.
+#
+# Cada categoria de producto, vigilada o no, lleva aqui su razon y su norma.
+# Una categoria que no este en esta tabla NO puede producir NO_REQUIERE.
+FUENTE_AMBITO = "https://www.invima.gov.co/productos-vigilados"
+NORMA_AMBITO = ("Ley 9 de 1979, artículo 457 (productos que requieren registro "
+                "sanitario) y Decreto 1290 de 1994, artículo 4 (funciones del "
+                "INVIMA)")
+
+AMBITO_INVIMA = {
+    # --- Vigilados por el INVIMA ---
+    "ALIMENTO Y BEBIDA": {"vigilado": True},
+    "BEBIDA ALCOHOLICA": {"vigilado": True},
+    "COSMETICO": {"vigilado": True},
+    "DISPOSITIVO MEDICO": {"vigilado": True},
+    "MEDICAMENTO": {"vigilado": True},
+    "SUPLEMENTO DIETARIO": {"vigilado": True},
+    "ASEO Y LIMPIEZA": {"vigilado": True},
+    "PLAGUICIDA": {"vigilado": True},
+    "ODONTOLOGICO SOBRE MEDIDA": {"vigilado": True},
+    "COSMETICO VETERINARIO": {"vigilado": False, "autoridad": "ICA",
+                              "razon": ("Un cosmético de uso veterinario no es "
+                                        "producto de consumo humano: lo registra "
+                                        "el ICA, no el INVIMA."),
+                              "norma": "Resolución 54 de 2020 del ICA",
+                              "fuente": "https://www.ica.gov.co"},
+
+    # --- Fuera del ambito del INVIMA ---
+    "MUEBLES Y HOGAR": {
+        "vigilado": False,
+        "autoridad": "ninguna autoridad sanitaria",
+        "razon": ("Un mueble o un artículo de hogar no es un producto de uso o "
+                  "consumo humano con efecto sobre la salud, y no está en la "
+                  "lista de productos que requieren registro sanitario."),
+    },
+    "TEXTIL Y CALZADO": {
+        "vigilado": False,
+        "autoridad": "ninguna autoridad sanitaria",
+        "razon": ("La ropa, el calzado y los accesorios de vestir no son "
+                  "productos sanitarios y no están en la lista de productos que "
+                  "requieren registro sanitario."),
+    },
+    "FERRETERIA Y HERRAMIENTAS": {
+        "vigilado": False,
+        "autoridad": "ninguna autoridad sanitaria",
+        "razon": ("Una herramienta o un artículo de ferretería no es un producto "
+                  "de uso o consumo humano con efecto sobre la salud."),
+    },
+    "ELECTRONICA DE CONSUMO": {
+        "vigilado": False,
+        "autoridad": "ninguna autoridad sanitaria",
+        "razon": ("Un aparato electrónico de consumo no es un producto sanitario. "
+                  "Su seguridad eléctrica es un reglamento técnico, no un "
+                  "registro sanitario."),
+    },
+    "JUGUETES": {
+        "vigilado": False,
+        "autoridad": "ninguna autoridad sanitaria",
+        "razon": ("Un juguete sin componente sanitario no requiere registro del "
+                  "INVIMA: su seguridad se cubre con reglamento técnico."),
+    },
+    "VEHICULOS Y ACCESORIOS": {
+        "vigilado": False,
+        "autoridad": "ninguna autoridad sanitaria",
+        "razon": ("Un vehículo o un accesorio de vehículo no es un producto de "
+                  "uso o consumo humano con efecto sobre la salud."),
+    },
+    "ACCESORIOS DE MASCOTA": {
+        "vigilado": False,
+        "autoridad": "ninguna autoridad sanitaria",
+        "razon": ("Un accesorio para mascota (cama, comedero, correa) no es "
+                  "alimento ni cosmético de uso animal, así que no requiere "
+                  "registro sanitario."),
+    },
+    "PAPELERIA Y OFICINA": {
+        "vigilado": False,
+        "autoridad": "ninguna autoridad sanitaria",
+        "razon": ("Un artículo de papelería u oficina no es un producto de uso o "
+                  "consumo humano con efecto sobre la salud."),
+    },
+}
+
+# Palabras que identifican cada categoria no vigilada. Se evaluan despues de
+# las categorias del INVIMA: si el nombre delata una categoria sanitaria, gana
+# esa, nunca esta.
+PALABRAS_NO_VIGILADAS = [
+    # Lo mas especifico primero: "juguete para perro" es un accesorio de
+    # mascota, no un juguete.
+    ("ACCESORIOS DE MASCOTA", [
+        "juguete para perro", "comedero", "cama para perro", "arenero",
+        "rascador",
+    ]),
+    ("MUEBLES Y HOGAR", [
+        "organizador", "organizadores", "utensilio", "utensilios", "cocina",
+        "decoracion", "lampara", "cojin", "cobija", "sabana", "cortina",
+        "zapatero", "zapatera", "repisa", "estante", "mesa", "silla",
+        "colchon", "almohada", "vajilla", "cubierto", "cubiertos", "olla",
+        "sarten", "nevera", "microondas", "espejo", "cuadro", "alfombra",
+        "closet", "armario", "perchero", "gancho", "termo", "botella",
+        "vaso", "plato", "cubo", "escoba", "trapeador", "balde",
+    ]),
+    ("TEXTIL Y CALZADO", [
+        "ropa", "camiseta", "camisa", "pantalon", "blusa", "vestido",
+        "chaqueta", "zapatos", "zapato", "tenis", "botas", "sandalias",
+        "bolso", "cartera", "billetera", "maleta", "morral", "gorra",
+        "sombrero", "cinturon", "bufanda", "aretes", "collar", "pulsera",
+        "anillo", "joyeria", "medias", "calcetines",
+    ]),
+    ("FERRETERIA Y HERRAMIENTAS", [
+        "herramienta", "herramientas", "destornillador", "taladro", "martillo",
+        "llave inglesa", "tornillo", "clavo", "tuerca", "candado",
+        "cerradura", "manguera", "escalera", "carretilla", "brocha",
+        "pintura", "cemento", "silicona",
+    ]),
+    ("ELECTRONICA DE CONSUMO", [
+        "gadget", "soporte para celular", "cargador", "cable", "usb",
+        "audifonos bluetooth", "audifonos inalambricos", "reloj inteligente",
+        "smartwatch", "parlante", "bocina", "teclado", "mouse", "monitor",
+        "tablet", "camara", "dron", "luces led", "ventilador", "power bank",
+        "bateria portatil",
+    ]),
+    ("JUGUETES", [
+        "juguete", "juguetes", "muneca", "rompecabezas", "peluche", "bloques",
+        "balon", "cometa", "carro a control remoto",
+    ]),
+    ("VEHICULOS Y ACCESORIOS", [
+        "vehiculo", "moto", "bicicleta", "llanta", "rin", "aceite de motor",
+        "casco", "tapiceria", "plumillas", "repuesto", "accesorio para auto",
+    ]),
+    ("PAPELERIA Y OFICINA", [
+        "lapiz", "cuaderno", "boligrafo", "carpeta", "agenda", "marcador",
+        "resma",
+    ]),
 ]
 
 # --------------------------------------------------------------------------
@@ -273,6 +405,18 @@ BASE_LEGAL = {
     },
 }
 
+# Las categorias que quedan fuera del ambito del INVIMA salen con la razon y la
+# norma que define ese ambito, para que la salida no afirme "no requiere" sin
+# fundamento. Una sola fuente de verdad: AMBITO_INVIMA.
+for _clave, _amb in AMBITO_INVIMA.items():
+    if _amb.get("vigilado") is False:
+        BASE_LEGAL.setdefault(_clave, {
+            "norma": _amb.get("norma") or NORMA_AMBITO,
+            "tramite": "",
+            "extra": _amb.get("razon", ""),
+            "fuente": _amb.get("fuente") or FUENTE_AMBITO,
+        })
+
 # La direccion misional del INVIMA es la fuente autoritativa de la categoria
 # cuando hay un registro. Vale mas que cualquier lista de palabras.
 DIRECCION_A_CATEGORIA = {
@@ -346,6 +490,7 @@ def _categoria(nombre, senales, requiere=True, autoridad="INVIMA",
     del registro (nombredireccion, grupo), "tipo" si lo forzo el usuario y
     "palabras" si es una estimacion por el nombre. Solo "dato" es concluyente.
     """
+    amb = AMBITO_INVIMA.get(clave or nombre)
     return {
         "categoria": nombre,
         "requiere_registro": requiere,
@@ -353,6 +498,7 @@ def _categoria(nombre, senales, requiere=True, autoridad="INVIMA",
         "autoridad": autoridad,
         "prohibido_pautar": prohibido,
         "origen": origen,
+        "ambito": amb,
         "base_legal": BASE_LEGAL.get(clave or nombre) or BASE_LEGAL["SIN_CITA"],
     }
 
@@ -863,10 +1009,10 @@ def clasificar_categoria(texto, forzada=None, grupo=None, direccion=None):
         for p in palabras:
             if " %s " % normalizar(p) in t:
                 return _categoria(nombre, [p], origen="palabras", clave=nombre)
-    for p in NO_REGULADO:
-        if " %s " % normalizar(p) in t:
-            return _categoria("NO REGULADO POR INVIMA", [p], requiere=False,
-                              origen="palabras")
+    for nombre, palabras in PALABRAS_NO_VIGILADAS:
+        for p in palabras:
+            if " %s " % normalizar(p) in t:
+                return _categoria(nombre, [p], requiere=False, origen="palabras")
     return {"categoria": "DESCONOCIDA", "requiere_registro": None,
             "senales": [], "autoridad": "INVIMA", "prohibido_pautar": False,
             "origen": "palabras", "base_legal": BASE_LEGAL["SIN_CITA"]}
@@ -1434,27 +1580,41 @@ def evaluar(consulta, tipo_forzado=None, sin_alertas=False, limite=5,
                 "número al proveedor; si no lo consigues, no lo pautes." % (
                     legible(cat["categoria"]),
                     ", ".join(cat["senales"]) or "por el nombre"))
-        elif requiere is False and origen == "dato":
-            # Unico verde que no viene de un numero: la categoria sale de un
-            # campo del registro, no de una estimacion por palabras.
-            _poner("NO_REQUIERE", "No requiere registro INVIMA")
+        elif requiere is False and (cat.get("ambito") or {}).get("vigilado") is False:
+            # Unico verde que no viene de un codigo: la categoria esta en la
+            # tabla de ambito y la norma dice que el INVIMA no la vigila.
+            amb = cat["ambito"]
+            # El verde tiene que decir sobre que se apoya: no es lo mismo una
+            # categoria que sale de un campo del registro que una que se
+            # identifica por el nombre del producto.
+            de_donde = {
+                "dato": "identificada por un dato del registro",
+                "tipo": "indicada por el usuario con --tipo",
+            }.get(cat.get("origen"), "identificada por el nombre del producto")
+            _poner("NO_REQUIERE", "No requiere registro del INVIMA")
             res["motivos"].append(
-                "La categoría %s sale de un dato del registro (%s), y el INVIMA no "
-                "la vigila." % (legible(cat["categoria"]),
-                                ", ".join(cat["senales"]) or "campo del registro"))
+                "No requiere registro: categoría %s, %s. %s" % (
+                    legible(cat["categoria"]), de_donde, amb.get("razon", "")))
+            res["motivos"].append(
+                "Fuera del ámbito del INVIMA según %s." % (
+                    amb.get("norma") or NORMA_AMBITO))
+            if amb.get("autoridad") and amb["autoridad"] != "ninguna autoridad sanitaria":
+                res["motivos"].append("Lo vigila el %s." % amb["autoridad"])
+            res["motivos"].append(
+                "Si tu producto tiene un componente sanitario, verifícalo.")
         elif requiere is False:
             _poner("AVERIGUA",
-                   "El nombre apunta a una categoría que el INVIMA no vigila")
+                   "Categoría no concluyente: averigua más")
             res["motivos"].append(
-                "No aparece registro y el nombre apunta a la categoría %s, que el "
-                "INVIMA no vigila (señal detectada: '%s')." % (
+                "No aparece registro y la categoría estimada es %s, que no está en "
+                "la tabla de ámbito del INVIMA (señal detectada: '%s')." % (
                     legible(cat["categoria"]),
                     ", ".join(cat["senales"]) or "por el nombre"))
             res["motivos"].append(
-                "Pero esa clasificación sale de palabras del nombre, no de un dato "
-                "del registro: no es concluyente. Si el producto es alimento, "
-                "cosmético, suplemento o dispositivo, sí requiere registro. "
-                "Confírmalo antes de pautar.")
+                "Sin una categoría identificada no se puede afirmar que el producto "
+                "esté fuera del ámbito del INVIMA. Si es alimento, cosmético, "
+                "suplemento o dispositivo, sí requiere registro: usa --tipo para "
+                "decirlo y confírmalo antes de pautar.")
         else:
             _poner("AVERIGUA", "Sin registro y sin categoría clara")
             res["motivos"].append(_motivo_nada(res))

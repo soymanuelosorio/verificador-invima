@@ -239,13 +239,47 @@ class TestEstados(Base):
         self.assertEqual(res["categoria"]["autoridad"], "ICA")
         self.assertIn("54 de 2020", res["base_legal"]["norma"])
 
-    def test_no_requiere_por_palabras_no_es_verde(self):
-        # "No requiere registro" solo puede ser verde si la categoria sale de un
-        # dato del registro, no de palabras.
+    def test_mueble_da_verde_con_categoria_razon_y_norma(self):
+        # "No requiere registro" es verde cuando la categoria esta en la tabla de
+        # ambito y la norma dice que el INVIMA no la vigila.
         res = self.evaluar("organizador de cocina")
+        self.assertEqual(res["estado"], "NO_REQUIERE")
+        self.assertEqual(res["semaforo"], "verde")
+        self.assertEqual(res["categoria"]["categoria"], "MUEBLES Y HOGAR")
+        texto = " ".join(res["motivos"])
+        self.assertIn("categoría MUEBLES Y HOGAR", texto)
+        self.assertIn("Fuera del ámbito del INVIMA según", texto)
+        self.assertIn("457", texto)
+
+    def test_el_verde_dice_de_donde_sale_la_categoria(self):
+        # El verde tiene que decir sobre que se apoya: aqui la categoria sale
+        # del nombre del producto, y el motivo lo dice con esas palabras.
+        res = self.evaluar("organizador de cocina")
+        self.assertEqual(res["estado"], "NO_REQUIERE")
+        texto = " ".join(res["motivos"])
+        self.assertIn("identificada por el nombre del producto", texto)
+        self.assertIn("Si tu producto tiene un componente sanitario, verifícalo",
+                      texto)
+        self.assertNotIn("dato del registro", texto)
+
+    def test_zapatero_es_mueble_y_da_verde(self):
+        res = self.evaluar("zapatero de 10 niveles")
+        self.assertEqual(res["estado"], "NO_REQUIERE")
+        self.assertEqual(res["categoria"]["categoria"], "MUEBLES Y HOGAR")
+
+    def test_categoria_dudosa_sigue_amarilla(self):
+        res = self.evaluar("Lullabites")
         self.assertEqual(res["estado"], "AVERIGUA")
         self.assertEqual(res["semaforo"], "amarillo")
-        self.assertEqual(res["categoria"]["origen"], "palabras")
+        self.assertEqual(res["categoria"]["categoria"], "DESCONOCIDA")
+
+    def test_categoria_sanitaria_nunca_da_no_requiere(self):
+        for nombre in ("crema facial", "gomitas para dormir", "rodillera",
+                       "bloqueador solar", "detergente", "insecticida",
+                       "cerveza artesanal", "ibuprofeno", "creatina"):
+            res = self.evaluar(nombre)
+            self.assertNotEqual(res["estado"], "NO_REQUIERE", nombre)
+            self.assertNotEqual(res["semaforo"], "verde", nombre)
 
     def test_alerta_de_producto_es_rojo(self):
         self.alertas = [{
@@ -301,16 +335,20 @@ class TestInvariantes(unittest.TestCase):
                         if c == "verde")
         self.assertEqual(verdes, ["CUBIERTO", "NO_REQUIERE"])
 
-    def test_no_requiere_exige_origen_dato(self):
-        # El unico verde que no viene de un numero exige que la categoria salga
-        # de un campo del registro. Si sale de palabras o de --tipo, no aplica.
-        for forzada in (None, "no aplica", "otro"):
-            cat = verificar.clasificar_categoria("organizador de cocina", forzada)
-            self.assertNotEqual(cat["origen"], "dato")
-        cat = verificar.clasificar_categoria(
-            "x", None, grupo="COSMETICOS",
-            direccion="DIRECCIÓN DE COSMÉTICOS")
-        self.assertEqual(cat["origen"], "dato")
+    def test_toda_categoria_no_vigilada_tiene_razon_y_norma(self):
+        for clave, amb in verificar.AMBITO_INVIMA.items():
+            if amb.get("vigilado") is False:
+                self.assertTrue(amb.get("razon"), "%s sin razon" % clave)
+                base = verificar.BASE_LEGAL.get(clave) or {}
+                self.assertTrue(base.get("norma"), "%s sin norma" % clave)
+
+    def test_toda_categoria_no_vigilada_se_puede_identificar(self):
+        # Cada categoria no vigilada tiene al menos una palabra que la delata, y
+        # clasificar esa palabra da esa categoria y no otra.
+        for clave, palabras in verificar.PALABRAS_NO_VIGILADAS:
+            cat = verificar.clasificar_categoria(palabras[0])
+            self.assertEqual(cat["categoria"], clave, palabras[0])
+            self.assertFalse(cat["requiere_registro"], palabras[0])
 
     def test_toda_categoria_tiene_base_legal(self):
         for nombre in verificar.BASE_LEGAL:

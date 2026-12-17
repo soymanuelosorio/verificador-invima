@@ -70,13 +70,13 @@ class TestNombreNoDaVerde(unittest.TestCase):
         self.assertEqual((res["tipo"], res["via"], res["semaforo"]),
                          ("registro", "codigo", "verde"))
 
-    def test_categoria_no_regulada_por_palabras_no_da_verde(self):
-        # La categoria sale de palabras del nombre, no de un dato del registro:
-        # no es concluyente, asi que no llega a verde.
+    def test_categoria_no_regulada_sigue_dando_verde(self):
+        # La categoria esta en la tabla de ambito del INVIMA: no vigilada, con
+        # razon y norma. Eso si sostiene un verde.
         res = self.correr("Cargador 3000 mAh")
         self.assertEqual((res["tipo"], res["via"], res["semaforo"]),
-                         ("sin_resultado", "ninguna", "amarillo"))
-        self.assertEqual(res["categoria"]["origen"], "palabras")
+                         ("sin_resultado", "ninguna", "verde"))
+        self.assertEqual(res["estado"], "NO_REQUIERE")
 
 
 VIVO = os.environ.get("INVIMA_VIVO") == "1"

@@ -32,7 +32,7 @@ colores para cinco situaciones distintas y eso aplastaba casos que no son lo mis
 | Estado | Color | Significa |
 | --- | --- | --- |
 | `CUBIERTO` | **VERDE** | Número de registro verificado y vigente. Es la única vía al verde por registro. |
-| `NO_REQUIERE` | **VERDE** | La categoría sale de un dato del registro y el INVIMA no la vigila. Hoy ningún campo del dataset prueba eso, así que en la práctica no se alcanza. |
+| `NO_REQUIERE` | **VERDE** | La categoría está identificada y figura en la tabla de ámbito como no vigilada por el INVIMA, con su razón y su norma. |
 | `POR_VENCER` | **AMARILLO** | El registro está vigente pero vence en 90 días o menos, o el estado contradice la fecha. |
 | `NO_ENCONTRADO` | **AMARILLO** | Se buscó y no aparece. No prueba que no lo tenga: puede estar con otro nombre o a nombre del importador. |
 | `AVERIGUA` | **AMARILLO** | Solo coincide el nombre, o hay candidatos parecidos, o la categoría sale de palabras y no de un dato. |
@@ -69,6 +69,11 @@ Nada autodeclarado llega a verde:
 
 **Rojo solo con evidencia**: un registro vencido, una alerta sanitaria o una prohibición
 de publicidad. Que algo no aparezca no es evidencia de nada, y por eso es amarillo.
+
+El otro verde no viene del dataset sino de la norma: cuando la categoría del producto está
+identificada y figura en la tabla de ámbito como no vigilada por el INVIMA, el resultado es
+`NO_REQUIERE` verde con la razón y la norma a la vista. Ver "El ámbito del INVIMA", abajo.
+Una categoría que no esté en esa tabla nunca produce ese verde.
 
 ## La fuente de datos
 
@@ -247,6 +252,38 @@ Esto corrige tres errores que tenía la versión anterior: "gafas de aumento" y 
 solar" quedaban en categoría desconocida porque esas palabras no estaban en ninguna lista,
 y "champú para mascotas" se clasificaba como cosmético del INVIMA cuando lo vigila el ICA.
 
+### El ámbito del INVIMA
+
+"No requiere registro" no se afirma por parecido. Se afirma porque la norma dice qué
+vigila el INVIMA. La Ley 9 de 1979 (artículo 457) enumera los productos que requieren
+registro sanitario, el Decreto 1290 de 1994 (artículo 4) fija las funciones del INVIMA, y
+su lista de productos vigilados dice cuáles son. Lo que no está en esa lista queda fuera de
+su competencia.
+
+| Categoría | ¿Vigila el INVIMA? |
+| --- | --- |
+| Alimentos, bebidas y bebidas alcohólicas | Sí |
+| Cosméticos | Sí |
+| Medicamentos, fitoterapéuticos, homeopáticos, biológicos | Sí |
+| Dispositivos médicos y reactivos de diagnóstico | Sí |
+| Suplementos dietarios | Sí |
+| Aseo, higiene y limpieza | Sí |
+| Plaguicidas de uso doméstico | Sí |
+| Dispositivos bucales sobre medida | No llevan registro, pero exigen prescripción y no se pueden pautar |
+| Cosméticos de uso veterinario | No: los registra el ICA |
+| Muebles y hogar | No |
+| Textil y calzado | No |
+| Ferretería y herramientas | No |
+| Electrónica de consumo | No |
+| Juguetes sin componente sanitario | No |
+| Vehículos y accesorios | No |
+| Accesorios de mascota | No |
+| Papelería y oficina | No |
+
+El verde solo sale si la categoría del producto está identificada y aparece en la columna
+de "No". Si el nombre no alcanza para identificar la categoría, el resultado es `AVERIGUA`
+amarillo, aunque el producto parezca un accesorio: la duda no se resuelve adivinando.
+
 ### La base legal
 
 Cada veredicto sale con la norma que lo sostiene, citada. Todas las citas se verificaron
@@ -287,7 +324,7 @@ red y no dependen del estado de las fuentes.
 | `carillas dentales` | ROJO · prohibido pautar | Resolución 214 de 2022 y Circular 008 de 2025: sin registro, pero con prescripción y sin publicidad al público. |
 | `champu para mascotas` | AMARILLO · lo vigila el ICA | Cosmético de uso veterinario: Resolución 54 de 2020 del ICA, no el INVIMA. |
 | `C-1234` | AMARILLO · código no encontrado | Un código ausente no prueba nada. Amarillo, no rojo. |
-| `organizador de cocina` | AMARILLO · categoría por palabras | El INVIMA no vigila la categoría, pero la clasificación sale de palabras, no de un dato. |
+| `organizador de cocina` | VERDE · no requiere | Categoría MUEBLES Y HOGAR, fuera del ámbito del INVIMA: Ley 9 de 1979 art. 457 y Decreto 1290 de 1994 art. 4. |
 
 ## Decisiones de diseño
 
@@ -299,6 +336,9 @@ red y no dependen del estado de las fuentes.
   publicidad. Lo que no aparece es amarillo: la ausencia de un dato no prueba su ausencia.
   Una coincidencia de nombre con un registro vencido también es amarilla, y el estado del
   candidato se muestra aparte, para no afirmar que ese registro es del producto.
+- **"No requiere registro" se afirma con la norma, no con el nombre.** El verde de
+  `NO_REQUIERE` exige que la categoría esté en la tabla de ámbito como no vigilada, con su
+  razón y su norma. Sin categoría identificada, amarillo.
 - **Sin dependencias.** Solo biblioteca estándar: `urllib`, `json`, `re`, `argparse`. Se
   puede correr en cualquier máquina con Python, sin instalar nada, que es lo que hace
   falta para una herramienta que se usa treinta segundos antes de decidir una campaña.
