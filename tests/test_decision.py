@@ -55,15 +55,22 @@ class TestDecision(unittest.TestCase):
         res, bc, bn = self.correr("Creatina 5000mg")
         self.assertEqual(bc.call_args[0][0]["base"], "CREATINA5000MG")
         self.assertEqual(bn.call_args[0][1], ["creatina", "5000mg"])
+        # No aparecer no es evidencia de nada: amarillo, no rojo. La categoria
+        # exige registro, pero la ausencia no prueba que no lo tenga.
         self.assertEqual((res["tipo"], res["via"], res["semaforo"]),
-                         ("sin_resultado", "ninguna", "rojo"))
+                         ("sin_resultado", "ninguna", "amarillo"))
+        self.assertEqual(res["estado"], "NO_ENCONTRADO")
         self.assertEqual(res["categoria"]["categoria"], "SUPLEMENTO DIETARIO")
 
-    def test_cargador_no_regulado_es_verde(self):
+    def test_cargador_no_regulado_queda_en_amarillo(self):
+        # "No requiere registro" solo puede ser verde si la categoria sale de un
+        # dato del registro. Aqui sale de palabras, asi que no es concluyente.
         res, bc, _ = self.correr("Cargador 3000 mAh")
         self.assertEqual(bc.call_args[0][0]["base"], "CARGADOR3000MAH")
         self.assertEqual((res["tipo"], res["via"], res["semaforo"]),
-                         ("sin_resultado", "ninguna", "verde"))
+                         ("sin_resultado", "ninguna", "amarillo"))
+        self.assertEqual(res["estado"], "AVERIGUA")
+        self.assertEqual(res["categoria"]["origen"], "palabras")
 
     def test_consulta_solo_codigo_inexistente_es_amarillo(self):
         res, bc, bn = self.correr("C 1234")

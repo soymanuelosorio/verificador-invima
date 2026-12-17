@@ -38,10 +38,14 @@ class TestNombreNoDaVerde(unittest.TestCase):
             fila("NSOC05381-21CO", "SERUM VITAMINA C", "GRUPO ESTETICO CB S.A.S.")])
         self.assertEqual((res["tipo"], res["via"]), ("nombre", "nombre_confirmada"))
         self.assertEqual(res["semaforo"], "amarillo")
-        self.assertIn("sin código verificado", res["resumen"])
+        self.assertEqual(res["estado"], "AVERIGUA")
+        self.assertEqual(res["via_confirmacion"], "nombre")
         texto = " ".join(res["motivos"])
         self.assertNotIn("El producto coincide con el registro", texto)
-        self.assertTrue(any("Confirma el número" in m for m in res["motivos"]))
+        self.assertTrue(any("número" in m for m in res["motivos"]))
+        # El estado del registro candidato se muestra aparte, no como veredicto.
+        self.assertTrue(any(m.startswith("Estado del registro candidato")
+                            for m in res["motivos"]))
 
     def test_nombres_genericos_de_cosmetico_no_dan_verde(self):
         casos = (("serum vitamina c", "SERUM VITAMINA C"),
@@ -66,10 +70,13 @@ class TestNombreNoDaVerde(unittest.TestCase):
         self.assertEqual((res["tipo"], res["via"], res["semaforo"]),
                          ("registro", "codigo", "verde"))
 
-    def test_categoria_no_regulada_sigue_dando_verde(self):
+    def test_categoria_no_regulada_por_palabras_no_da_verde(self):
+        # La categoria sale de palabras del nombre, no de un dato del registro:
+        # no es concluyente, asi que no llega a verde.
         res = self.correr("Cargador 3000 mAh")
         self.assertEqual((res["tipo"], res["via"], res["semaforo"]),
-                         ("sin_resultado", "ninguna", "verde"))
+                         ("sin_resultado", "ninguna", "amarillo"))
+        self.assertEqual(res["categoria"]["origen"], "palabras")
 
 
 VIVO = os.environ.get("INVIMA_VIVO") == "1"

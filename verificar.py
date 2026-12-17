@@ -90,6 +90,8 @@ CATEGORIAS = [
     ]),
     ("COSMETICO", [
         "crema", "cremas", "serum", "jabon", "champu", "shampoo", "labial",
+        "bloqueador", "bloqueadores", "fps", "spf", "bronceador",
+        "pestanas", "cejas", "esmalte", "manicure", "pedicure",
         "maquillaje", "perfume", "locion", "mascarilla", "protector solar",
         "blush", "rubor", "delineador", "rimel", "polvo compacto", "base de maquillaje",
         "aceite corporal", "balsamo", "desodorante", "tinte", "keratina",
@@ -104,6 +106,12 @@ CATEGORIAS = [
         "media de compresion", "tensor", "electroestimulador", "masajeador",
         "estimulador muscular", "mascarilla quirurgica", "tapabocas",
         "lentes de contacto", "audifono", "plantilla ortopedica", "fisioterapia",
+        # Gafas y lentes: corrigen un defecto visual, y eso las vuelve
+        # dispositivo medico (Decreto 4725 de 2005; Concepto 2038222 de 2018).
+        "gafas", "gafa", "anteojos", "anteojo", "lentes", "lente",
+        "gafas de aumento", "gafas de lectura", "gafas de sol", "monofocal",
+        "bifocal", "progresivo", "opticos", "optometria",
+        "audifonos", "andadera", "inmovilizador",
     ]),
     ("ASEO Y LIMPIEZA", [
         "detergente", "limpiador", "desinfectante", "quitamanchas", "blanqueador",
@@ -123,10 +131,232 @@ NO_REGULADO = [
     "reloj inteligente", "smartwatch", "juguete", "juguetes", "ropa",
     "camiseta", "pantalon", "zapatos", "tenis", "bolso", "cartera", "billetera",
     "decoracion", "lampara", "cojin", "cobija", "sabana", "cortina",
-    "herramienta", "herramientas", "destornillador", "taladro", "mascota",
+    "herramienta", "herramientas", "destornillador", "taladro",
     "juguete para perro", "comedero", "aretes", "collar", "pulsera", "anillo",
     "gorra", "maleta", "termo", "botella", "vaso", "plato", "cubo", "escoba",
 ]
+
+# --------------------------------------------------------------------------
+# Estados del veredicto
+#
+# El semaforo tiene tres colores, pero el estado dice exactamente que se
+# encontro. Regla dura: VERDE solo con el numero de registro verificado.
+# Que el nombre coincida no es evidencia: el dataset no trae marca en casi
+# ninguna categoria, asi que un nombre comercial generico ("SHAMPOO",
+# "SERUM VITAMINA C") coincide con registros de terceros. Nada autodeclarado
+# -ni el nombre, ni el titular que escribe el usuario, ni --tipo- llega a
+# verde.
+# --------------------------------------------------------------------------
+
+ESTADOS = {
+    "CUBIERTO":          ("verde",    "Registro verificado y vigente"),
+    "NO_REQUIERE":       ("verde",    "No requiere registro del INVIMA"),
+    "POR_VENCER":        ("amarillo", "Vigente pero vence pronto o con contradiccion"),
+    "NO_ENCONTRADO":     ("amarillo", "No aparece registro: averigua mas"),
+    "AVERIGUA":          ("amarillo", "Sin evidencia suficiente: averigua mas"),
+    "OTRA_AUTORIDAD":    ("amarillo", "Lo vigila otra autoridad, no el INVIMA"),
+    "NO_VIGENTE":        ("rojo",     "Registro no vigente"),
+    "ALERTA":            ("rojo",     "Alerta sanitaria"),
+    "PROHIBIDO_PAUTAR":  ("rojo",     "No se puede pautar al publico general"),
+}
+
+# Base legal por categoria. Todas las citas se verificaron contra el normograma
+# del INVIMA, el Ministerio de Salud o el ICA. Si una cita no se pudo
+# confirmar, queda en SIN_CITA y la salida lo dice: no se inventan normas.
+BASE_LEGAL = {
+    "COSMETICO": {
+        "norma": ("Decreto 219 de 1998, articulo 13 (registro sanitario "
+                  "obligatorio) y articulo 14 literal l (productos para el "
+                  "bronceado, proteccion solar y autobronceadores)"),
+        "tramite": ("Hoy se tramita como Notificacion Sanitaria Obligatoria "
+                    "(NSO): Decision 833 de 2018 de la Comunidad Andina, "
+                    "articulo 6."),
+        "extra": ("Los protectores solares deben allegar el estudio de factor "
+                  "de proteccion: Resolucion 3132 de 1998."),
+        "fuente": "https://normograma.invima.gov.co/compilacion/docs/decreto_0219_1998.htm",
+    },
+    "ASEO Y LIMPIEZA": {
+        "norma": ("Decreto 1545 de 1998, articulo 13: los productos de aseo, "
+                  "higiene y limpieza de uso domestico requieren registro "
+                  "sanitario"),
+        "tramite": "", "extra": "",
+        "fuente": "https://normograma.invima.gov.co/compilacion/docs/decreto_1545_1998.htm",
+    },
+    "DISPOSITIVO MEDICO": {
+        "norma": ("Decreto 4725 de 2005: registro sanitario para dispositivos "
+                  "medicos, con clasificacion por nivel de riesgo"),
+        "tramite": ("Las gafas listas para leer son dispositivo medico Clase I, "
+                    "con registro automatico y sin formula medica: Concepto "
+                    "2038222 de 2018 del INVIMA."),
+        "extra": "",
+        "fuente": "https://normograma.invima.gov.co/compilacion/docs/concepto_invima_2038222_2018.htm",
+    },
+    "MEDICAMENTO": {
+        "norma": ("Decreto 677 de 1995: todo medicamento requiere registro "
+                  "sanitario para su produccion, importacion, procesamiento, "
+                  "envase, empaque, expendio y comercializacion"),
+        "tramite": "",
+        "extra": ("Aplica tambien a fitoterapeuticos, homeopaticos y "
+                  "biologicos: el decreto cubre las preparaciones "
+                  "farmaceuticas con base en recursos naturales."),
+        "fuente": "https://normograma.invima.gov.co/compilacion/docs/decreto_0677_1995.htm",
+    },
+    "ALIMENTO Y BEBIDA": {
+        "norma": ("Decreto Ley 019 de 2012, articulo 126: los alimentos que se "
+                  "fabriquen, envasen o importen para comercializacion en el "
+                  "territorio nacional requieren notificacion sanitaria, "
+                  "permiso sanitario o registro sanitario"),
+        "tramite": ("Reglamentado por el Decreto 539 de 2014, que derogo el "
+                    "Decreto 3075 de 1997."),
+        "extra": "Buenas practicas: Resolucion 2674 de 2013.",
+        "fuente": "https://normograma.invima.gov.co/compilacion/docs/decreto_3075_1997.htm",
+    },
+    "SUPLEMENTO DIETARIO": {
+        "norma": ("Decreto 3249 de 2006: regimen de registro sanitario, "
+                  "fabricacion, envase, rotulado, control de calidad, "
+                  "comercializacion y publicidad de los suplementos dietarios"),
+        "tramite": "", "extra": "",
+        "fuente": "https://normograma.invima.gov.co/compilacion/docs/decreto_3249_2006.htm",
+    },
+    "BEBIDA ALCOHOLICA": {
+        "norma": ("Decreto 1686 de 2012, articulo 58 (modificado por el "
+                  "Decreto 162 de 2021, articulo 12): las bebidas alcoholicas "
+                  "requieren registro sanitario expedido por el INVIMA"),
+        "tramite": "", "extra": "",
+        "fuente": "https://normograma.invima.gov.co/compilacion/docs/decreto_1686_2012.htm",
+    },
+    "PLAGUICIDA": {
+        "norma": ("Decreto 1843 de 1991: reglamenta el uso y manejo de "
+                  "plaguicidas, incluido el registro sanitario de los de uso "
+                  "domestico y en salud publica"),
+        "tramite": "", "extra": "",
+        "fuente": "https://normograma.invima.gov.co/normograma/compilacion/docs/decreto_1843_1991.htm",
+    },
+    "ODONTOLOGICO SOBRE MEDIDA": {
+        "norma": ("Resolucion 214 de 2022 del Ministerio de Salud: requisitos "
+                  "sanitarios de los dispositivos medicos sobre medida bucal. "
+                  "No llevan registro sanitario, pero exigen prescripcion de "
+                  "odontologo"),
+        "tramite": ("Circular Externa 008 de 2025 del Ministerio de Salud, "
+                    "literal A: regula la publicidad de los dispositivos "
+                    "medicos sobre medida bucal y la restringe frente al "
+                    "publico general."),
+        "extra": ("Si el producto es un kit de carillas de resina para el "
+                  "consumidor y no un dispositivo sobre medida, entonces es "
+                  "dispositivo medico y si exige registro (Decreto 4725 de "
+                  "2005). En los dos casos, pautarlo asi no es viable."),
+        "fuente": "https://normograma.invima.gov.co/compilacion/docs/resolucion_minsaludps_0214_2022.htm",
+    },
+    "COSMETICO VETERINARIO": {
+        "norma": ("Resolucion 54 de 2020 del ICA: requisitos y procedimiento "
+                  "para el registro de los cosmeticos de uso veterinario ante "
+                  "el ICA, no ante el INVIMA"),
+        "tramite": "Resolucion 1578 de 2022 del ICA.",
+        "extra": "",
+        "fuente": "https://www.ica.gov.co/areas/pecuaria/servicios/regulacion-y-control-de-medicamentos-veterinarios/registro-de-cosmeticos-de-uso-veterinario",
+    },
+    "NO REGULADO POR INVIMA": {
+        "norma": "El INVIMA no vigila esta categoria.",
+        "tramite": "",
+        "extra": ("La clasificacion sale de palabras del nombre. Si el producto "
+                  "es alimento, cosmetica, suplemento o dispositivo, si "
+                  "requiere registro: confirmalo antes de pautar."),
+        "fuente": "",
+    },
+    "SIN_CITA": {
+        "norma": None,
+        "tramite": "",
+        "extra": ("No hay una norma verificada para esta categoria en esta "
+                  "version de la herramienta. No se cita ninguna para no "
+                  "inventarla."),
+        "fuente": "",
+    },
+}
+
+# La direccion misional del INVIMA es la fuente autoritativa de la categoria
+# cuando hay un registro. Vale mas que cualquier lista de palabras.
+DIRECCION_A_CATEGORIA = {
+    "DIRECCION DE COSMETICOS": "COSMETICO",
+    "DIRECCION DE DISPOSITIVOS MEDICOS": "DISPOSITIVO MEDICO",
+    "DIRECCION DE ALIMENTOS Y BEBIDAS": "ALIMENTO Y BEBIDA",
+    "DIRECCION DE MEDICAMENTOS Y PRODUCTOS BIOLOGICOS": "MEDICAMENTO",
+}
+
+GRUPO_A_CATEGORIA = {
+    "COSMETICOS": "COSMETICO",
+    "MEDICO QUIRURGICOS": "DISPOSITIVO MEDICO",
+    "REACTIVO DIAGNOSTICO": "DISPOSITIVO MEDICO",
+    "REACTIVOS IN VITRO": "DISPOSITIVO MEDICO",
+    "ODONTOLOGICOS": "DISPOSITIVO MEDICO",
+    "MEDICAMENTOS": "MEDICAMENTO",
+    "FITOTERAPEUTICO": "MEDICAMENTO",
+    "HOMEOPATICOS": "MEDICAMENTO",
+    "BIOLOGICOS": "MEDICAMENTO",
+    "ALIMENTOS": "ALIMENTO Y BEBIDA",
+    "BEBIDAS ALCOHOLICAS": "BEBIDA ALCOHOLICA",
+    "SUPLEMENTO DIETARIO": "SUPLEMENTO DIETARIO",
+    "ASEO Y LIMPIEZA": "ASEO Y LIMPIEZA",
+    "PLAGUICIDAS": "PLAGUICIDA",
+}
+
+# Dispositivos bucales sobre medida: se pueden fabricar y vender, no se pueden
+# pautar al publico general (Resolucion 214 de 2022, Circular 008 de 2025).
+# Ojo: "carilla" sola no basta. Las carillas de pestanas son cosmetico, no un
+# dispositivo bucal. La regla exige una palabra dental explicita.
+PALABRAS_BUCAL = [
+    "dental", "dentales", "diente", "dientes", "odontologico",
+    "odontologica", "bucal", "sonrisa", "protesis dental", "placa dental",
+    "kit dental", "kit de carillas",
+]
+
+PALABRAS_SOBRE_MEDIDA = [
+    "carilla", "carillas", "alineador", "alineadores", "protesis",
+    "sobre medida", "a medida", "ferula", "placa", "corona", "coronas",
+    "kit dental", "kit de carillas", "sonrisa",
+]
+
+# Productos de uso animal: los vigila el ICA, no el INVIMA.
+PALABRAS_ANIMAL = [
+    "mascota", "mascotas", "perro", "perros", "gato", "gatos", "canino",
+    "canina", "felino", "felina", "veterinario", "veterinaria", "animal",
+    "animales", "cachorro", "cachorros",
+]
+
+PALABRAS_PRODUCTO_ANIMAL = [
+    "champu", "shampoo", "jabon", "crema", "locion", "perfume", "colonia",
+    "alimento", "alimentos", "concentrado", "snack", "suplemento",
+    "vitamina", "vitaminas", "gotas", "jarabe", "pomada", "unguento",
+    "desodorante", "cepillo dental", "enjuague", "acondicionador",
+]
+
+
+def _contiene(texto_con_espacios, palabras):
+    for p in palabras:
+        if " %s " % normalizar(p) in texto_con_espacios:
+            return True
+    return False
+
+
+def _categoria(nombre, senales, requiere=True, autoridad="INVIMA",
+               prohibido=False, origen="palabras", clave=None):
+    """
+    Arma el dict de categoria con su autoridad, su base legal y su origen.
+
+    origen dice de donde salio la clasificacion: "dato" si viene de un campo
+    del registro (nombredireccion, grupo), "tipo" si lo forzo el usuario y
+    "palabras" si es una estimacion por el nombre. Solo "dato" es concluyente.
+    """
+    return {
+        "categoria": nombre,
+        "requiere_registro": requiere,
+        "senales": senales,
+        "autoridad": autoridad,
+        "prohibido_pautar": prohibido,
+        "origen": origen,
+        "base_legal": BASE_LEGAL.get(clave or nombre) or BASE_LEGAL["SIN_CITA"],
+    }
+
+
 
 
 # --------------------------------------------------------------------------
@@ -321,7 +551,8 @@ def normalizar_consulta(texto):
 # --------------------------------------------------------------------------
 
 CAMPOS = ("rsynso,producto,titular,estadoregistro,fechavencimiento,"
-          "fechaexpedicion,grupo,modalidad,usos,expediente,nivelriesgo")
+          "fechaexpedicion,grupo,modalidad,usos,expediente,nivelriesgo,"
+          "nombredireccion,rol,nombrerol,vidautil")
 
 
 def _dedupe(filas):
@@ -559,12 +790,20 @@ def puntuar(consulta_norm, tokens_q, refs, fila):
 # Clasificacion de categoria
 # --------------------------------------------------------------------------
 
-def clasificar_categoria(texto, forzada=None):
+def clasificar_categoria(texto, forzada=None, grupo=None, direccion=None):
     """
-    Estima la categoria INVIMA a partir de palabras del nombre del producto.
+    Determina la categoria del producto y la autoridad que lo vigila.
 
-    Devuelve {categoria, requiere_registro, senales}. requiere_registro puede
-    ser True, False o None (no se pudo determinar).
+    Orden de autoridad, de mas fuerte a mas debil:
+      1. lo que el usuario forzo con --tipo (origen "tipo": no es concluyente);
+      2. la direccion misional del INVIMA del registro encontrado (origen
+         "dato": es la fuente autoritativa, no una estimacion);
+      3. el grupo del registro encontrado (origen "dato");
+      4. reglas por palabras del nombre (origen "palabras"), solo cuando no hay
+         ningun registro.
+
+    Devuelve {categoria, requiere_registro, senales, autoridad,
+    prohibido_pautar, origen, base_legal}.
     """
     if forzada:
         f = normalizar(forzada)
@@ -574,30 +813,63 @@ def clasificar_categoria(texto, forzada=None):
             "bebida": "ALIMENTO Y BEBIDA", "cosmetico": "COSMETICO",
             "cosmetica": "COSMETICO", "medicamento": "MEDICAMENTO",
             "dispositivo": "DISPOSITIVO MEDICO", "aseo": "ASEO Y LIMPIEZA",
-            "plaguicida": "PLAGUICIDA", "no aplica": None, "otro": None,
-            "ninguna": None, "na": None,
+            "plaguicida": "PLAGUICIDA", "odontologico": "ODONTOLOGICO SOBRE MEDIDA",
+            "dental": "ODONTOLOGICO SOBRE MEDIDA",
+            "veterinario": "COSMETICO VETERINARIO",
+            "no aplica": None, "otro": None, "ninguna": None, "na": None,
         }
         if f in mapa:
             cat = mapa[f]
             if cat is None:
-                return {"categoria": "NO REGULADO POR INVIMA", "requiere_registro": False,
-                        "senales": ["indicado por el usuario"]}
-            return {"categoria": cat, "requiere_registro": True,
-                    "senales": ["indicado por el usuario"]}
+                return _categoria("NO REGULADO POR INVIMA",
+                                  ["indicado por el usuario"], requiere=False,
+                                  origen="tipo")
+            if cat == "COSMETICO VETERINARIO":
+                return _categoria(cat, ["indicado por el usuario"],
+                                  requiere=None, autoridad="ICA", origen="tipo")
+            if cat == "ODONTOLOGICO SOBRE MEDIDA":
+                return _categoria(cat, ["indicado por el usuario"],
+                                  requiere=False, prohibido=True, origen="tipo")
+            return _categoria(cat, ["indicado por el usuario"], origen="tipo")
         return {"categoria": "DESCONOCIDA", "requiere_registro": None,
-                "senales": ["valor de --tipo no reconocido: %s" % forzada]}
+                "senales": ["valor de --tipo no reconocido: %s" % forzada],
+                "autoridad": "INVIMA", "prohibido_pautar": False,
+                "origen": "tipo", "base_legal": BASE_LEGAL["SIN_CITA"]}
+
+    if direccion:
+        clave = DIRECCION_A_CATEGORIA.get(normalizar(direccion).upper())
+        if clave:
+            return _categoria(clave, ["dirección del INVIMA: %s" % direccion],
+                              origen="dato", clave=clave)
+
+    if grupo:
+        clave = GRUPO_A_CATEGORIA.get(normalizar(grupo).upper())
+        if clave:
+            return _categoria(clave, ["grupo del registro: %s" % grupo],
+                              origen="dato", clave=clave)
 
     t = " %s " % normalizar(texto)
+
+    if _contiene(t, PALABRAS_BUCAL) and _contiene(t, PALABRAS_SOBRE_MEDIDA):
+        return _categoria("ODONTOLOGICO SOBRE MEDIDA",
+                          ["producto bucal sobre medida"], requiere=False,
+                          prohibido=True, origen="palabras")
+
+    if _contiene(t, PALABRAS_ANIMAL) and _contiene(t, PALABRAS_PRODUCTO_ANIMAL):
+        return _categoria("COSMETICO VETERINARIO", ["producto de uso animal"],
+                          requiere=None, autoridad="ICA", origen="palabras")
+
     for nombre, palabras in CATEGORIAS:
         for p in palabras:
             if " %s " % normalizar(p) in t:
-                return {"categoria": nombre, "requiere_registro": True,
-                        "senales": [p]}
+                return _categoria(nombre, [p], origen="palabras", clave=nombre)
     for p in NO_REGULADO:
         if " %s " % normalizar(p) in t:
-            return {"categoria": "NO REGULADO POR INVIMA", "requiere_registro": False,
-                    "senales": [p]}
-    return {"categoria": "DESCONOCIDA", "requiere_registro": None, "senales": []}
+            return _categoria("NO REGULADO POR INVIMA", [p], requiere=False,
+                              origen="palabras")
+    return {"categoria": "DESCONOCIDA", "requiere_registro": None,
+            "senales": [], "autoridad": "INVIMA", "prohibido_pautar": False,
+            "origen": "palabras", "base_legal": BASE_LEGAL["SIN_CITA"]}
 
 
 # --------------------------------------------------------------------------
@@ -751,6 +1023,9 @@ def _fila_a_registro(fila, hoy):
         "modalidad": (fila.get("modalidad") or "").strip(),
         "usos": (fila.get("usos") or "").strip(),
         "expediente": (fila.get("expediente") or "").strip(),
+        "direccion": (fila.get("nombredireccion") or "").strip(),
+        "clase": (fila.get("nivelriesgo") or "").strip(),
+        "rol": (fila.get("nombrerol") or "").strip(),
         "contradiccion": contradiccion,
     }
 
@@ -781,13 +1056,17 @@ def _motivo_nada(res):
                                             res.get("estrategia_busqueda", "")))
 
 
-def evaluar(consulta, tipo_forzado=None, sin_alertas=False, limite=5):
+def evaluar(consulta, tipo_forzado=None, sin_alertas=False, limite=5,
+            titular=None):
     hoy = dt.date.today()
     res = {
         "consulta": consulta,
         "fecha_consulta": hoy.isoformat(),
         "tipo": None,
         "semaforo": None,
+        "estado": None,
+        "via_confirmacion": None,
+        "base_legal": None,
         "resumen": "",
         "motivos": [],
         "categoria": None,
@@ -832,6 +1111,17 @@ def evaluar(consulta, tipo_forzado=None, sin_alertas=False, limite=5):
         r = _fila_a_registro(f, hoy)
         r.update(puntuar(consulta_norm, tokens_q, refs, f))
         regs_nom.append(r)
+    if titular:
+        # El titular lo declara el usuario. Sirve para afinar el candidato, pero
+        # no es evidencia: nada autodeclarado llega a verde.
+        objetivo = set(tokens_significativos(titular))
+        for r in regs_nom:
+            toks = set(tokens_significativos(r["titular"]))
+            if objetivo and toks and (len(objetivo & toks) / float(len(objetivo))) >= 0.8:
+                r["identidad"] = "confirmada"
+                r["confirmado_por"] = "titular"
+        if any(r.get("confirmado_por") == "titular" for r in regs_nom):
+            res["titular_confirmado"] = titular
     descartados = [r for r in regs_nom if r["identidad"] == "descartable"]
     if descartados:
         res["descartados"] = {"total": len(descartados),
@@ -900,17 +1190,49 @@ def evaluar(consulta, tipo_forzado=None, sin_alertas=False, limite=5):
                 res["consultas_api"].append("marca en dataset de suplementos")
 
     # ---- categoria ----
-    texto_categoria = consulta
-    if res["via"] in ("codigo", "codigo_otra_revision") and res["registros"]:
+    # Con un registro en la mano, la direccion misional del INVIMA manda: no se
+    # adivina por palabras. Sin registro, las reglas de nombre deciden, y las de
+    # "no se puede pautar" y "lo vigila otra autoridad" van primero.
+    r_cat = None
+    for cand in res["registros"]:
+        if cand.get("direccion") or cand.get("grupo"):
+            r_cat = cand
+            break
+    tq = " %s " % normalizar(consulta)
+    es_codigo = res["via"] in ("codigo", "codigo_otra_revision")
+    if es_codigo and res["registros"]:
         r0 = res["registros"][0]
-        texto_categoria = "%s %s" % (consulta, r0["grupo"] or r0["producto"])
-        cat = clasificar_categoria(texto_categoria, tipo_forzado)
-        if cat["requiere_registro"] is None and r0["grupo"]:
-            cat = {"categoria": r0["grupo"], "requiere_registro": True,
-                   "senales": ["grupo del registro encontrado"]}
+        cat = clasificar_categoria(consulta, tipo_forzado,
+                                   grupo=r0.get("grupo"),
+                                   direccion=r0.get("direccion"))
+    elif _contiene(tq, PALABRAS_BUCAL) and _contiene(tq, PALABRAS_SOBRE_MEDIDA):
+        cat = _categoria("ODONTOLOGICO SOBRE MEDIDA",
+                         ["producto bucal sobre medida"], requiere=False,
+                         prohibido=True)
+    elif _contiene(tq, PALABRAS_ANIMAL) and _contiene(tq, PALABRAS_PRODUCTO_ANIMAL):
+        cat = _categoria("COSMETICO VETERINARIO", ["producto de uso animal"],
+                         requiere=None, autoridad="ICA")
+    elif r_cat is not None:
+        cat = clasificar_categoria(consulta, tipo_forzado,
+                                   grupo=r_cat.get("grupo"),
+                                   direccion=r_cat.get("direccion"))
     else:
         cat = clasificar_categoria(consulta, tipo_forzado)
     res["categoria"] = cat
+
+    if titular and es_codigo and res["registros"]:
+        objetivo = set(tokens_significativos(titular))
+        coincide = False
+        for r in res["registros"]:
+            toks = set(tokens_significativos(r["titular"]))
+            if objetivo and toks and (len(objetivo & toks) / float(len(objetivo))) >= 0.8:
+                coincide = True
+        if not coincide:
+            res["avisos"].append(
+                "El titular del registro (%s) no coincide con el importador que "
+                "indicaste (%s). Puede que ese número sea de otro producto o de "
+                "otro importador: confírmalo antes de usarlo." % (
+                    res["registros"][0]["titular"], titular))
 
     # ---- alertas ----
     if not sin_alertas:
@@ -946,15 +1268,29 @@ def evaluar(consulta, tipo_forzado=None, sin_alertas=False, limite=5):
     mejor_conf = _mejor(res["registros"], ("confirmada",))
     mejor_parc = _mejor(res["registros"], ("parcial",))
     requiere = cat["requiere_registro"]
+    prohibido = bool(cat.get("prohibido_pautar"))
+    autoridad = cat.get("autoridad") or "INVIMA"
+    origen = cat.get("origen") or "palabras"
+    via = ("numero" if es_codigo
+           else ("titular" if res.get("titular_confirmado") else "nombre"))
+    res["via_confirmacion"] = via
+    res["base_legal"] = cat.get("base_legal")
+
+    def _poner(estado, resumen, motivos=()):
+        res["estado"] = estado
+        res["semaforo"] = ESTADOS[estado][0]
+        res["resumen"] = resumen
+        for m in motivos:
+            res["motivos"].append(m)
+
+    def _vigente_limpio(r):
+        return (r["vigente"] and not r["contradiccion"]
+                and (r["dias_para_vencer"] is None
+                     or r["dias_para_vencer"] > DIAS_AVISO_VENCIMIENTO))
 
     if fuertes:
-        res["semaforo"] = "rojo"
-        if cat.get("requiere_registro") is None and fuertes[0].get("direccion"):
-            cat["requiere_registro"] = True
-            cat["categoria"] = "VIGILADO POR INVIMA"
-            cat["senales"] = ["la alerta la emite %s" % fuertes[0]["direccion"]]
         a = fuertes[0]
-        res["resumen"] = "Alerta sanitaria del INVIMA sobre este producto o su titular"
+        _poner("ALERTA", "Alerta sanitaria del INVIMA sobre este producto o su titular")
         res["motivos"].append(
             "El INVIMA publicó la alerta %s (%s) del %s: %s. Una alerta sanitaria "
             "pesa más que cualquier registro: no pautes ni vendas el producto "
@@ -965,114 +1301,168 @@ def evaluar(consulta, tipo_forzado=None, sin_alertas=False, limite=5):
             res["motivos"].append(
                 "La coincidencia es por el TITULAR, no por el nombre del producto: "
                 "revisa el PDF de la alerta para saber qué producto exacto señala.")
-    elif res["via"] in ("codigo", "codigo_otra_revision"):
-        r = res["registros"][0]
-        if r["vigente"] and not r["contradiccion"] and (r["dias_para_vencer"] is None
-                                                        or r["dias_para_vencer"] > DIAS_AVISO_VENCIMIENTO):
-            res["semaforo"] = "verde"
-            res["resumen"] = "Registro vigente"
+        elif not es_codigo:
             res["motivos"].append(
-                "El registro %s está Vigente, vence el %s (%s días) y el titular es %s." % (
-                    r["registro"], r["fecha_vencimiento"], r["dias_para_vencer"],
-                    r["titular"].rstrip(".")))
-        elif r["vigente"] and (r["contradiccion"] or (r["dias_para_vencer"] is not None
-                                                      and r["dias_para_vencer"] <= DIAS_AVISO_VENCIMIENTO)):
-            res["semaforo"] = "amarillo"
-            res["resumen"] = "Registro vigente pero con algo que revisar"
+                "La alerta coincide por el nombre del producto, y los nombres de "
+                "catálogo son genéricos: puede tratarse de otra marca con el mismo "
+                "nombre. Abre el PDF y confirma marca, lote y titular antes de "
+                "descartar el producto o de seguir con la campaña.")
+    elif prohibido:
+        _poner("PROHIBIDO_PAUTAR", "No se puede pautar al público general")
+        res["motivos"].append(
+            "El producto es un dispositivo bucal sobre medida. No lleva registro "
+            "sanitario, pero la Resolución 214 de 2022 exige prescripción de "
+            "odontólogo y la Circular Externa 008 de 2025 restringe su publicidad "
+            "frente al público general.")
+        res["motivos"].append(
+            "Pautarlo no es un problema de registro: es un problema de publicidad. "
+            "Si además es un kit para el consumidor y no un dispositivo sobre "
+            "medida, entonces sí exige registro de dispositivo médico.")
+        res["avisos"].append(
+            "La clasificación sale del nombre del producto. Confirma con el "
+            "proveedor si es sobre medida (con prescripción) o un kit de venta "
+            "libre (con registro).")
+    elif autoridad != "INVIMA" and not mejor_conf:
+        _poner("OTRA_AUTORIDAD", "Lo vigila el %s, no el INVIMA" % autoridad)
+        res["motivos"].append(
+            "El producto es de uso animal: los cosméticos de uso veterinario se "
+            "registran ante el ICA (Resolución 54 de 2020 y Resolución 1578 de "
+            "2022), no ante el INVIMA.")
+        res["motivos"].append(
+            "Que no aparezca en el dataset del INVIMA no dice nada sobre su "
+            "legalidad: esa verificación hay que hacerla en el ICA.")
+    elif es_codigo:
+        r = res["registros"][0]
+        if _vigente_limpio(r):
+            _poner("CUBIERTO", "Registro verificado y vigente")
+            res["motivos"].append(
+                "El registro %s está Vigente, vence el %s (%s días) y el titular "
+                "es %s." % (r["registro"], r["fecha_vencimiento"],
+                            r["dias_para_vencer"], r["titular"].rstrip(".")))
+            res["motivos"].append(
+                "Confirmado por número de registro: es la única vía que llega a "
+                "verde. Queda un paso humano: que ese número sea el del producto "
+                "que vas a vender y no el de una referencia parecida.")
+        elif r["vigente"]:
+            _poner("POR_VENCER", "Registro vigente pero con algo que revisar")
             if r["contradiccion"]:
                 res["motivos"].append(
                     "El registro figura Vigente pero %s. El dataset puede ir "
-                    "desfasado frente al estado real: confirma en el buscador del INVIMA." % r["contradiccion"])
+                    "desfasado frente al estado real: confirma en el buscador del "
+                    "INVIMA." % r["contradiccion"])
             if r["dias_para_vencer"] is not None and r["dias_para_vencer"] <= DIAS_AVISO_VENCIMIENTO:
                 res["motivos"].append(
                     "Vence el %s: quedan %s días. Si vas a pautar, que el titular "
-                    "tramite la renovación ya." % (r["fecha_vencimiento"], r["dias_para_vencer"]))
+                    "tramite la renovación ya." % (r["fecha_vencimiento"],
+                                                   r["dias_para_vencer"]))
         else:
-            res["semaforo"] = "rojo"
-            res["resumen"] = "Registro %s" % r["estado"].lower()
+            _poner("NO_VIGENTE", "Registro %s" % r["estado"].lower())
             res["motivos"].append(
                 "El registro %s está en estado '%s' (vencimiento %s, titular %s). "
                 "Un registro no vigente no cubre el producto: no se puede pautar." % (
                     r["registro"], r["estado"], r["fecha_vencimiento"], r["titular"]))
     else:
-        # consulta por nombre
-        if mejor_conf:
+        # consulta por nombre: nada de esto llega a verde.
+        solo_codigo = (res["tipo"] == "sin_resultado"
+                       and not (res.get("busqueda", {})
+                                .get("nombre", {}).get("tokens")))
+        if solo_codigo:
+            canon = ((res.get("busqueda", {}).get("codigo") or {}).get("canon")
+                     or consulta)
+            _poner("NO_ENCONTRADO",
+                   "El código %s no aparece en el dataset del INVIMA" % canon)
+            res["motivos"].append(_motivo_nada(res))
+            res["motivos"].append(
+                "Un código que no aparece puede estar mal copiado, ser de otro "
+                "trámite o ser nuevo y no estar aún en el dataset. Pide el número "
+                "completo al proveedor y confírmalo en el buscador del INVIMA "
+                "antes de usarlo.")
+        elif mejor_conf and via == "titular":
             r = mejor_conf
-            if r["vigente"] and not r["contradiccion"] and (r["dias_para_vencer"] is None
-                                                            or r["dias_para_vencer"] > DIAS_AVISO_VENCIMIENTO):
-                # Un nombre no prueba nada: el registro puede ser de otro producto o
-                # de otra empresa. Verde solo cuando el codigo esta verificado.
-                res["semaforo"] = "amarillo"
-                res["resumen"] = "Coincidencia de nombre, sin código verificado"
+            _poner("AVERIGUA",
+                   "El registro parece de tu importador: confirma el número")
+            res["motivos"].append(
+                "El registro %s (%s) está en estado %s y su titular coincide con el "
+                "importador que declaraste: %s." % (
+                    r["registro"], r["producto"][:90], r["estado"], r["titular"]))
+            if not _vigente_limpio(r):
                 res["motivos"].append(
-                    "El nombre de la consulta aparece en el registro %s (%s), Vigente "
-                    "hasta el %s, titular %s. Es una coincidencia de nombre, no un "
-                    "código verificado: el registro puede ser de otro producto o de "
-                    "otra empresa." % (r["registro"], r["producto"][:90],
-                                       r["fecha_vencimiento"], r["titular"]))
-                res["motivos"].append(
-                    "No des por hecho que este producto tiene registro. Confirma el "
-                    "número con el proveedor y búscalo tal cual en el buscador de "
-                    "registros del INVIMA antes de pautar.")
-            elif r["vigente"]:
-                res["semaforo"] = "amarillo"
-                res["resumen"] = "Coincidencia vigente con algo que revisar"
-                if r["contradiccion"]:
-                    res["motivos"].append("El registro %s figura Vigente pero %s." % (
-                        r["registro"], r["contradiccion"]))
-                if r["dias_para_vencer"] is not None and r["dias_para_vencer"] <= DIAS_AVISO_VENCIMIENTO:
-                    res["motivos"].append("Vence el %s: quedan %s días." % (
-                        r["fecha_vencimiento"], r["dias_para_vencer"]))
-            else:
-                res["semaforo"] = "rojo"
-                res["resumen"] = "Coincidencia con registro no vigente"
-                res["motivos"].append(
-                    "El producto coincide con el registro %s, que está en estado '%s' "
-                    "(vencimiento %s). Ese registro ya no cubre el producto." % (
-                        r["registro"], r["estado"], r["fecha_vencimiento"]))
-        elif mejor_parc and requiere:
-            res["semaforo"] = "rojo"
-            res["resumen"] = "Sin registro INVIMA identificable"
+                    "Ojo: ese registro vence el %s y está en estado %s. Aunque fuera "
+                    "el tuyo, ya no cubriría el producto." % (
+                        r["fecha_vencimiento"], r["estado"]))
+            res["motivos"].append(
+                "Pero el titular lo escribiste tú y nadie lo verificó: eso no prueba "
+                "que ese registro cubra el producto que vas a vender. Pide el número "
+                "de registro al proveedor y consúltalo. Solo el número llega a verde.")
+        elif mejor_conf:
+            r = mejor_conf
+            _poner("AVERIGUA", "Solo coincide el nombre: averigua más")
+            res["motivos"].append(
+                "El nombre de la consulta aparece en el registro %s (%s), titular "
+                "%s." % (r["registro"], r["producto"][:90], r["titular"]))
+            res["motivos"].append(
+                "Estado del registro candidato: %s, vence %s. Se muestra aparte a "
+                "propósito: ese registro no está probado como el de tu producto, "
+                "así que no convierte el resultado en rojo." % (
+                    r["estado"], r["fecha_vencimiento"]))
+            res["motivos"].append(
+                "Una coincidencia de nombre no prueba que el registro cubra tu "
+                "producto: el dataset no trae marca en casi ninguna categoría, así "
+                "que los nombres genéricos coinciden con registros de terceros. "
+                "Pide el número al proveedor y consúltalo.")
+            res["avisos"].append(
+                "Nunca se afirma que el producto tiene registro cuando solo "
+                "coincide el nombre. Con el número en la mano la respuesta es "
+                "definitiva.")
+        elif mejor_parc:
+            _poner("AVERIGUA", "Candidatos parecidos, ninguno confirmado")
             res["motivos"].append(
                 "Hay %d registros parecidos en la categoría (ver candidatos), pero "
-                "ninguno se puede confirmar como este producto: no coincide el nombre "
-                "completo, ni la marca, ni la referencia." % len(res["registros"]))
-            res["motivos"].append(
-                "La categoría %s exige registro sanitario. Sin un registro que cubra "
-                "este producto no se puede vender ni pautar legalmente." % legible(cat["categoria"]))
-        elif mejor_parc:
-            res["semaforo"] = "amarillo"
-            res["resumen"] = "Candidatos parecidos, ninguno confirmado"
-            res["motivos"].append(
-                "Hay registros parecidos pero no se puede confirmar que sean este "
-                "producto. Revisa los candidatos y confirma con el proveedor.")
+                "ninguno se puede confirmar como este producto: no coincide el "
+                "nombre completo, ni la marca, ni la referencia." % len(res["registros"]))
+            if requiere:
+                res["motivos"].append(
+                    "La categoría %s exige registro sanitario. Pide el número al "
+                    "proveedor: sin él no se puede cerrar la verificación." % legible(cat["categoria"]))
         elif requiere is True:
-            res["semaforo"] = "rojo"
-            res["resumen"] = "Sin registro INVIMA identificable"
+            _poner("NO_ENCONTRADO", "No aparece registro para este nombre")
             res["motivos"].append(_motivo_nada(res))
             res["motivos"].append(
                 "La categoría %s exige registro sanitario (señal detectada: '%s'). "
-                "Sin registro no se puede vender ni pautar legalmente en Colombia." % (
-                    legible(cat["categoria"]), ", ".join(cat["senales"]) or "por el nombre"))
-        elif requiere is False:
-            res["semaforo"] = "verde"
-            res["resumen"] = "No requiere registro INVIMA"
+                "Que no aparezca no prueba que no lo tenga: puede estar registrado "
+                "con otro nombre comercial o a nombre del importador. Pide el "
+                "número al proveedor; si no lo consigues, no lo pautes." % (
+                    legible(cat["categoria"]),
+                    ", ".join(cat["senales"]) or "por el nombre"))
+        elif requiere is False and origen == "dato":
+            # Unico verde que no viene de un numero: la categoria sale de un
+            # campo del registro, no de una estimacion por palabras.
+            _poner("NO_REQUIERE", "No requiere registro INVIMA")
             res["motivos"].append(
-                "No hay registro y no hace falta: '%s' apunta a una categoría que el "
-                "INVIMA no vigila." % (", ".join(cat["senales"]) or "el producto"))
-            res["avisos"].append(
-                "La clasificación de categoría es por palabras del nombre. Si el "
-                "producto es alimento, cosmético o suplemento, sí requiere registro: "
-                "confírmalo antes de pautar.")
+                "La categoría %s sale de un dato del registro (%s), y el INVIMA no "
+                "la vigila." % (legible(cat["categoria"]),
+                                ", ".join(cat["senales"]) or "campo del registro"))
+        elif requiere is False:
+            _poner("AVERIGUA",
+                   "El nombre apunta a una categoría que el INVIMA no vigila")
+            res["motivos"].append(
+                "No aparece registro y el nombre apunta a la categoría %s, que el "
+                "INVIMA no vigila (señal detectada: '%s')." % (
+                    legible(cat["categoria"]),
+                    ", ".join(cat["senales"]) or "por el nombre"))
+            res["motivos"].append(
+                "Pero esa clasificación sale de palabras del nombre, no de un dato "
+                "del registro: no es concluyente. Si el producto es alimento, "
+                "cosmético, suplemento o dispositivo, sí requiere registro. "
+                "Confírmalo antes de pautar.")
         else:
-            res["semaforo"] = "amarillo"
-            res["resumen"] = "Sin registro y sin categoría clara"
+            _poner("AVERIGUA", "Sin registro y sin categoría clara")
             res["motivos"].append(_motivo_nada(res))
             res["motivos"].append(
-                "El nombre no dice qué tipo de producto es, así que no puedo saber si "
-                "necesita registro. Si es suplemento, alimento, cosmético, medicamento "
-                "o dispositivo médico, sí lo necesita: usa --tipo para forzar la "
-                "categoría (por ejemplo --tipo suplemento).")
+                "El nombre no dice qué tipo de producto es, así que no puedo saber "
+                "si necesita registro. Si es suplemento, alimento, cosmético, "
+                "medicamento o dispositivo médico, sí lo necesita: usa --tipo para "
+                "forzar la categoría (por ejemplo --tipo suplemento).")
 
     # ---- avisos ----
     for r in res["registros"][:3]:
@@ -1114,6 +1504,14 @@ CATEGORIA_LEGIBLE = {
     "COSMETICO": "COSMÉTICO",
     "SUPLEMENTO DIETARIO": "SUPLEMENTO DIETARIO",
     "ALIMENTO Y BEBIDA": "ALIMENTO Y BEBIDA",
+    "BEBIDA ALCOHOLICA": "BEBIDA ALCOHÓLICA",
+    "ASEO Y LIMPIEZA": "ASEO Y LIMPIEZA",
+    "PLAGUICIDA": "PLAGUICIDA",
+    "MEDICAMENTO": "MEDICAMENTO",
+    "ODONTOLOGICO SOBRE MEDIDA": "ODONTOLÓGICO SOBRE MEDIDA",
+    "COSMETICO VETERINARIO": "COSMÉTICO VETERINARIO",
+    "NO REGULADO POR INVIMA": "NO REGULADO POR INVIMA",
+    "DESCONOCIDA": "SIN CATEGORÍA CLARA",
 }
 
 
@@ -1195,6 +1593,15 @@ def imprimir(res, usar_color=True, limite=5):
     print(" BÚSQUEDA   " + _linea_busqueda(res))
     etiqueta = {"verde": "VERDE", "amarillo": "AMARILLO", "rojo": "ROJO"}.get(res["semaforo"], "?")
     print(" RESULTADO  " + _c(etiqueta, res["semaforo"], usar_color) + "  ·  " + res["resumen"])
+    if res.get("estado"):
+        print(" ESTADO     " + res["estado"])
+    via = res.get("via_confirmacion")
+    if via == "numero":
+        print(" CONFIRMA   número de registro")
+    elif via == "titular":
+        print(" CONFIRMA   titular declarado por el usuario (no alcanza para verde)")
+    elif res.get("estado") == "AVERIGUA":
+        print(" CONFIRMA   solo el nombre, que no alcanza para verde")
     print("=" * ancho)
     print()
 
@@ -1210,9 +1617,30 @@ def imprimir(res, usar_color=True, limite=5):
         req_txt = ("requiere registro sanitario" if req is True
                    else "no requiere registro del INVIMA" if req is False
                    else "no se pudo determinar si requiere registro")
+        autoridad = cat.get("autoridad") or "INVIMA"
+        if autoridad != "INVIMA":
+            req_txt = "requiere registro ante el %s, no ante el INVIMA" % autoridad
         senales = ", ".join(cat.get("senales") or [])
-        print("CATEGORÍA   %s · %s%s" % (
-            legible(cat["categoria"]), req_txt, (" · señal: %s" % senales) if senales else ""))
+        origen_txt = {"dato": "dato del registro",
+                      "tipo": "categoría forzada por el usuario",
+                      "palabras": "estimada por palabras"}.get(cat.get("origen"), "")
+        print("CATEGORÍA   %s · %s%s%s" % (
+            legible(cat["categoria"]), req_txt,
+            (" · señal: %s" % senales) if senales else "",
+            (" · %s" % origen_txt) if origen_txt else ""))
+        print()
+
+    bl = res.get("base_legal") or {}
+    if bl.get("norma") or bl.get("extra"):
+        print(_c("BASE LEGAL", NEGRITA, usar_color))
+        if bl.get("norma"):
+            print(_envolver("Norma: %s" % bl["norma"]))
+        if bl.get("tramite"):
+            print(_envolver(bl["tramite"]))
+        if bl.get("extra"):
+            print(_envolver(bl["extra"]))
+        if bl.get("fuente"):
+            print("  " + _c(bl["fuente"], TENUE, usar_color))
         print()
 
     registros = res.get("registros") or []
@@ -1231,8 +1659,12 @@ def imprimir(res, usar_color=True, limite=5):
             extra = []
             if r.get("grupo"):
                 extra.append(r["grupo"])
+            if r.get("clase"):
+                extra.append("clase de riesgo %s" % r["clase"])
             if r.get("modalidad"):
                 extra.append(r["modalidad"])
+            if r.get("confirmado_por") == "titular":
+                extra.append("coincide con el titular declarado")
             if r.get("marca"):
                 extra.append("marca: %s" % r["marca"])
             if r.get("identidad") and res["tipo"] == "nombre":
@@ -1298,25 +1730,88 @@ def imprimir(res, usar_color=True, limite=5):
 # CLI
 # --------------------------------------------------------------------------
 
+def evaluar_lote(ruta, tipo_forzado=None, sin_alertas=False, titular=None,
+                 pausa=0.5, usar_color=True):
+    """
+    Evalua una lista de productos, uno por linea, y resume el resultado.
+
+    Va de a uno a proposito: datos.gov.co limita las consultas seguidas y las
+    busquedas por LIKE pueden tardar varios segundos. Por eso hay una pausa.
+    """
+    with open(ruta, encoding="utf-8") as f:
+        lineas = [l.strip() for l in f
+                  if l.strip() and not l.strip().startswith("#")]
+    resultados = []
+    for i, consulta in enumerate(lineas, 1):
+        print(_c("[%d/%d] %s" % (i, len(lineas), consulta), NEGRITA, usar_color))
+        try:
+            res = evaluar(consulta, tipo_forzado=tipo_forzado,
+                          sin_alertas=sin_alertas, titular=titular)
+        except ErrorFuente as e:
+            resultados.append({"consulta": consulta, "error": str(e)})
+            print("   error: %s" % e)
+            continue
+        resultados.append(res)
+        print("   %s  ·  %s  ·  %s" % (
+            _c(res["semaforo"].upper(), res["semaforo"], usar_color),
+            res.get("estado") or "", res["resumen"]))
+        if pausa and i < len(lineas):
+            time.sleep(pausa)
+    verdes = [r for r in resultados if r.get("semaforo") == "verde"]
+    rojos = [r for r in resultados if r.get("semaforo") == "rojo"]
+    print()
+    print("%d producto(s): %d verde, %d amarillo, %d rojo" % (
+        len(resultados), len(verdes),
+        len(resultados) - len(verdes) - len(rojos), len(rojos)))
+    return resultados
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(
         prog="verificar.py",
         description="Verifica si un producto tiene registro sanitario INVIMA vigente, "
                     "vencido o inexistente, y si aparece en alertas sanitarias.")
-    p.add_argument("consulta", help="nombre del producto o número de registro")
+    p.add_argument("consulta", nargs="?",
+                   help="nombre del producto o número de registro")
     p.add_argument("--json", action="store_true", help="salida JSON para automatizar")
     p.add_argument("--tipo", default=None,
                    help="forzar categoría: suplemento, alimento, cosmetico, medicamento, "
-                        "dispositivo, aseo, plaguicida, otro")
+                        "dispositivo, aseo, plaguicida, odontologico, veterinario, otro")
+    p.add_argument("--titular", default=None,
+                   help="importador o titular que declara el usuario; afina el "
+                        "candidato pero no confirma: solo el número de registro "
+                        "llega a verde")
+    p.add_argument("--lote", default=None,
+                   help="archivo con un producto por línea para evaluar en lote")
+    p.add_argument("--pausa", type=float, default=0.5,
+                   help="segundos de espera entre productos de un lote (0.5)")
     p.add_argument("--sin-alertas", action="store_true",
                    help="no consultar el buscador de alertas (más rápido)")
     p.add_argument("--limite", type=int, default=5, help="cuántos registros mostrar (5)")
     p.add_argument("--sin-color", action="store_true", help="sin colores ANSI")
     args = p.parse_args(argv)
 
+    if not args.consulta and not args.lote:
+        p.error("da una consulta o usa --lote ARCHIVO")
+    usar_color = (not args.sin_color) and sys.stdout.isatty()
+
+    if args.lote:
+        try:
+            resultados = evaluar_lote(args.lote, tipo_forzado=args.tipo,
+                                      sin_alertas=args.sin_alertas,
+                                      titular=args.titular, pausa=args.pausa,
+                                      usar_color=usar_color)
+        except (ErrorFuente, OSError) as e:
+            print("Error leyendo o consultando: %s" % e, file=sys.stderr)
+            return 2
+        if args.json:
+            print(json.dumps(resultados, ensure_ascii=False, indent=2))
+        return 0
+
     try:
         res = evaluar(args.consulta, tipo_forzado=args.tipo,
-                      sin_alertas=args.sin_alertas, limite=args.limite)
+                      sin_alertas=args.sin_alertas, limite=args.limite,
+                      titular=args.titular)
     except ErrorFuente as e:
         print("Error consultando la fuente: %s" % e, file=sys.stderr)
         print("Revisa tu conexión a internet; el dataset vive en datos.gov.co "
@@ -1326,7 +1821,6 @@ def main(argv=None):
     if args.json:
         print(json.dumps(res, ensure_ascii=False, indent=2))
     else:
-        usar_color = (not args.sin_color) and sys.stdout.isatty()
         imprimir(res, usar_color=usar_color, limite=args.limite)
     return 0
 

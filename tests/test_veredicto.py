@@ -1,0 +1,328 @@
+# -*- coding: utf-8 -*-
+"""Pruebas del veredicto, de la categoria y de la base legal, sin red.
+
+Se sustituyen las tres funciones que salen a internet por dobles de prueba,
+asi que estas pruebas corren en cualquier maquina y en cualquier momento.
+
+Desde la raiz del repo:
+
+    python -m unittest
+"""
+
+import datetime as dt
+import unittest
+
+import verificar
+
+
+HOY = dt.date.today()
+
+
+def fecha(dias):
+    return (HOY + dt.timedelta(days=dias)).isoformat() + "T00:00:00.000"
+
+
+def fila(**kw):
+    """Una fila del dataset con los campos que usa la herramienta."""
+    base = {
+        "rsynso": "NSOC00001-20CO",
+        "producto": "PRODUCTO GENERICO",
+        "titular": "TITULAR DE PRUEBA S.A.S.",
+        "estadoregistro": "Vigente",
+        "fechavencimiento": fecha(1500),
+        "fechaexpedicion": fecha(-1000),
+        "grupo": "COSMETICOS",
+        "modalidad": "IMPORTAR Y VENDER",
+        "usos": "",
+        "expediente": "12345",
+        "nivelriesgo": "",
+        "nombredireccion": "DIRECCIÓN DE COSMÉTICOS",
+    }
+    base.update(kw)
+    return base
+
+
+class Base(unittest.TestCase):
+    """Deja las fuentes externas en cero y permite fijar sus respuestas."""
+
+    def setUp(self):
+        self.filas_cod = []
+        self.nivel = None
+        self.filas_nombre = []
+        self.alertas = []
+        self.originales = (
+            verificar.buscar_por_codigo,
+            verificar.buscar_por_nombre,
+            verificar.buscar_alertas,
+            verificar.buscar_marca_suplemento,
+        )
+
+        def falso_codigo(cod):
+            return list(self.filas_cod), self.nivel, "rsynso = prueba"
+
+        def falso_nombre(consulta, tokens):
+            return list(self.filas_nombre), "prueba"
+
+        def falsas_alertas(terminos, identidad=None, producto=None, titular=None):
+            return list(self.alertas), list(terminos), {}
+
+        verificar.buscar_por_codigo = falso_codigo
+        verificar.buscar_por_nombre = falso_nombre
+        verificar.buscar_alertas = falsas_alertas
+        verificar.buscar_marca_suplemento = lambda registro: None
+
+    def tearDown(self):
+        (verificar.buscar_por_codigo,
+         verificar.buscar_por_nombre,
+         verificar.buscar_alertas,
+         verificar.buscar_marca_suplemento) = self.originales
+
+    def evaluar(self, consulta, **kw):
+        kw.setdefault("sin_alertas", True)
+        return verificar.evaluar(consulta, **kw)
+
+
+class TestReglaDura(Base):
+    """Verde solo con el numero de registro verificado. Nada autodeclarado."""
+
+    def test_nombre_que_coincide_literal_no_es_verde(self):
+        # El caso real del 2026-12-16.
+        self.filas_nombre = [fila(
+            rsynso="NSOC00643-20CO",
+            producto="SERUM VITAMINA C",
+            titular="LUISA CHIMA S.A.S.",
+        )]
+        res = self.evaluar("serum vitamina c")
+        self.assertEqual(res["semaforo"], "amarillo")
+        self.assertEqual(res["estado"], "AVERIGUA")
+        self.assertEqual(res["via_confirmacion"], "nombre")
+        self.assertIn("NSOC00643-20CO", " ".join(res["motivos"]))
+
+    def test_nunca_verde_por_nombre_en_varios_nombres_genericos(self):
+        for nombre in ("shampoo", "eau de parfum", "eye shadow",
+                       "bloqueador solar", "crema facial"):
+            self.filas_nombre = [fila(producto=nombre.upper())]
+            res = self.evaluar(nombre)
+            self.assertNotEqual(res["semaforo"], "verde",
+                                "%s no puede salir verde por nombre" % nombre)
+
+    def test_titular_no_llega_a_verde(self):
+        # El titular lo escribe el usuario: es autodeclaracion, no evidencia.
+        self.filas_nombre = [fila(
+            rsynso="NSOC00643-20CO",
+            producto="SERUM VITAMINA C",
+            titular="LUISA CHIMA S.A.S.",
+        )]
+        res = self.evaluar("serum vitamina c", titular="LUISA CHIMA S.A.S.")
+        self.assertEqual(res["semaforo"], "amarillo")
+        self.assertEqual(res["estado"], "AVERIGUA")
+        self.assertEqual(res["via_confirmacion"], "titular")
+        self.assertIn("Solo el número llega a verde", " ".join(res["motivos"]))
+
+    def test_titular_con_registro_vencido_sigue_amarillo(self):
+        self.filas_nombre = [fila(
+            producto="SERUM VITAMINA C",
+            titular="LUISA CHIMA S.A.S.",
+            estadoregistro="Vencido",
+            fechavencimiento=fecha(-400),
+        )]
+        res = self.evaluar("serum vitamina c", titular="LUISA CHIMA S.A.S.")
+        self.assertEqual(res["semaforo"], "amarillo")
+        self.assertIn("ya no cubriría el producto", " ".join(res["motivos"]))
+
+    def test_ningun_camino_autodeclarado_es_verde(self):
+        self.filas_nombre = [fila(
+            rsynso="NSOC00643-20CO",
+            producto="SERUM VITAMINA C",
+            titular="LUISA CHIMA S.A.S.",
+        )]
+        for consulta, extra in (
+            ("serum vitamina c", {}),
+            ("serum vitamina c", {"titular": "LUISA CHIMA S.A.S."}),
+            ("serum vitamina c", {"titular": "luisa chima sas"}),
+            ("serum vitamina c", {"tipo_forzado": "cosmetico"}),
+        ):
+            res = self.evaluar(consulta, **extra)
+            self.assertNotEqual(
+                res["semaforo"], "verde",
+                "%s con %s no puede ser verde: nada autodeclarado lo es"
+                % (consulta, extra))
+
+    def test_numero_vigente_es_verde(self):
+        self.filas_cod = [fila(rsynso="INVIMA 2022DM-0026318")]
+        self.nivel = "exacta"
+        res = self.evaluar("INVIMA 2022DM-0026318")
+        self.assertEqual(res["semaforo"], "verde")
+        self.assertEqual(res["estado"], "CUBIERTO")
+        self.assertEqual(res["via_confirmacion"], "numero")
+
+    def test_numero_vencido_es_rojo(self):
+        self.filas_cod = [fila(
+            rsynso="INVIMA 2015DM-0012731",
+            estadoregistro="Vencido",
+            fechavencimiento=fecha(-300),
+        )]
+        self.nivel = "exacta"
+        res = self.evaluar("INVIMA 2015DM-0012731")
+        self.assertEqual(res["semaforo"], "rojo")
+        self.assertEqual(res["estado"], "NO_VIGENTE")
+
+    def test_codigo_que_no_existe_es_amarillo(self):
+        # El semaforo dice lo que se encontro: un codigo ausente no prueba nada.
+        self.filas_cod = []
+        res = self.evaluar("C-1234")
+        self.assertEqual(res["semaforo"], "amarillo")
+        self.assertEqual(res["estado"], "NO_ENCONTRADO")
+
+    def test_numero_con_titular_que_no_coincide_avisa(self):
+        self.filas_cod = [fila(rsynso="INVIMA 2022DM-0026318",
+                               titular="MEDI VARIC PRODUCTS S.A.S.")]
+        self.nivel = "exacta"
+        res = self.evaluar("INVIMA 2022DM-0026318", titular="OTRO IMPORTADOR LTDA")
+        self.assertEqual(res["semaforo"], "verde")
+        self.assertTrue(any("no coincide con el importador" in a
+                            for a in res["avisos"]))
+
+    def test_numero_con_titular_que_coincide_no_avisa(self):
+        self.filas_cod = [fila(rsynso="INVIMA 2022DM-0026318",
+                               titular="MEDI VARIC PRODUCTS S.A.S.")]
+        self.nivel = "exacta"
+        res = self.evaluar("INVIMA 2022DM-0026318",
+                           titular="MEDI VARIC PRODUCTS S.A.S.")
+        self.assertFalse(any("no coincide con el importador" in a
+                             for a in res["avisos"]))
+
+    def test_numero_que_vence_pronto_es_amarillo(self):
+        self.filas_cod = [fila(rsynso="INVIMA 2022DM-0026318",
+                               fechavencimiento=fecha(30))]
+        self.nivel = "exacta"
+        res = self.evaluar("INVIMA 2022DM-0026318")
+        self.assertEqual(res["semaforo"], "amarillo")
+        self.assertEqual(res["estado"], "POR_VENCER")
+
+    def test_nombre_con_registro_vencido_nunca_es_rojo(self):
+        # Regla: una coincidencia de nombre con un registro vencido es amarilla
+        # y el estado del candidato se muestra aparte. Rojo afirmaria que ese
+        # registro es del producto.
+        self.filas_nombre = [fila(
+            rsynso="NSOC05381-21CO",
+            producto="SERUM VITAMINA C",
+            titular="OTRA EMPRESA S.A.S.",
+            estadoregistro="Vencido",
+            fechavencimiento=fecha(-800),
+        )]
+        res = self.evaluar("serum vitamina c")
+        self.assertEqual(res["semaforo"], "amarillo")
+        self.assertEqual(res["estado"], "AVERIGUA")
+        self.assertTrue(any(m.startswith("Estado del registro candidato")
+                            for m in res["motivos"]))
+
+
+class TestEstados(Base):
+    """Cada situacion que antes se aplastaba en tres colores."""
+
+    def test_carillas_es_prohibido_pautar(self):
+        res = self.evaluar("carillas dentales")
+        self.assertEqual(res["estado"], "PROHIBIDO_PAUTAR")
+        self.assertEqual(res["semaforo"], "rojo")
+        self.assertIn("214 de 2022", res["base_legal"]["norma"])
+        self.assertIn("008 de 2025", res["base_legal"]["tramite"])
+
+    def test_carillas_de_pestanas_no_son_dispositivo_bucal(self):
+        res = self.evaluar("carillas de pestañas")
+        self.assertNotEqual(res["estado"], "PROHIBIDO_PAUTAR")
+
+    def test_champu_de_mascotas_es_otra_autoridad(self):
+        res = self.evaluar("champu para mascotas")
+        self.assertEqual(res["estado"], "OTRA_AUTORIDAD")
+        self.assertEqual(res["semaforo"], "amarillo")
+        self.assertEqual(res["categoria"]["autoridad"], "ICA")
+        self.assertIn("54 de 2020", res["base_legal"]["norma"])
+
+    def test_no_requiere_por_palabras_no_es_verde(self):
+        # "No requiere registro" solo puede ser verde si la categoria sale de un
+        # dato del registro, no de palabras.
+        res = self.evaluar("organizador de cocina")
+        self.assertEqual(res["estado"], "AVERIGUA")
+        self.assertEqual(res["semaforo"], "amarillo")
+        self.assertEqual(res["categoria"]["origen"], "palabras")
+
+    def test_alerta_de_producto_es_rojo(self):
+        self.alertas = [{
+            "numero": "157-2026", "titulo": "ECHO FREE", "direccion": "",
+            "tipo": "Alerta sanitaria", "fecha": "29-05-2026",
+            "motivo": "Producto fraudulento", "url": "",
+            "termino_buscado": "echo free", "coincidencia": "producto",
+        }]
+        res = self.evaluar("echo free", sin_alertas=False)
+        self.assertEqual(res["estado"], "ALERTA")
+        self.assertEqual(res["semaforo"], "rojo")
+
+    def test_categoria_sale_del_dato_no_de_la_adivinanza(self):
+        # "gafas de aumento" no esta en ninguna lista de palabras: la categoria
+        # sale de la direccion del INVIMA del registro encontrado.
+        self.filas_nombre = [fila(
+            rsynso="INVIMA 2025DM-0031581",
+            producto="GAFAS DE LECTURA",
+            usos="PARA AUMENTO DE LA VISION",
+            grupo="MEDICO QUIRURGICOS",
+            nivelriesgo="I",
+            nombredireccion="DIRECCIÓN DE DISPOSITIVOS MÉDICOS",
+        )]
+        res = self.evaluar("gafas de aumento")
+        self.assertEqual(res["categoria"]["categoria"], "DISPOSITIVO MEDICO")
+        self.assertEqual(res["categoria"]["origen"], "dato")
+        self.assertEqual(res["categoria"]["autoridad"], "INVIMA")
+        self.assertEqual(res["registros"][0]["clase"], "I")
+        self.assertIn("4725 de 2005", res["base_legal"]["norma"])
+
+    def test_categoria_de_cosmetica_con_bloqueador(self):
+        self.filas_nombre = [fila(
+            rsynso="NSOC31204-24CO",
+            producto="BLOQUEADOR SOLAR SPF50+",
+            titular="BRAND & SOLUTIONS SAS",
+        )]
+        res = self.evaluar("bloqueador solar")
+        self.assertEqual(res["categoria"]["categoria"], "COSMETICO")
+        self.assertIn("219 de 1998", res["base_legal"]["norma"])
+        self.assertIn("3132 de 1998", res["base_legal"]["extra"])
+
+
+class TestInvariantes(unittest.TestCase):
+    """Propiedades que no pueden romperse nunca."""
+
+    def test_todo_estado_tiene_color_valido(self):
+        for estado, (color, _) in verificar.ESTADOS.items():
+            self.assertIn(color, ("verde", "amarillo", "rojo"),
+                          "%s tiene color invalido" % estado)
+
+    def test_solo_dos_estados_son_verdes(self):
+        verdes = sorted(e for e, (c, _) in verificar.ESTADOS.items()
+                        if c == "verde")
+        self.assertEqual(verdes, ["CUBIERTO", "NO_REQUIERE"])
+
+    def test_no_requiere_exige_origen_dato(self):
+        # El unico verde que no viene de un numero exige que la categoria salga
+        # de un campo del registro. Si sale de palabras o de --tipo, no aplica.
+        for forzada in (None, "no aplica", "otro"):
+            cat = verificar.clasificar_categoria("organizador de cocina", forzada)
+            self.assertNotEqual(cat["origen"], "dato")
+        cat = verificar.clasificar_categoria(
+            "x", None, grupo="COSMETICOS",
+            direccion="DIRECCIÓN DE COSMÉTICOS")
+        self.assertEqual(cat["origen"], "dato")
+
+    def test_toda_categoria_tiene_base_legal(self):
+        for nombre in verificar.BASE_LEGAL:
+            self.assertTrue(verificar.BASE_LEGAL[nombre].get("norma")
+                            or verificar.BASE_LEGAL[nombre].get("extra"),
+                            "%s no tiene ni norma ni nota" % nombre)
+
+    def test_toda_direccion_mapea_a_categoria(self):
+        for direccion, clave in verificar.DIRECCION_A_CATEGORIA.items():
+            self.assertIn(clave, verificar.BASE_LEGAL,
+                          "%s apunta a %s sin base legal" % (direccion, clave))
+
+
+if __name__ == "__main__":
+    unittest.main()
