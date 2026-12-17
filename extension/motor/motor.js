@@ -690,7 +690,7 @@ export function crearMotor(opciones = {}) {
         "Una coincidencia de nombre no prueba que el registro cubra tu producto: el dataset no trae marca en casi ninguna categoría, así que los nombres genéricos coinciden con registros de terceros. Pide el número al proveedor y consúltalo.",
       );
       res.avisos.push(
-        "Nunca se afirma que el producto tiene registro cuando solo coincide el nombre. Con el número en la mano la respuesta es definitiva.",
+        "Nunca se afirma que el producto tiene registro cuando solo coincide el nombre.",
       );
       return;
     }

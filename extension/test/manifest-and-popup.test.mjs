@@ -28,6 +28,12 @@ import { empaquetar, listarArchivosRuntime, revisarRuntime } from "../scripts/em
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const EXT = join(AQUI, "..");
 const HOST_PROHIBIDO = "investigacionsanitaria.invima.gov.co";
+const SALVEDAD =
+  "Esta herramienta orienta la verificación. No sustituye la consulta oficial del INVIMA ni autoriza la venta o la pauta.";
+
+function plano(texto) {
+  return texto.replace(/\s+/g, " ").trim();
+}
 
 function leer(relativo) {
   return readFileSync(join(EXT, relativo), "utf8");
@@ -309,6 +315,45 @@ test("el pie del popup ya trae la fuente y la fecha no disponible", () => {
   assert.match(html, /Fecha del dataset no disponible/);
   assert.match(html, /Borrar caché local/);
   assert.match(leer("popup.js"), /limpiarCache/);
+});
+
+test("la salvedad de verificación va junto a la independencia, en el popup, la ficha y el README", () => {
+  const html = leer("popup.html");
+  const cabecera = html.match(/<header class="cabecera">[\s\S]*?<\/header>/);
+  assert.ok(cabecera, "falta la cabecera del popup");
+  assert.match(cabecera[0], /sin afiliación al INVIMA/);
+  assert.equal(plano(cabecera[0]).includes(SALVEDAD), true);
+  assert.ok(
+    cabecera[0].indexOf("sin afiliación al INVIMA") < cabecera[0].indexOf("orienta la verificación"),
+    "la salvedad va después de la línea de independencia",
+  );
+  assert.match(html, /id="salvedad-verificacion"/);
+
+  const ficha = plano(leer("STORE_LISTING.md"));
+  assert.equal(ficha.includes(SALVEDAD), true);
+  assert.match(ficha, /sin afiliación al INVIMA/);
+
+  const readme = plano(leer("README.md"));
+  assert.equal(readme.includes(SALVEDAD), true);
+  assert.match(readme, /sin afiliación al INVIMA/);
+});
+
+test("fuera de la salvedad no se promete resultado definitivo ni autorización de venta", () => {
+  const fuentes = [
+    "popup.html",
+    "popup.js",
+    "popup-model.js",
+    "claves.js",
+    "motor/motor.js",
+    "STORE_LISTING.md",
+    "README.md",
+  ];
+  for (const relativo of fuentes) {
+    const sinSalvedad = plano(leer(relativo)).split(SALVEDAD).join("");
+    assert.equal(/definitiv/i.test(sinSalvedad), false, `${relativo}: resultado definitivo`);
+    assert.equal(/autoriza la (venta|comercializaci)/i.test(sinSalvedad), false, `${relativo}: autoriza la venta`);
+    assert.equal(/permiso de venta/i.test(sinSalvedad), false, `${relativo}: permiso de venta`);
+  }
 });
 
 test("el token solo se encabeza hacia www.datos.gov.co", () => {

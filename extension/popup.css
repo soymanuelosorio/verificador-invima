@@ -56,7 +56,7 @@ input, select {
 .cabecera {
   display: flex;
   gap: 10px;
-  align-items: center;
+  align-items: flex-start;
   margin-bottom: 12px;
 }
 
@@ -64,6 +64,18 @@ input, select {
   margin: 2px 0 0;
   color: #5c6570;
   font-size: 12px;
+}
+
+.cabecera .salvedad {
+  margin: 6px 0 0;
+  padding: 6px 8px;
+  border-left: 3px solid var(--aviso-borde);
+  border-radius: 6px;
+  background: var(--aviso);
+  color: var(--tinta);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
 }
 
 .acciones {

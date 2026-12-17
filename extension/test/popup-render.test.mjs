@@ -14,7 +14,57 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
-const CHROME = "/usr/local/bin/google-chrome";
+
+// Chrome no vive en la misma ruta en todas las máquinas. Se puede fijar con
+// CHROME_PATH; si no, se buscan las rutas habituales y después el PATH.
+const RUTAS_CHROME = [
+  "/usr/bin/google-chrome",
+  "/usr/bin/google-chrome-stable",
+  "/usr/local/bin/google-chrome",
+  "/usr/bin/chromium",
+  "/usr/bin/chromium-browser",
+  "/snap/bin/chromium",
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+];
+const NOMBRES_CHROME = [
+  "google-chrome",
+  "google-chrome-stable",
+  "chromium",
+  "chromium-browser",
+  "chrome",
+];
+
+function esEjecutable(ruta) {
+  try {
+    fs.accessSync(ruta, fs.constants.X_OK);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function chromeEnElPath() {
+  const carpetas = (process.env.PATH || "").split(path.delimiter).filter(Boolean);
+  for (const carpeta of carpetas) {
+    for (const nombre of NOMBRES_CHROME) {
+      const ruta = path.join(carpeta, nombre);
+      if (esEjecutable(ruta)) return ruta;
+    }
+  }
+  return null;
+}
+
+function resolverChrome() {
+  if (process.env.CHROME_PATH) return process.env.CHROME_PATH;
+  for (const ruta of RUTAS_CHROME) {
+    if (esEjecutable(ruta)) return ruta;
+  }
+  return chromeEnElPath();
+}
+
+const CHROME = resolverChrome();
+const TEXTO_SALVEDAD =
+  "Esta herramienta orienta la verificación. No sustituye la consulta oficial del INVIMA ni autoriza la venta o la pauta.";
 const TEXTO_ALERTAS = "No se consultaron alertas sanitarias";
 const TEXTO_403 = "El portal rechazó esta consulta. Volver a intentar no lo arregla: prueba con otro número o espera un rato.";
 const TEXTO_429 = "Se agotó la cuota del portal.";
@@ -179,6 +229,11 @@ async function esperarJson(url) {
 }
 
 async function abrirNavegador() {
+  if (!CHROME) {
+    throw new Error(
+      "No se encontró Chrome para las pruebas de render: define CHROME_PATH o instala google-chrome.",
+    );
+  }
   const puerto = await puertoLibre();
   const perfil = await mkdtemp(path.join(os.tmpdir(), "popup-chrome-"));
   const proc = spawn(CHROME, [
@@ -256,13 +311,26 @@ async function leer(sesion) {
       const visible = cs.display !== "none" && cs.visibility !== "hidden" && rect.height > 0 && rect.width > 0;
       const resultado = document.getElementById("resultado");
       const fecha = document.getElementById("fecha-dataset");
+      const salvedad = document.getElementById("salvedad-verificacion");
+      const estiloSalvedad = salvedad ? getComputedStyle(salvedad) : null;
       return {
+        salvedad: salvedad
+          ? {
+              texto: salvedad.textContent.trim(),
+              visible:
+                estiloSalvedad.display !== "none" &&
+                estiloSalvedad.visibility !== "hidden" &&
+                salvedad.getBoundingClientRect().height > 0,
+            }
+          : null,
         errores: window.__fallos || [],
         cdp: [],
         semaforo: document.querySelector(".semaforo")?.textContent || "",
         estado: document.querySelector(".estado")?.textContent || "",
         resumen: document.querySelector(".resumen")?.textContent || "",
         alertas: document.querySelector(".bloque-alertas-texto")?.textContent || "",
+        avisos: [...document.querySelectorAll(".avisos li")].map((li) => li.textContent),
+        texto: document.body.innerText,
         fecha: fecha ? fecha.textContent : "",
         resultadoOculto: resultado.hidden,
         errorTexto: document.getElementById("error").innerText,
@@ -314,6 +382,17 @@ test("consultar pinta veredicto, fecha y aviso de alertas sin ReferenceError", a
     assert.equal(visto.estado, caso.estado, caso.consulta);
     assert.ok(visto.resumen.length > 0, caso.consulta);
     assert.equal(visto.alertas, TEXTO_ALERTAS, caso.consulta);
+    assert.equal(visto.salvedad?.texto, TEXTO_SALVEDAD, caso.consulta);
+    assert.equal(visto.salvedad?.visible, true, caso.consulta);
+    assert.equal(/definitiva/i.test(visto.texto), false, `${caso.consulta}: el popup no promete un resultado definitivo`);
+    if (caso.modo === "nombre") {
+      assert.ok(
+        visto.avisos.some((aviso) =>
+          aviso.includes("Nunca se afirma que el producto tiene registro cuando solo coincide el nombre."),
+        ),
+        `avisos del caso por nombre: ${JSON.stringify(visto.avisos)}`,
+      );
+    }
     assert.match(visto.fecha, /^Última actualización del dataset: 15 de junio de 2024$/, caso.consulta);
   }
 });
@@ -321,6 +400,8 @@ test("consultar pinta veredicto, fecha y aviso de alertas sin ReferenceError", a
 test("el panel del token sigue oculto al abrir, oculto en 403 y visible solo en 429", async () => {
   const sesion = await nuevaPagina(chrome.navegador, chrome.puerto, base);
   const inicial = await leer(sesion);
+  assert.equal(inicial.salvedad?.texto, TEXTO_SALVEDAD);
+  assert.equal(inicial.salvedad?.visible, true);
   assert.equal(inicial.panel.visible, false);
   assert.equal(inicial.panel.hidden, true);
   assert.equal(inicial.panel.display, "none");
