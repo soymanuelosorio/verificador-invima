@@ -157,7 +157,6 @@ function pintarRegistro(registro) {
 function pintarResultado(resultado, titularDeclarado) {
   const vista = armarVista(resultado, {
     titularDeclarado,
-    fechaDataset,
     ahora: new Date(),
   });
   const caja = $("resultado");
