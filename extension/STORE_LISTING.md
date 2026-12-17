@@ -14,6 +14,9 @@ Herramienta independiente sin afiliación al INVIMA. Consulta el dataset públic
 notificaciones sanitarias obligatorias del INVIMA y resume si el número está
 vigente, vence pronto, no aparece, o si el producto queda fuera del ámbito.
 
+Esta herramienta orienta la verificación. No sustituye la consulta oficial del
+INVIMA ni autoriza la venta o la pauta.
+
 Se puede buscar por número de registro o por nombre. El nombre no alcanza
 para un verde: el verde por registro sale del número verificado. Si el
 resultado es verde y no declaraste titular, el popup pide confirmar el número

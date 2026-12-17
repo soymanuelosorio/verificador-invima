@@ -7,7 +7,8 @@ clon recién bajado, en un avión o en CI sin salida a internet.
 ## Requisitos
 
 - **Node 20 o superior** para las pruebas del motor (las corrí con 22.24).
-- **Python 3.8 o superior**, solo para regenerar fixtures y constantes.
+- **Python 3.8 o superior**: las pruebas del manifiesto listan el ZIP con
+  `python3 -m zipfile`, y también hace falta para regenerar fixtures y constantes.
 
 ## Las pruebas del motor y de paridad
 
@@ -16,15 +17,27 @@ cd extension
 node --test test/*.test.js
 ```
 
-Son **112 pruebas**: 94 portadas del Python con dobles, 19 de paridad contra las
-respuestas guardadas, y las del contrato (errores, caché, atribución, progreso).
-Se espera `# pass 112` y `# fail 0`, en menos de un segundo.
+Son **118 pruebas**: 66 portadas del Python con dobles, 19 de paridad contra las
+respuestas guardadas, y 33 del contrato (errores, caché, atribución, progreso).
+Se espera `# pass 118` y `# fail 0`, en poco más de un segundo.
 
-Atajo equivalente:
+## Las pruebas de la interfaz y el empaquetado
 
 ```bash
 cd extension
 npm test
+```
+
+**147 pruebas** en total: las 118 del motor y la paridad, 27 del manifiesto y el
+popup, y 2 de render en Chrome headless. Las de render cargan el popup real y
+pulsan Consultar, así que **necesitan Chrome instalado**: se busca en las rutas
+habituales (`/usr/bin/google-chrome`, `/usr/bin/chromium`, …) y en el `PATH`, y
+se puede fijar con `CHROME_PATH`:
+
+```bash
+cd extension
+CHROME_PATH=/ruta/a/google-chrome npm test
+npm run test:render     # solo las de render
 ```
 
 Un solo archivo:
@@ -101,8 +114,10 @@ python3 extension/paridad/generar_constantes.py
 | `test/busqueda_codigo.test.js` | 11 | no |
 | `test/veredicto.test.js` | 23 | no |
 | `test/nombre.test.js` | 18 | no |
-| `test/motor.test.js` | 26 | no |
+| `test/motor.test.js` | 33 | no |
 | `test/paridad.test.js` | 19 | no |
+| `test/manifest-and-popup.test.mjs` | 27 | no |
+| `test/popup-render.test.mjs` | 2 | no (necesita Chrome) |
 | `paridad/generar_fixtures.py` | genera | **sí** |
 | `paridad/generar_constantes.py` | genera | no |
 

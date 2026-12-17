@@ -48,8 +48,13 @@ cuando no hay veredicto posible.
 
 ```bash
 cd extension
-node --test test/*.test.js      # 112 pruebas, sin red
+npm test                        # 147: motor, manifiesto, popup y render
+node --test test/*.test.js      # solo el motor y la paridad, sin red (118)
 ```
+
+Las de render cargan el popup en Chrome headless. Chrome se busca en las rutas
+habituales y en el `PATH`; si está en otro sitio,
+`CHROME_PATH=/ruta/a/google-chrome npm test`.
 
 Los comandos exactos, qué necesita red y qué no, y cómo regenerar los fixtures
 están en [`COMO-PROBAR.md`](COMO-PROBAR.md).
@@ -60,8 +65,10 @@ están en [`COMO-PROBAR.md`](COMO-PROBAR.md).
 | `test/busqueda_codigo.test.js` | 11, portadas de `tests/test_busqueda_codigo.py`. |
 | `test/veredicto.test.js` | 23, portadas de los casos de código de `test_veredicto.py` y `test_decision.py`, más los invariantes de las tablas. |
 | `test/nombre.test.js` | 18, portadas de los casos de nombre de `test_semaforo_nombre.py`, `test_decision.py` y `test_veredicto.py`. |
-| `test/motor.test.js` | 26 del contrato: errores, reintentos, atribución, caché, progreso. |
+| `test/motor.test.js` | 33 del contrato: errores, reintentos, atribución, caché, progreso. |
 | `test/paridad.test.js` | 19 contra las respuestas guardadas, comparando con el `Resultado` del Python. |
+| `test/manifest-and-popup.test.mjs` | 27 del manifiesto, los permisos, el empaquetado y los textos del popup. |
+| `test/popup-render.test.mjs` | 2 de render en Chrome headless: los tres casos, el panel del token y la salvedad visible. |
 
 ### Paridad
 
@@ -126,6 +133,9 @@ sirve como vigente aunque las filas sean de antes.
 El nombre público es **Verificador de registro sanitario**. Es una herramienta
 independiente sin afiliación al INVIMA. La fuente de los datos es el Portal
 de Datos Abiertos www.datos.gov.co.
+
+Esta herramienta orienta la verificación. No sustituye la consulta oficial del
+INVIMA ni autoriza la venta o la pauta.
 
 ## Cargar la extensión en Chrome
 

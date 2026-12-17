@@ -377,7 +377,7 @@ AVISOS
   · La categoría COSMÉTICO sale del registro candidato NSOC00643-20CO, no de
     un dato verificado para tu producto.
   · Nunca se afirma que el producto tiene registro cuando solo coincide el
-    nombre. Con el número en la mano la respuesta es definitiva.
+    nombre.
   · Ningún candidato tiene coincidencia confirmada: el dataset no trae marca
     ni referencia comercial, así que un nombre de catálogo de dropshipping
     casi nunca coincide palabra por palabra.

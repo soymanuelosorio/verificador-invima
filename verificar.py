@@ -1761,8 +1761,7 @@ def evaluar(consulta, tipo_forzado=None, sin_alertas=False, limite=5,
                 "Pide el número al proveedor y consúltalo.")
             res["avisos"].append(
                 "Nunca se afirma que el producto tiene registro cuando solo "
-                "coincide el nombre. Con el número en la mano la respuesta es "
-                "definitiva.")
+                "coincide el nombre.")
         elif mejor_parc:
             _poner("AVERIGUA", "Candidatos parecidos, ninguno confirmado")
             res["motivos"].append(
