@@ -38,7 +38,8 @@ colores para cinco situaciones distintas y eso aplastaba casos que no son lo mis
 | `AVERIGUA` | **AMARILLO** | Solo coincide el nombre, o hay candidatos parecidos, o la categoría sale de palabras y no de un dato. |
 | `OTRA_AUTORIDAD` | **AMARILLO** | Lo vigila el ICA u otra autoridad, no el INVIMA. |
 | `NO_VIGENTE` | **ROJO** | El registro existe pero está vencido, cancelado, negado o suspendido. |
-| `ALERTA` | **ROJO** | Alerta sanitaria que coincide con el producto o con su titular. |
+| `ALERTA_POR_CONFIRMAR` | **AMARILLO** | Una alerta coincide por el nombre o por el titular de un candidato, sin código verificado: se muestra aparte, no como veredicto. |
+| `ALERTA` | **ROJO** | Alerta sanitaria sobre un producto identificado por su código verificado. |
 | `PROHIBICION_POR_CONFIRMAR` | **AMARILLO** | El nombre apunta a un producto que no se puede anunciar, pero la categoría sale de palabras: advertencia, no prohibición confirmada. |
 | `PROHIBIDO_PAUTAR` | **ROJO** | Se puede tener, no se puede anunciar al público general, y la categoría la declaraste tú con `--tipo` sobre una norma verificada. |
 
@@ -221,12 +222,21 @@ código).
 Se consulta el buscador del INVIMA con la consulta completa, con la versión sin espacios
 (`Echo Free` → `EchoFree`) y con el término más largo. Cada alerta que vuelve se clasifica:
 
-- **producto**: el nombre del producto aparece en el título de la alerta. Pesa más que
-  cualquier registro y pinta el semáforo de **rojo**.
-- **titular**: aparece el nombre del titular del registro, no el producto. También es rojo,
-  con el aviso de revisar el PDF para ver qué producto exacto señala.
+- **producto**: el nombre del producto aparece en el título de la alerta.
+- **titular**: aparece el nombre del titular del registro, no el producto.
 - **relacionada**: el buscador la devolvió por parecido de texto, pero el título no
   coincide. Se muestra como pista, nunca como veredicto.
+
+Y la coincidencia por producto o por titular no basta para pintar rojo. Una alerta dice
+algo sobre el producto consultado solo cuando ese producto está identificado por su código
+verificado:
+
+- **Con el código verificado** → `ALERTA`, rojo. Pesa más que cualquier registro: no se
+  pauta mientras no esté aclarado.
+- **Solo por nombre, o por el titular de un registro candidato** → `ALERTA_POR_CONFIRMAR`,
+  amarillo. La alerta se muestra aparte, con la instrucción de pedir el número al
+  proveedor. Los nombres de catálogo son genéricos y el titular de un candidato puede
+  señalar otro producto de esa misma empresa.
 
 Esta separación es la decisión más importante de la herramienta. El buscador del INVIMA
 hace coincidencia laxa: buscar `MEDI VARIC` devuelve 14 documentos, y buscar `biotina`
@@ -342,7 +352,7 @@ red y no dependen del estado de las fuentes.
 | `rodillera con soporte metalico ref 3129` | AMARILLO · candidatos, ninguno confirmado | Dispositivo médico. Hay registros de rodilleras de otras marcas (Medi Varic, BSN), ninguno es este producto: no aparece la referencia 3129. |
 | `Lullabites` | AMARILLO · sin categoría clara | El nombre no dice qué es el producto. El prefijo `lulla` solo encuentra una lámpara de fototerapia LULLABY, que se descarta. |
 | `Lullabites --tipo suplemento` | AMARILLO · no aparece registro | Con la categoría forzada: suplemento sin registro a la vista. Pide el número al proveedor. |
-| `Echo Free` | ROJO · alerta sanitaria | Alerta 157-2026 del 29-05-2026, producto fraudulento, sin registro sanitario. |
+| `Echo Free` | AMARILLO · alerta por confirmar | Coincide con la alerta 157-2026 del 29-05-2026, producto fraudulento. La coincidencia es solo del nombre: se muestra aparte y se pide el número. |
 | `SD2017-0003989` | VERDE · cubierto | BIOTINA + ZINC de SOLARVIT COLOMBIA S.A.S., vigente hasta 2027-03-23, marca NATURAL NUTRITION. |
 | `serum vitamina c` | AMARILLO · solo coincide el nombre | Coincide con un registro de otra empresa. No es verde. |
 | `serum vitamina c --titular "LUISA CHIMA S.A.S."` | AMARILLO · titular declarado | El titular coincide, pero lo declaró el usuario: sigue en amarillo. |
@@ -367,7 +377,10 @@ red y no dependen del estado de las fuentes.
   `NO_REQUIERE` exige que la categoría esté en la tabla de ámbito como no vigilada, con su
   razón y su norma. Sin categoría identificada, amarillo.
 - **Una prohibición de pautar tampoco se afirma por el nombre.** Rojo solo cuando la
-  categoría está declarada y la norma verificada; por palabras, advertencia amarilla.
+  categoría está declarada y la norma verificada; por palabras, advertencia amarilla. Y la
+  salida dice la premisa: "según el tipo que declaraste, odontológico, ...".
+- **Una alerta sanitaria tampoco se afirma por el nombre.** Rojo solo con el código
+  verificado; por nombre o por titular de un candidato, amarillo con la alerta aparte.
 - **La categoría dice de dónde sale**, y no es lo mismo un dato del registro que el nombre
   comercial o un registro candidato de otra empresa.
 - **Sin dependencias.** Solo biblioteca estándar: `urllib`, `json`, `re`, `argparse`. Se

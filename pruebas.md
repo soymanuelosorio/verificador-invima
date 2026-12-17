@@ -180,18 +180,18 @@ $ python3 verificar.py "Echo Free" --sin-color
 CONSULTA  Echo Free
  TIPO       sin coincidencias
  BÚSQUEDA   código ECHOFREE (sin coincidencias) · nombre: echo free
- RESULTADO  ROJO  ·  Alerta sanitaria del INVIMA sobre este producto o su titular
- ESTADO     ALERTA
+ RESULTADO  AMARILLO  ·  Hay una alerta que coincide: confirma que sea tu producto
+ ESTADO     ALERTA_POR_CONFIRMAR
 ==============================================================================
 
 POR QUÉ
   · El INVIMA publicó la alerta 157-2026 (Alerta sanitaria) del 29-05-2026:
-    Producto fraudulento. Una alerta sanitaria pesa más que cualquier
-    registro: no pautes ni vendas el producto mientras no esté aclarado.
-  · La alerta coincide por el nombre del producto, y los nombres de catálogo
-    son genéricos: puede tratarse de otra marca con el mismo nombre. Abre el
-    PDF y confirma marca, lote y titular antes de descartar el producto o de
-    seguir con la campaña.
+    Producto fraudulento. Se muestra aparte, no como veredicto.
+  · La coincidencia es por el nombre del producto, y los nombres de catálogo
+    son genéricos: puede tratarse de otra marca con el mismo nombre.
+  · Pide el número de registro al proveedor y consúltalo: con el código
+    verificado la alerta pasa a ser un veredicto. Mientras tanto, abre el PDF
+    y compara marca, lote y titular antes de seguir con la campaña.
 
 CATEGORÍA   SIN CATEGORÍA CLARA · no se pudo determinar si requiere registro · estimada por palabras del nombre
 
@@ -201,10 +201,10 @@ BASE LEGAL
 
 SIN REGISTROS
   Ningún registro del dataset coincide: se buscó el código ECHOFREE en la
-  columna rsynso y el nombre con los términos [echo, free] (búsqueda: texto
-  completo (echo)). Se descartaron 9 registro(s) que solo compartían letras,
-  por ejemplo: PAQUETE BÁSICO - PAQUETE DE CUBIERTA PARA SONDA DE ULTRASONIDO
-  - ECHO SET 2.
+  columna rsynso y el nombre con los términos [echo, free] (búsqueda: dos
+  terminos). Se descartaron 2 registro(s) que solo compartían letras, por
+  ejemplo: EMBUTIDOS DE PAVO VARIEDADES:PECHO DE PAVO PREMIUM 99% MENOS GRASA
+  SIN PIELY SIN HUESO ( PREMIUM 99% FAT FREE.
 
 ALERTAS SANITARIAS
   · 157-2026 ECHOFREE — 29-05-2026 · Producto fraudulento (Medicamentos y productos biológicos)
@@ -212,14 +212,14 @@ ALERTAS SANITARIAS
       https://investigacionsanitaria.invima.gov.co/alertas-sanitarias/echofree
 
 ALERTAS RELACIONADAS (sin coincidencia de nombre)
-  ·  Informe de seguridad sobre sistema de corazón artificial total tempora — 31-01-2018 ·
-  ·  Informe de seguridad sobre sistemas de elevación con unidades de grúa  — 18-05-2016 ·
+  ·  Informe de seguridad sobre sistema de corazón artificial total tempora — 31-01-2018 · 
+  ·  Informe de seguridad sobre sistemas de elevación con unidades de grúa  — 18-05-2016 · 
   El buscador las devuelve por parecido de texto; no son este producto.
 
 FUENTES
   Registros: https://www.datos.gov.co/Salud-y-Protecci-n-Social/INFORMACI-N-SOBRE-RS-Y-NSO-VIGENTES-Y-VENCIDAS/ui32-p9f2
   Alertas:   https://investigacionsanitaria.invima.gov.co/alertas-sanitarias
-  Consultas: rsynso (replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'ECHOFREE%' or replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'INVIMAECHOFREE%'); busqueda por nombre (texto completo (echo))
+  Consultas: rsynso (replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'ECHOFREE%' or replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'INVIMAECHOFREE%'); busqueda por nombre (dos terminos)
   Datos consultados el 2026-12-17. El dataset es público y puede ir con retraso frente al estado real del registro.
 ```
 
@@ -620,18 +620,19 @@ $ python3 verificar.py "carillas dentales" --tipo odontologico --sin-color --sin
 CONSULTA  carillas dentales
  TIPO       nombre de producto
  BÚSQUEDA   código CARILLASDENTALES (sin coincidencias) · nombre: carillas dentales
- RESULTADO  ROJO  ·  No se puede pautar al público general
+ RESULTADO  ROJO  ·  No se puede pautar según el tipo que declaraste
  ESTADO     PROHIBIDO_PAUTAR
 ==============================================================================
 
 POR QUÉ
-  · Es un dispositivo bucal sobre medida: no lleva registro sanitario, pero la
-    Resolución 214 de 2022 (artículo 31) prohíbe expresamente su publicidad y
-    la Circular Externa 008 de 2025 lo confirma: no debe existir ningún tipo
-    de publicidad dirigida al público general.
-  · Pautarlo no es un problema de registro: es un problema de publicidad. La
-    categoría la declaraste tú con --tipo; si en realidad es un kit para el
-    consumidor, entonces es dispositivo médico y exige registro.
+  · Según el tipo que declaraste, odontologico, la Resolución 214 de 2022
+    (artículo 31) prohíbe la publicidad de estos dispositivos y la Circular
+    Externa 008 de 2025 lo confirma: no debe existir ningún tipo de publicidad
+    dirigida al público general. La premisa es tu declaración, no una
+    verificación del producto.
+  · Pautarlo no es un problema de registro: es un problema de publicidad. Si
+    en realidad es un kit para el consumidor y no un dispositivo sobre medida,
+    entonces es dispositivo médico y exige registro.
 
 CATEGORÍA   ODONTOLÓGICO SOBRE MEDIDA · no requiere registro del INVIMA · señal: indicado por el usuario · categoría forzada por el usuario
 
