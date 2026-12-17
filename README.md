@@ -26,17 +26,49 @@ filas sin buscador de nombre comercial. Esta herramienta cierra ese paso.
 
 ## Qué devuelve
 
-Un semáforo y el motivo:
+Un semáforo, un estado y el motivo. Tres colores, pero nueve estados: antes había tres
+colores para cinco situaciones distintas y eso aplastaba casos que no son lo mismo.
 
-| Color | Significa |
-| --- | --- |
-| **VERDE** | Hay un registro vigente, verificado por su número, que cubre el producto, o el producto no es de una categoría que el INVIMA vigile. Una coincidencia por nombre nunca da verde. |
-| **AMARILLO** | Hay algo que revisar a mano: un registro vigente que vence pronto, un registro que figura vigente pero con fecha pasada, candidatos parecidos que no se pueden confirmar, o un producto sin registro cuya categoría no se pudo determinar. |
-| **ROJO** | Alerta sanitaria sobre el producto o su titular, registro vencido o no vigente, o producto de categoría regulada sin registro identificable. |
+| Estado | Color | Significa |
+| --- | --- | --- |
+| `CUBIERTO` | **VERDE** | Número de registro verificado y vigente. Es la única vía al verde por registro. |
+| `NO_REQUIERE` | **VERDE** | La categoría sale de un dato del registro y el INVIMA no la vigila. Hoy ningún campo del dataset prueba eso, así que en la práctica no se alcanza. |
+| `POR_VENCER` | **AMARILLO** | El registro está vigente pero vence en 90 días o menos, o el estado contradice la fecha. |
+| `NO_ENCONTRADO` | **AMARILLO** | Se buscó y no aparece. No prueba que no lo tenga: puede estar con otro nombre o a nombre del importador. |
+| `AVERIGUA` | **AMARILLO** | Solo coincide el nombre, o hay candidatos parecidos, o la categoría sale de palabras y no de un dato. |
+| `OTRA_AUTORIDAD` | **AMARILLO** | Lo vigila el ICA u otra autoridad, no el INVIMA. |
+| `NO_VIGENTE` | **ROJO** | El registro existe pero está vencido, cancelado, negado o suspendido. |
+| `ALERTA` | **ROJO** | Alerta sanitaria que coincide con el producto o con su titular. |
+| `PROHIBIDO_PAUTAR` | **ROJO** | Se puede tener, no se puede anunciar al público general. |
 
-Además entrega: estado, fecha de vencimiento y titular de cada registro encontrado; los
-candidatos cuando se busca por nombre; las alertas sanitarias que coinciden y las que
-solo se parecen; y los avisos sobre datos contradictorios.
+Además entrega: estado, fecha de vencimiento, titular y clase de riesgo de cada registro
+encontrado; los candidatos cuando se busca por nombre; las alertas sanitarias que
+coinciden y las que solo se parecen; la base legal de la categoría, con la norma citada;
+y los avisos sobre datos contradictorios.
+
+## La regla del verde
+
+**Verde solo con el número de registro verificado.** Una sola vía.
+
+El dataset no trae marca comercial en casi ninguna categoría. Eso significa que un nombre
+genérico coincide literalmente con registros de terceros: "SERUM VITAMINA C", "SHAMPOO",
+"EAU DE PARFUM" y "EYE SHADOW" son nombres registrados de miles de filas, de empresas que
+no tienen nada que ver contigo. Una versión anterior daba **verde** en esos casos, atado
+al registro de otra empresa. Era un falso verde, y un falso verde es peor que un rojo de
+más: manda a vender algo que no está cubierto.
+
+Nada autodeclarado llega a verde:
+
+- **El nombre** no es evidencia. Es `AVERIGUA`, amarillo, con el registro que se encontró,
+  su titular y la instrucción de pedir el número al proveedor.
+- **`--titular`** tampoco. Cuando el importador que declaras coincide con el del registro,
+  la herramienta lo dice y afina el candidato, pero sigue en amarillo: ese nombre lo
+  escribiste tú y nadie lo verificó.
+- **`--tipo`** tampoco. Forzar la categoría cambia el texto y la norma que se muestra,
+  no el color.
+
+**Rojo solo con evidencia**: un registro vencido, una alerta sanitaria o una prohibición
+de publicidad. Que algo no aparezca no es evidencia de nada, y por eso es amarillo.
 
 ## La fuente de datos
 
@@ -98,6 +130,12 @@ python verificar.py "Echo Free" --json
 
 # más rápido, sin consultar alertas
 python verificar.py "creatina monohidrato" --sin-alertas
+
+# decir quién es tu importador cuando solo coincide el nombre
+python verificar.py "serum vitamina c" --titular "LUISA CHIMA S.A.S."
+
+# revisar un catálogo entero
+python verificar.py --lote productos.txt
 ```
 
 Opciones:
@@ -105,7 +143,10 @@ Opciones:
 | Opción | Para qué |
 | --- | --- |
 | `--json` | Salida JSON completa (semaforo, motivos, registros, alertas, avisos, fuentes). |
-| `--tipo` | Fuerza la categoría: `suplemento`, `alimento`, `cosmetico`, `medicamento`, `dispositivo`, `aseo`, `plaguicida`, `otro`. |
+| `--tipo` | Fuerza la categoría: `suplemento`, `alimento`, `cosmetico`, `medicamento`, `dispositivo`, `aseo`, `plaguicida`, `odontologico`, `veterinario`, `otro`. |
+| `--titular` | Importador o titular que declaras. Si coincide con el del registro encontrado, afina el candidato y lo dice, pero no llega a verde: es una autodeclaración. Si no coincide, lo avisa. |
+| `--lote` | Archivo con un producto por línea. Evalúa todos y resume al final. |
+| `--pausa` | Segundos de espera entre productos de un lote (0.5 por defecto). |
 | `--sin-alertas` | No consulta el buscador de alertas. |
 | `--limite N` | Cuántos registros mostrar (por defecto 5). |
 | `--sin-color` | Sin colores ANSI. |
@@ -187,30 +228,77 @@ herramienta daría rojo en casi todo y no serviría para decidir nada.
 ### La categoría
 
 El dataset no dice si un producto "necesita" registro: solo dice qué registros existen.
-Para saber si la ausencia de registro es un problema, la herramienta clasifica el nombre
-del producto por palabras clave en las categorías que el INVIMA vigila (suplemento
-dietario, medicamento, alimento y bebida, cosmético, dispositivo médico, aseo, plaguicida)
-y en las que no (organizador, utensilio, ropa, ferretería...).
+Para saber si la ausencia de registro es un problema hay que clasificar el producto, y la
+herramienta lo hace en este orden, de la fuente más fuerte a la más débil:
 
-Si el nombre no dice nada de la categoría, el resultado es **amarillo** y la herramienta
-pide `--tipo` en vez de adivinar. Es el caso de las marcas: `Lullabites` no dice qué es.
-Con `--tipo suplemento` pasa a rojo, que es lo correcto para una gomita para dormir.
+1. **La dirección misional del INVIMA** del registro encontrado (`nombredireccion`). Es la
+   fuente autoritativa y no una estimación: si el registro lo vigila la Dirección de
+   Dispositivos Médicos, el producto es dispositivo médico, diga lo que diga el nombre.
+2. **El grupo del registro** (`grupo`), cuando la dirección no alcanza.
+3. **Reglas por palabras del nombre**, solo cuando no hay ningún registro. Aquí van primero
+   las dos reglas especiales: dispositivo bucal sobre medida (`PROHIBIDO_PAUTAR`) y producto
+   de uso animal (`OTRA_AUTORIDAD`, ICA).
+4. Si el nombre no dice nada, `AVERIGUA` y pide `--tipo` en vez de adivinar.
+
+Cada categoría lleva su origen en la salida: `dato del registro`, `categoría forzada por el
+usuario` o `estimada por palabras`. Solo la primera es concluyente.
+
+Esto corrige tres errores que tenía la versión anterior: "gafas de aumento" y "bloqueador
+solar" quedaban en categoría desconocida porque esas palabras no estaban en ninguna lista,
+y "champú para mascotas" se clasificaba como cosmético del INVIMA cuando lo vigila el ICA.
+
+### La base legal
+
+Cada veredicto sale con la norma que lo sostiene, citada. Todas las citas se verificaron
+contra el normograma del INVIMA, el Ministerio de Salud o el ICA:
+
+| Categoría | Norma |
+| --- | --- |
+| Cosmético | Decreto 219 de 1998, artículos 13 y 14 literal l; NSO por Decisión 833 de 2018; protectores solares, Resolución 3132 de 1998 |
+| Aseo y limpieza | Decreto 1545 de 1998, artículo 13 |
+| Dispositivo médico | Decreto 4725 de 2005; gafas de lectura, Concepto 2038222 de 2018 (Clase I, registro automático, sin fórmula) |
+| Medicamento | Decreto 677 de 1995 |
+| Alimento y bebida | Decreto Ley 019 de 2012, artículo 126; Decreto 539 de 2014; Resolución 2674 de 2013 |
+| Suplemento dietario | Decreto 3249 de 2006 |
+| Bebida alcohólica | Decreto 1686 de 2012, artículo 58 (modificado por el Decreto 162 de 2021) |
+| Plaguicida | Decreto 1843 de 1991 |
+| Bucal sobre medida | Resolución 214 de 2022; Circular Externa 008 de 2025 |
+| Cosmético veterinario | Resolución 54 de 2020 y Resolución 1578 de 2022 del ICA |
+
+Cuando una categoría no tiene una cita verificada, la herramienta lo dice y no cita nada.
+No inventa normas para llenar el campo.
 
 ## Pruebas con datos reales
 
-Cuatro casos corridos contra la API el 14 de diciembre de 2026. La salida completa de cada
-uno está en [`pruebas.md`](pruebas.md).
+Trece casos corridos contra la API el 16 de diciembre de 2026. La salida completa de cada
+uno está en [`pruebas.md`](pruebas.md). Las pruebas de `tests/` son otra cosa: corren sin
+red y no dependen del estado de las fuentes.
 
 | Consulta | Resultado | Qué muestra |
 | --- | --- | --- |
-| `rodillera con soporte metalico ref 3129` | ROJO · sin registro identificable | La categoría es dispositivo médico y exige registro. Hay 6 registros de rodilleras de otras marcas (Medi Varic, BSN, Mueller), ninguno es este producto: no aparece la referencia 3129. |
-| `Lullabites` | AMARILLO · sin registro y sin categoría clara | El nombre no dice qué es el producto. El prefijo `lulla` solo encuentra una lámpara de fototerapia LULLABY, que se descarta. |
-| `Lullabites --tipo suplemento` | ROJO · sin registro identificable | Con la categoría forzada, la conclusión es clara: suplemento sin registro no se puede pautar. |
+| `rodillera con soporte metalico ref 3129` | AMARILLO · candidatos, ninguno confirmado | Dispositivo médico. Hay registros de rodilleras de otras marcas (Medi Varic, BSN), ninguno es este producto: no aparece la referencia 3129. |
+| `Lullabites` | AMARILLO · sin categoría clara | El nombre no dice qué es el producto. El prefijo `lulla` solo encuentra una lámpara de fototerapia LULLABY, que se descarta. |
+| `Lullabites --tipo suplemento` | AMARILLO · no aparece registro | Con la categoría forzada: suplemento sin registro a la vista. Pide el número al proveedor. |
 | `Echo Free` | ROJO · alerta sanitaria | Alerta 157-2026 del 29-05-2026, producto fraudulento, sin registro sanitario. |
-| `SD2017-0003989` | VERDE · registro vigente | BIOTINA + ZINC de SOLARVIT COLOMBIA S.A.S., vigente hasta 2027-03-23, marca NATURAL NUTRITION. |
+| `SD2017-0003989` | VERDE · cubierto | BIOTINA + ZINC de SOLARVIT COLOMBIA S.A.S., vigente hasta 2027-03-23, marca NATURAL NUTRITION. |
+| `serum vitamina c` | AMARILLO · solo coincide el nombre | Coincide con un registro de otra empresa. No es verde. |
+| `serum vitamina c --titular "LUISA CHIMA S.A.S."` | AMARILLO · titular declarado | El titular coincide, pero lo declaró el usuario: sigue en amarillo. |
+| `gafas de aumento` | AMARILLO · dispositivo médico | Los candidatos son `MEDICO QUIRURGICOS` con nivel de riesgo I: gafas de lectura. Falta el número del proveedor. |
+| `carillas dentales` | ROJO · prohibido pautar | Resolución 214 de 2022 y Circular 008 de 2025: sin registro, pero con prescripción y sin publicidad al público. |
+| `champu para mascotas` | AMARILLO · lo vigila el ICA | Cosmético de uso veterinario: Resolución 54 de 2020 del ICA, no el INVIMA. |
+| `C-1234` | AMARILLO · código no encontrado | Un código ausente no prueba nada. Amarillo, no rojo. |
+| `organizador de cocina` | AMARILLO · categoría por palabras | El INVIMA no vigila la categoría, pero la clasificación sale de palabras, no de un dato. |
 
 ## Decisiones de diseño
 
+- **El verde exige evidencia.** Solo el número de registro verificado llega a verde. Una
+  coincidencia de nombre es `AVERIGUA` aunque sea literal, porque el dataset no trae marca
+  y los nombres genéricos coinciden con registros de terceros. El titular que declara el
+  usuario y la categoría que fuerza con `--tipo` tampoco: son autodeclaraciones.
+- **Rojo solo con evidencia.** Vencido, cancelado, alerta sanitaria o prohibición de
+  publicidad. Lo que no aparece es amarillo: la ausencia de un dato no prueba su ausencia.
+  Una coincidencia de nombre con un registro vencido también es amarilla, y el estado del
+  candidato se muestra aparte, para no afirmar que ese registro es del producto.
 - **Sin dependencias.** Solo biblioteca estándar: `urllib`, `json`, `re`, `argparse`. Se
   puede correr en cualquier máquina con Python, sin instalar nada, que es lo que hace
   falta para una herramienta que se usa treinta segundos antes de decidir una campaña.
@@ -264,14 +352,14 @@ en un verde.
 ## Estructura
 
 ```
-verificar.py    # todo el programa: consulta, puntaje, alertas, salida
-tests/          # pruebas offline: python -m unittest discover -s tests
-README.md       # este archivo
-pruebas.md      # salida completa de los casos de prueba, con fecha
+verificar.py            # todo el programa: consulta, puntaje, veredicto, salida
+tests/                  # pruebas offline: python -m unittest
+README.md               # este archivo
+pruebas.md              # salida completa de los casos de prueba, con fecha
 ```
 
 ## Fuentes oficiales
 
 - Dataset de registros: <https://www.datos.gov.co/Salud-y-Protecci-n-Social/INFORMACI-N-SOBRE-RS-Y-NSO-VIGENTES-Y-VENCIDAS/ui32-p9f2>
 - Alertas sanitarias: <https://investigacionsanitaria.invima.gov.co/alertas-sanitarias>
-- Consulta de registros del INVIMA: <https://consultaregistro.invima.gov.co/Consultas/consultas/consreg_encabcum.jsp>
+- Consulta de registros del INVIMA: <https://www.invima.gov.co/consulta-registros>
