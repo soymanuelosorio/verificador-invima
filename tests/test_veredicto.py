@@ -245,6 +245,40 @@ class TestReglaDura(Base):
         self.assertEqual(res["estado"], "POR_VENCER")
         self.assertIn("renovación", " ".join(res["motivos"]))
 
+    def test_vigente_con_fecha_pasada_muestra_la_contradiccion(self):
+        # 27.132 filas del dataset dicen 'Vigente' con la fecha ya pasada. Ni
+        # dias negativos ni "por vencer": la contradiccion del dataset.
+        self.filas_cod = [fila(rsynso="INVIMA 2022DM-0026318",
+                               estadoregistro="Vigente",
+                               fechavencimiento=fecha(-300))]
+        self.nivel = "exacta"
+        res = self.evaluar("INVIMA 2022DM-0026318")
+        self.assertEqual(res["semaforo"], "amarillo")
+        self.assertEqual(res["estado"], "POR_VENCER")
+        self.assertIn("ya pasó", res["resumen"])
+        self.assertNotIn("por vencer", res["resumen"].lower())
+        texto = " ".join(res["motivos"])
+        self.assertIn("hace 300 días", texto)
+        self.assertIn("contradicción del dataset", texto)
+        self.assertNotIn("-300", texto)
+        self.assertNotIn("por vencer", texto.lower())
+        self.assertNotIn("renovación", texto)
+
+    def test_fecha_pasada_con_titular_distinto_no_dice_por_vencer(self):
+        self.filas_cod = [fila(rsynso="INVIMA 2022DM-0026318",
+                               titular="MEDI VARIC PRODUCTS S.A.S.",
+                               fechavencimiento=fecha(-300))]
+        self.nivel = "exacta"
+        res = self.evaluar("INVIMA 2022DM-0026318", titular="OTRO IMPORTADOR LTDA")
+        self.assertEqual(res["semaforo"], "amarillo")
+        self.assertEqual(res["estado"], "POR_VENCER")
+        self.assertNotIn("por vencer", res["resumen"].lower())
+        self.assertIn("ya pasó", res["resumen"])
+        texto = " ".join(res["motivos"])
+        self.assertIn("hace 300 días", texto)
+        self.assertNotIn("-300", texto)
+        self.assertNotIn("renovación", texto)
+
     def test_numero_vencido_con_titular_que_coincide_es_rojo(self):
         # El numero del producto consultado esta vencido: eso si es evidencia.
         self.filas_cod = [fila(rsynso="INVIMA 2015DM-0012731",
@@ -292,6 +326,80 @@ class TestReglaDura(Base):
         self.assertEqual(res["estado"], "AVERIGUA")
         self.assertTrue(any(m.startswith("Estado del registro candidato")
                             for m in res["motivos"]))
+
+
+class TestMotivoPrincipal(Base):
+    """Cual de las señales manda, para quien lee solo el JSON."""
+
+    def test_titular_distinto_es_el_motivo_principal(self):
+        # Los tres caminos en que el titular declarado no coincide.
+        casos = [
+            (fecha(1500), None),      # vigente y limpio -> AVERIGUA
+            (fecha(30), None),        # por vencer
+            (fecha(-300), None),      # vencido
+        ]
+        for vence, _ in casos:
+            self.filas_cod = [fila(rsynso="INVIMA 2022DM-0026318",
+                                   titular="MEDI VARIC PRODUCTS S.A.S.",
+                                   fechavencimiento=vence)]
+            self.nivel = "exacta"
+            res = self.evaluar("INVIMA 2022DM-0026318",
+                               titular="OTRO IMPORTADOR LTDA")
+            self.assertEqual(res["motivo_principal"], "titular", vence)
+            self.assertIn(res["estado"], ("AVERIGUA", "POR_VENCER"))
+
+    def test_sin_titular_declarado_el_motivo_principal_es_el_de_siempre(self):
+        self.filas_cod = [fila(rsynso="INVIMA 2022DM-0026318")]
+        self.nivel = "exacta"
+        res = self.evaluar("INVIMA 2022DM-0026318")
+        self.assertEqual(res["motivo_principal"], "registro")
+
+        self.filas_cod = [fila(rsynso="INVIMA 2022DM-0026318",
+                               fechavencimiento=fecha(30))]
+        res = self.evaluar("INVIMA 2022DM-0026318")
+        self.assertEqual(res["motivo_principal"], "vencimiento")
+
+        self.filas_cod = [fila(rsynso="INVIMA 2015DM-0012731",
+                               estadoregistro="Vencido",
+                               fechavencimiento=fecha(-300))]
+        res = self.evaluar("INVIMA 2015DM-0012731")
+        self.assertEqual(res["motivo_principal"], "vencimiento")
+
+        self.filas_cod = []
+        self.nivel = None
+        res = self.evaluar("Lullabites")
+        self.assertEqual(res["motivo_principal"], "sin_evidencia")
+
+        res = self.evaluar("organizador de cocina")
+        self.assertEqual(res["motivo_principal"], "categoria")
+
+    def alerta(self, coincidencia="producto"):
+        return [{
+            "numero": "157-2026", "titulo": "ECHO FREE", "direccion": "",
+            "tipo": "Alerta sanitaria", "fecha": "29-05-2026",
+            "motivo": "Producto fraudulento", "url": "",
+            "termino_buscado": "echo free", "coincidencia": coincidencia,
+        }]
+
+    def test_una_alerta_manda_sobre_el_titular(self):
+        self.filas_cod = [fila(rsynso="INVIMA 2022DM-0026318",
+                               titular="MEDI VARIC PRODUCTS S.A.S.")]
+        self.nivel = "exacta"
+        self.alertas = self.alerta()
+        res = self.evaluar("INVIMA 2022DM-0026318",
+                           titular="OTRO IMPORTADOR LTDA", sin_alertas=False)
+        self.assertEqual(res["estado"], "ALERTA")
+        self.assertEqual(res["motivo_principal"], "alerta")
+
+    def test_el_campo_nuevo_no_rompe_los_que_ya_existian(self):
+        self.filas_cod = [fila(rsynso="INVIMA 2022DM-0026318")]
+        self.nivel = "exacta"
+        res = self.evaluar("INVIMA 2022DM-0026318")
+        for campo in ("semaforo", "estado", "resumen", "motivos", "avisos",
+                      "registros", "alertas", "categoria", "base_legal"):
+            self.assertIn(campo, res)
+        self.assertEqual(res["semaforo"], "verde")
+        self.assertEqual(res["estado"], "CUBIERTO")
 
 
 class TestEstados(Base):

@@ -33,7 +33,7 @@ colores para cinco situaciones distintas y eso aplastaba casos que no son lo mis
 | --- | --- | --- |
 | `CUBIERTO` | **VERDE** | Número de registro verificado y vigente. Es la única vía al verde por registro. |
 | `NO_REQUIERE` | **VERDE** | La categoría está identificada y figura en la tabla de ámbito como no vigilada por el INVIMA, con su razón y su norma. |
-| `POR_VENCER` | **AMARILLO** | El registro está vigente pero vence en 90 días o menos, o el estado contradice la fecha. |
+| `POR_VENCER` | **AMARILLO** | El registro está vigente pero vence en 90 días o menos, o el estado contradice la fecha. Cuando la fecha ya pasó, el texto lo dice con los días transcurridos y señala la contradicción del dataset: nunca habla de días negativos ni de algo "por vencer". |
 | `NO_ENCONTRADO` | **AMARILLO** | Se buscó y no aparece. No prueba que no lo tenga: puede estar con otro nombre o a nombre del importador. |
 | `AVERIGUA` | **AMARILLO** | Solo coincide el nombre, hay candidatos parecidos, el número existe pero está a nombre de otro importador, o la categoría sale de palabras y no de un dato. |
 | `OTRA_AUTORIDAD` | **AMARILLO** | Lo vigila el ICA u otra autoridad, no el INVIMA. |
@@ -47,6 +47,12 @@ Además entrega: estado, fecha de vencimiento, titular y clase de riesgo de cada
 encontrado; los candidatos cuando se busca por nombre; las alertas sanitarias que
 coinciden y las que solo se parecen; la base legal de la categoría, con la norma citada;
 y los avisos sobre datos contradictorios.
+
+En JSON, `motivo_principal` dice cuál de las señales manda en el resultado, porque el
+estado da el color pero no cuál pesó: `titular` (el titular que declaraste no coincide con
+el del registro), `alerta`, `prohibicion`, `vencimiento`, `registro`, `categoria`,
+`sin_registro` o `sin_evidencia`. Los campos que ya existían conservan su nombre y su
+valor; este solo se agrega.
 
 ## La regla del verde
 
@@ -154,7 +160,7 @@ Opciones:
 
 | Opción | Para qué |
 | --- | --- |
-| `--json` | Salida JSON completa (semaforo, motivos, registros, alertas, avisos, fuentes). Con `--lote`, un objeto JSON por línea, uno por producto, y el progreso por stderr. |
+| `--json` | Salida JSON completa (semaforo, estado, motivo_principal, motivos, registros, alertas, avisos, fuentes). Con `--lote`, un objeto JSON por línea, uno por producto, y el progreso por stderr. |
 | `--tipo` | Declara la categoría: `suplemento`, `alimento`, `cosmetico`, `medicamento`, `dispositivo`, `aseo`, `plaguicida`, `odontologico`, `veterinario`, `otro`. Prevalece para la exención, pero no limpia una prohibición. |
 | `--titular` | Importador o titular que declaras. Si coincide con el del registro encontrado, afina el candidato y lo dice, pero no llega a verde: es una autodeclaración. Si no coincide con el de un número de registro, el aviso no basta: ese número no llega a verde, porque puede ser de otra referencia o de otra empresa. Y la discrepancia pasa a ser el motivo principal, por encima de la fecha: no se recomienda renovar un registro que no está a nombre del importador. |
 | `--lote` | Archivo con un producto por línea. Evalúa todos y resume al final, contando aparte los que no se pudieron consultar. |

@@ -1627,9 +1627,15 @@ def evaluar(consulta, tipo_forzado=None, sin_alertas=False, limite=5,
             # El amarillo es el mismo, pero lo que el usuario tiene que leer
             # primero es que el registro no está a su nombre: si no, cree que el
             # registro es suyo y que lo unico que pasa es que esta venciendo.
-            _poner("POR_VENCER",
-                   "El número está por vencer y a nombre de otro importador: "
-                   "confírmalo antes de usarlo")
+            dias = r["dias_para_vencer"]
+            if dias is not None and dias < 0:
+                _poner("POR_VENCER",
+                       "El número es de otro importador y su fecha ya pasó: "
+                       "confírmalo antes de usarlo")
+            else:
+                _poner("POR_VENCER",
+                       "El número está por vencer y a nombre de otro importador: "
+                       "confírmalo antes de usarlo")
             res["motivos"].append(
                 "El titular del registro es %s y tú indicaste %s. Eso pesa más "
                 "que la fecha: puede ser el número de otra referencia o de otro "
@@ -1639,17 +1645,37 @@ def evaluar(consulta, tipo_forzado=None, sin_alertas=False, limite=5,
                 "Pide al proveedor el número de registro del producto que vas a "
                 "vender y compáralo con el titular del dataset. Si es otro número "
                 "y está vigente, el veredicto cambia.")
-            if r["dias_para_vencer"] is not None and r["dias_para_vencer"] <= DIAS_AVISO_VENCIMIENTO:
+            if dias is not None and dias < 0:
+                res["motivos"].append(
+                    "Detalle secundario: la fecha de vencimiento de ese registro "
+                    "ya pasó (%s, hace %d días) y el dataset lo sigue marcando "
+                    "'Vigente'. No es tu registro y la fecha ya pasó: primero "
+                    "confirma de quién es el número." % (
+                        r["fecha_vencimiento"], -dias))
+            elif dias is not None and dias <= DIAS_AVISO_VENCIMIENTO:
                 res["motivos"].append(
                     "Detalle secundario: ese registro vence el %s (quedan %s "
                     "días). No renueves ni tramites nada sobre un registro que no "
                     "está a tu nombre: primero confirma de quién es el número." % (
-                        r["fecha_vencimiento"], r["dias_para_vencer"]))
+                        r["fecha_vencimiento"], dias))
             if r["contradiccion"]:
                 res["motivos"].append(
                     "Además, el registro figura Vigente pero %s. El dataset puede "
                     "ir desfasado frente al estado real: confirma en el buscador "
                     "del INVIMA." % r["contradiccion"])
+        elif r["vigente"] and (r["dias_para_vencer"] is not None
+                               and r["dias_para_vencer"] < 0):
+            # Fila que dice 'Vigente' con la fecha ya pasada: es la
+            # contradiccion del dataset, no una vigencia. Ni dias negativos ni
+            # "por vencer".
+            _poner("POR_VENCER",
+                   "El dataset dice 'Vigente' pero la fecha de vencimiento ya pasó")
+            res["motivos"].append(
+                "La fecha de vencimiento ya pasó (%s, hace %d días) y el dataset "
+                "todavía lo marca 'Vigente'. Es una contradicción del dataset, no "
+                "una prueba de que el registro siga vigente: confírmalo en el "
+                "buscador del INVIMA antes de pautar." % (
+                    r["fecha_vencimiento"], -r["dias_para_vencer"]))
         elif r["vigente"]:
             _poner("POR_VENCER", "Registro vigente pero con algo que revisar")
             if r["contradiccion"]:
@@ -1813,6 +1839,26 @@ def evaluar(consulta, tipo_forzado=None, sin_alertas=False, limite=5,
                 "Ningún candidato tiene coincidencia confirmada: el dataset no trae "
                 "marca ni referencia comercial, así que un nombre de catálogo de "
                 "dropshipping casi nunca coincide palabra por palabra.")
+    # ---- motivo principal ----
+    # Cual de las señales manda, para quien lee la salida estructurada: el
+    # estado dice el color, no cual de los motivos pesa.
+    por_estado = {
+        "ALERTA": "alerta",
+        "ALERTA_POR_CONFIRMAR": "alerta",
+        "PROHIBIDO_PAUTAR": "prohibicion",
+        "PROHIBICION_POR_CONFIRMAR": "prohibicion",
+        "CUBIERTO": "registro",
+        "NO_VIGENTE": "vencimiento",
+        "POR_VENCER": "vencimiento",
+        "NO_ENCONTRADO": "sin_registro",
+        "NO_REQUIERE": "categoria",
+        "OTRA_AUTORIDAD": "categoria",
+        "AVERIGUA": "sin_evidencia",
+    }
+    motivo = por_estado.get(res["estado"], "sin_evidencia")
+    if titular_discrepa and res["estado"] in ("AVERIGUA", "POR_VENCER"):
+        motivo = "titular"
+    res["motivo_principal"] = motivo
     return res
 
 
