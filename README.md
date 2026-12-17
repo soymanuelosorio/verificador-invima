@@ -26,7 +26,7 @@ filas sin buscador de nombre comercial. Esta herramienta cierra ese paso.
 
 ## Qué devuelve
 
-Un semáforo, un estado y el motivo. Tres colores, pero nueve estados: antes había tres
+Un semáforo, un estado y el motivo. Tres colores, pero once estados: antes había tres
 colores para cinco situaciones distintas y eso aplastaba casos que no son lo mismo.
 
 | Estado | Color | Significa |
@@ -151,7 +151,7 @@ Opciones:
 
 | Opción | Para qué |
 | --- | --- |
-| `--json` | Salida JSON completa (semaforo, motivos, registros, alertas, avisos, fuentes). |
+| `--json` | Salida JSON completa (semaforo, motivos, registros, alertas, avisos, fuentes). Con `--lote`, un objeto JSON por línea, uno por producto, y el progreso por stderr. |
 | `--tipo` | Declara la categoría: `suplemento`, `alimento`, `cosmetico`, `medicamento`, `dispositivo`, `aseo`, `plaguicida`, `odontologico`, `veterinario`, `otro`. Prevalece para la exención, pero no limpia una prohibición. |
 | `--titular` | Importador o titular que declaras. Si coincide con el del registro encontrado, afina el candidato y lo dice, pero no llega a verde: es una autodeclaración. Si no coincide, lo avisa. |
 | `--lote` | Archivo con un producto por línea. Evalúa todos y resume al final. |
@@ -350,8 +350,9 @@ sustituye.
 
 ## Pruebas con datos reales
 
-Trece casos corridos contra la API el 16 de diciembre de 2026. La salida completa de cada
-uno está en [`pruebas.md`](pruebas.md). Las pruebas de `tests/` son otra cosa: corren sin
+Dieciséis casos corridos contra la API el 17 de diciembre de 2026. La tabla resume los
+trece más ilustrativos; la salida completa de los dieciséis está en
+[`pruebas.md`](pruebas.md). Las pruebas de `tests/` son otra cosa: corren sin
 red y no dependen del estado de las fuentes.
 
 | Consulta | Resultado | Qué muestra |

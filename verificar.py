@@ -2039,38 +2039,41 @@ def imprimir(res, usar_color=True, limite=5):
 # --------------------------------------------------------------------------
 
 def evaluar_lote(ruta, tipo_forzado=None, sin_alertas=False, titular=None,
-                 pausa=0.5, usar_color=True):
+                 pausa=0.5, usar_color=True, salida=None):
     """
     Evalua una lista de productos, uno por linea, y resume el resultado.
 
     Va de a uno a proposito: datos.gov.co limita las consultas seguidas y las
     busquedas por LIKE pueden tardar varios segundos. Por eso hay una pausa.
     """
+    if salida is None:
+        salida = sys.stdout
     with open(ruta, encoding="utf-8") as f:
         lineas = [l.strip() for l in f
                   if l.strip() and not l.strip().startswith("#")]
     resultados = []
     for i, consulta in enumerate(lineas, 1):
-        print(_c("[%d/%d] %s" % (i, len(lineas), consulta), NEGRITA, usar_color))
+        print(_c("[%d/%d] %s" % (i, len(lineas), consulta), NEGRITA, usar_color),
+              file=salida)
         try:
             res = evaluar(consulta, tipo_forzado=tipo_forzado,
                           sin_alertas=sin_alertas, titular=titular)
         except ErrorFuente as e:
             resultados.append({"consulta": consulta, "error": str(e)})
-            print("   error: %s" % e)
+            print("   error: %s" % e, file=salida)
             continue
         resultados.append(res)
         print("   %s  ·  %s  ·  %s" % (
             _c(res["semaforo"].upper(), res["semaforo"], usar_color),
-            res.get("estado") or "", res["resumen"]))
+            res.get("estado") or "", res["resumen"]), file=salida)
         if pausa and i < len(lineas):
             time.sleep(pausa)
     verdes = [r for r in resultados if r.get("semaforo") == "verde"]
     rojos = [r for r in resultados if r.get("semaforo") == "rojo"]
-    print()
+    print(file=salida)
     print("%d producto(s): %d verde, %d amarillo, %d rojo" % (
         len(resultados), len(verdes),
-        len(resultados) - len(verdes) - len(rojos), len(rojos)))
+        len(resultados) - len(verdes) - len(rojos), len(rojos)), file=salida)
     return resultados
 
 
@@ -2108,12 +2111,17 @@ def main(argv=None):
             resultados = evaluar_lote(args.lote, tipo_forzado=args.tipo,
                                       sin_alertas=args.sin_alertas,
                                       titular=args.titular, pausa=args.pausa,
-                                      usar_color=usar_color)
+                                      usar_color=usar_color,
+                                      salida=sys.stderr if args.json else None)
         except (ErrorFuente, OSError) as e:
             print("Error leyendo o consultando: %s" % e, file=sys.stderr)
             return 2
         if args.json:
-            print(json.dumps(resultados, ensure_ascii=False, indent=2))
+            # Un objeto por linea (JSON Lines): asi se puede procesar el lote
+            # con jq o con un bucle sin cargar todo en memoria, y el progreso
+            # no ensucia la salida.
+            for r in resultados:
+                print(json.dumps(r, ensure_ascii=False))
         return 0
 
     try:

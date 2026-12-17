@@ -372,6 +372,51 @@ class TestEstados(Base):
             verificar.imprimir(res, usar_color=False)
         self.assertIn("Coincide con el código verificado", salida.getvalue())
 
+    def test_el_bloque_de_la_alerta_que_coincide_trae_numero_y_motivo(self):
+        self.alertas = self.alerta()
+        res = self.evaluar("echo free", sin_alertas=False)
+        salida = io.StringIO()
+        with contextlib.redirect_stdout(salida):
+            verificar.imprimir(res, usar_color=False)
+        texto = salida.getvalue()
+        bloque = texto.split("POR QUÉ")[0]
+        self.assertIn("157-2026", bloque)
+        self.assertIn("Producto fraudulento", bloque)
+        self.assertIn("coincide con el producto", bloque)
+
+    def test_solo_parecido_de_texto_no_abre_el_bloque_de_arriba(self):
+        # Una alerta que el buscador devolvio por parecido no es una alerta
+        # sobre este producto: va abajo, como pista, y no mueve el estado.
+        self.alertas = self.alerta("relacionada")
+        res = self.evaluar("echo free", sin_alertas=False)
+        self.assertNotIn(res["estado"], ("ALERTA", "ALERTA_POR_CONFIRMAR"))
+        salida = io.StringIO()
+        with contextlib.redirect_stdout(salida):
+            verificar.imprimir(res, usar_color=False)
+        texto = salida.getvalue()
+        self.assertNotIn("ALERTAS SANITARIAS", texto)
+        self.assertIn("ALERTAS RELACIONADAS", texto)
+        self.assertIn("no son este producto", texto)
+
+    def test_la_categoria_del_candidato_dice_no_verificada(self):
+        # La categoria que sale del registro candidato no es un dato de este
+        # producto, y la linea lo dice con el registro del que salio.
+        self.filas_nombre = [fila(rsynso="NSOC11111-20CO",
+                                  producto="CREMA HIDRATANTE",
+                                  grupo="COSMETICOS",
+                                  nombredireccion="DIRECCIÓN DE COSMÉTICOS")]
+        res = self.evaluar("crema hidratante")
+        self.assertEqual(res["categoria"]["origen"], "candidato")
+        self.assertEqual(res["categoria"]["registro_candidato"], "NSOC11111-20CO")
+        salida = io.StringIO()
+        with contextlib.redirect_stdout(salida):
+            verificar.imprimir(res, usar_color=False)
+        lineas = [l for l in salida.getvalue().splitlines()
+                  if l.startswith("CATEGORÍA")]
+        self.assertEqual(len(lineas), 1)
+        self.assertIn("no verificada para tu producto", lineas[0])
+        self.assertIn("NSOC11111-20CO", lineas[0])
+
     def test_alerta_por_titular_sin_codigo_es_amarilla(self):
         self.alertas = self.alerta("titular")
         res = self.evaluar("echo free", sin_alertas=False)

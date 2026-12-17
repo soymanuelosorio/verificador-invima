@@ -11,6 +11,7 @@ Desde la raiz del repo:
 
 import contextlib
 import io
+import json
 import os
 import stat
 import tempfile
@@ -133,3 +134,86 @@ class TestLote(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestLoteJson(unittest.TestCase):
+    """--json con --lote: un objeto por linea, y el archivo no se toca."""
+
+    def setUp(self):
+        self.dir = tempfile.mkdtemp(prefix="lotejson-")
+        self.ruta = os.path.join(self.dir, "productos.txt")
+
+    def tearDown(self):
+        for nombre in os.listdir(self.dir):
+            os.remove(os.path.join(self.dir, nombre))
+        os.rmdir(self.dir)
+
+    def escribir(self, contenido):
+        with io.open(self.ruta, "w", encoding="utf-8") as f:
+            f.write(contenido)
+        return self.ruta
+
+    def correr(self, argv, falla=None):
+        def falso_evaluar(consulta, **kw):
+            if falla and consulta == falla:
+                raise verificar.ErrorFuente("sin red")
+            return dict(resumen("amarillo", "AVERIGUA"), consulta=consulta)
+
+        salida, error = io.StringIO(), io.StringIO()
+        with mock.patch.object(verificar, "evaluar", falso_evaluar):
+            with contextlib.redirect_stdout(salida), \
+                 contextlib.redirect_stderr(error):
+                codigo = verificar.main(argv)
+        return codigo, salida.getvalue(), error.getvalue()
+
+    def test_un_objeto_por_linea(self):
+        self.escribir("uno\ndos\ntres\n")
+        codigo, salida, _ = self.correr(["--lote", self.ruta, "--json",
+                                         "--pausa", "0"])
+        self.assertEqual(codigo, 0)
+        lineas = [l for l in salida.splitlines() if l.strip()]
+        self.assertEqual(len(lineas), 3)
+        objetos = [json.loads(l) for l in lineas]
+        self.assertEqual([o["consulta"] for o in objetos], ["uno", "dos", "tres"])
+
+    def test_cada_linea_es_un_json_valido_por_si_sola(self):
+        # Nada de arreglos ni de objetos partidos: cada linea se procesa sola,
+        # que es lo que necesita un bucle o jq.
+        self.escribir("uno\ndos\n")
+        _, salida, _ = self.correr(["--lote", self.ruta, "--json", "--pausa", "0"])
+        for linea in salida.splitlines():
+            if not linea.strip():
+                continue
+            dato = json.loads(linea)
+            self.assertIsInstance(dato, dict)
+            self.assertIn("consulta", dato)
+        self.assertFalse(salida.strip().startswith("["))
+
+    def test_el_progreso_no_ensucia_la_salida(self):
+        self.escribir("uno\ndos\n")
+        _, salida, error = self.correr(["--lote", self.ruta, "--json",
+                                        "--pausa", "0"])
+        self.assertNotIn("[1/2]", salida)
+        self.assertNotIn("producto(s):", salida)
+        self.assertIn("[1/2]", error)
+
+    def test_el_archivo_de_entrada_queda_intacto(self):
+        contenido = "# comentario\nuno\ndos\n"
+        self.escribir(contenido)
+        with io.open(self.ruta, "rb") as f:
+            antes = f.read()
+        self.correr(["--lote", self.ruta, "--json", "--pausa", "0"])
+        with io.open(self.ruta, "rb") as f:
+            despues = f.read()
+        self.assertEqual(antes, despues)
+
+    def test_un_error_de_fuente_es_un_objeto_mas(self):
+        self.escribir("uno\ndos\n")
+        _, salida, _ = self.correr(["--lote", self.ruta, "--json", "--pausa", "0"],
+                                   falla="dos")
+        objetos = [json.loads(l) for l in salida.splitlines() if l.strip()]
+        self.assertEqual(len(objetos), 2)
+        self.assertEqual(objetos[0]["consulta"], "uno")
+        self.assertEqual(objetos[1]["consulta"], "dos")
+        self.assertIn("error", objetos[1])
+        self.assertNotIn("semaforo", objetos[1])
