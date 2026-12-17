@@ -1,6 +1,6 @@
 # Pruebas con datos reales
 
-Salida tal cual de `python verificar.py`, corrida contra las APIs el **16 de diciembre de 2026**.
+Salida tal cual de `python verificar.py`, corrida contra las APIs el **17 de diciembre de 2026**.
 Sin colores (`--sin-color`) para que se lea igual en cualquier terminal y en GitHub.
 
 Las pruebas de `tests/` son distintas: corren sin red y no dependen del estado de las fuentes.
@@ -8,7 +8,7 @@ Las pruebas de `tests/` son distintas: corren sin red y no dependen del estado d
 ## 1. Producto sin registro identificable
 
 ```bash
-$ python3 verificar.py "rodillera con soporte metalico ref 3129" --sin-color
+$ python3 verificar.py "rodillera con soporte metalico ref 3129" --sin-color --sin-alertas
 ```
 
 ```
@@ -28,7 +28,7 @@ POR QUÉ
   · La categoría DISPOSITIVO MÉDICO exige registro sanitario. Pide el número
     al proveedor: sin él no se puede cerrar la verificación.
 
-CATEGORÍA   DISPOSITIVO MÉDICO · requiere registro sanitario · señal: dirección del INVIMA: DIRECCIÓN DE DISPOSITIVOS MÉDICOS · dato del registro
+CATEGORÍA   DISPOSITIVO MÉDICO · requiere registro sanitario · señal: dirección del INVIMA: DIRECCIÓN DE DISPOSITIVOS MÉDICOS · categoría según el registro candidato INVIMA 2017DM-0016695, no verificada para tu producto
 
 BASE LEGAL
   Norma: Decreto 4725 de 2005: registro sanitario para dispositivos medicos,
@@ -66,11 +66,9 @@ CANDIDATOS (5 de 7)
       MEDICO QUIRURGICOS · clase de riesgo I · IMPORTAR Y VENDER · parcial
       (2/3 términos)
 
-ALERTAS RELACIONADAS (sin coincidencia de nombre)
-  · 037-2019 Órtesis Otto Bock — 12-03-2019 · Producto defectuoso
-  El buscador las devuelve por parecido de texto; no son este producto.
-
 AVISOS
+  · La categoría DISPOSITIVO MÉDICO sale del registro candidato INVIMA
+    2017DM-0016695, no de un dato verificado para tu producto.
   · Ningún candidato tiene coincidencia confirmada: el dataset no trae marca
     ni referencia comercial, así que un nombre de catálogo de dropshipping
     casi nunca coincide palabra por palabra.
@@ -79,13 +77,13 @@ FUENTES
   Registros: https://www.datos.gov.co/Salud-y-Protecci-n-Social/INFORMACI-N-SOBRE-RS-Y-NSO-VIGENTES-Y-VENCIDAS/ui32-p9f2
   Alertas:   https://investigacionsanitaria.invima.gov.co/alertas-sanitarias
   Consultas: busqueda por nombre (texto completo (rodillera))
-  Datos consultados el 2026-12-16. El dataset es público y puede ir con retraso frente al estado real del registro.
+  Datos consultados el 2026-12-17. El dataset es público y puede ir con retraso frente al estado real del registro.
 ```
 
 ## 2. Nombre que no dice la categoria
 
 ```bash
-$ python3 verificar.py "Lullabites" --sin-color
+$ python3 verificar.py "Lullabites" --sin-color --sin-alertas
 ```
 
 ```
@@ -107,7 +105,7 @@ POR QUÉ
     dispositivo médico, sí lo necesita: usa --tipo para forzar la categoría
     (por ejemplo --tipo suplemento).
 
-CATEGORÍA   SIN CATEGORÍA CLARA · no se pudo determinar si requiere registro · estimada por palabras
+CATEGORÍA   SIN CATEGORÍA CLARA · no se pudo determinar si requiere registro · estimada por palabras del nombre
 
 BASE LEGAL
   No hay una norma verificada para esta categoria en esta version de la
@@ -119,21 +117,17 @@ SIN REGISTROS
   'lulla'). Se descartaron 10 registro(s) que solo compartían letras, por
   ejemplo: LAMPARA DE FOTOTERAPIA LULLABY.
 
-ALERTAS SANITARIAS
-  Ninguna alerta menciona este producto ni su titular (se consultó:
-  Lullabites).
-
 FUENTES
   Registros: https://www.datos.gov.co/Salud-y-Protecci-n-Social/INFORMACI-N-SOBRE-RS-Y-NSO-VIGENTES-Y-VENCIDAS/ui32-p9f2
   Alertas:   https://investigacionsanitaria.invima.gov.co/alertas-sanitarias
   Consultas: rsynso (replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'LULLABITES%' or replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'INVIMALULLABITES%'); busqueda por nombre (prefijo 'lulla')
-  Datos consultados el 2026-12-16. El dataset es público y puede ir con retraso frente al estado real del registro.
+  Datos consultados el 2026-12-17. El dataset es público y puede ir con retraso frente al estado real del registro.
 ```
 
 ## 3. Categoria forzada por el usuario
 
 ```bash
-$ python3 verificar.py "Lullabites" --tipo suplemento --sin-color
+$ python3 verificar.py "Lullabites" --tipo suplemento --sin-color --sin-alertas
 ```
 
 ```
@@ -168,15 +162,11 @@ SIN REGISTROS
   'lulla'). Se descartaron 10 registro(s) que solo compartían letras, por
   ejemplo: LAMPARA DE FOTOTERAPIA LULLABY.
 
-ALERTAS SANITARIAS
-  Ninguna alerta menciona este producto ni su titular (se consultó:
-  Lullabites).
-
 FUENTES
   Registros: https://www.datos.gov.co/Salud-y-Protecci-n-Social/INFORMACI-N-SOBRE-RS-Y-NSO-VIGENTES-Y-VENCIDAS/ui32-p9f2
   Alertas:   https://investigacionsanitaria.invima.gov.co/alertas-sanitarias
   Consultas: rsynso (replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'LULLABITES%' or replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'INVIMALULLABITES%'); busqueda por nombre (prefijo 'lulla')
-  Datos consultados el 2026-12-16. El dataset es público y puede ir con retraso frente al estado real del registro.
+  Datos consultados el 2026-12-17. El dataset es público y puede ir con retraso frente al estado real del registro.
 ```
 
 ## 4. Alerta sanitaria
@@ -203,7 +193,7 @@ POR QUÉ
     PDF y confirma marca, lote y titular antes de descartar el producto o de
     seguir con la campaña.
 
-CATEGORÍA   SIN CATEGORÍA CLARA · no se pudo determinar si requiere registro · estimada por palabras
+CATEGORÍA   SIN CATEGORÍA CLARA · no se pudo determinar si requiere registro · estimada por palabras del nombre
 
 BASE LEGAL
   No hay una norma verificada para esta categoria en esta version de la
@@ -230,13 +220,13 @@ FUENTES
   Registros: https://www.datos.gov.co/Salud-y-Protecci-n-Social/INFORMACI-N-SOBRE-RS-Y-NSO-VIGENTES-Y-VENCIDAS/ui32-p9f2
   Alertas:   https://investigacionsanitaria.invima.gov.co/alertas-sanitarias
   Consultas: rsynso (replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'ECHOFREE%' or replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'INVIMAECHOFREE%'); busqueda por nombre (texto completo (echo))
-  Datos consultados el 2026-12-16. El dataset es público y puede ir con retraso frente al estado real del registro.
+  Datos consultados el 2026-12-17. El dataset es público y puede ir con retraso frente al estado real del registro.
 ```
 
 ## 5. Numero de registro vigente
 
 ```bash
-$ python3 verificar.py "SD2017-0003989" --sin-color
+$ python3 verificar.py "SD2017-0003989" --sin-color --sin-alertas
 ```
 
 ```
@@ -250,7 +240,7 @@ CONSULTA  SD2017-0003989
 ==============================================================================
 
 POR QUÉ
-  · El registro SD2017-0003989 está Vigente, vence el 2027-03-23 (97 días) y
+  · El registro SD2017-0003989 está Vigente, vence el 2027-03-23 (96 días) y
     el titular es SOLARVIT COLOMBIA S.A.S.
   · Confirmado por número de registro: es la única vía que llega a verde.
     Queda un paso humano: que ese número sea el del producto que vas a vender
@@ -272,22 +262,17 @@ REGISTROS
       SUPLEMENTO DIETARIO · IMPORTAR, EMPACAR Y VENDER · marca: NATURAL
       NUTRITION®
 
-ALERTAS RELACIONADAS (sin coincidencia de nombre)
-  ·  Biotina, Luffa, aceite de cannabis — 20-05-2024 · Producto fraudulento
-  ·  Alerta sanitaria sobre: BIOCOMPLEX 12 PLUS — 14-06-2023 · Alerta sanitaria especial
-  El buscador las devuelve por parecido de texto; no son este producto.
-
 FUENTES
   Registros: https://www.datos.gov.co/Salud-y-Protecci-n-Social/INFORMACI-N-SOBRE-RS-Y-NSO-VIGENTES-Y-VENCIDAS/ui32-p9f2
   Alertas:   https://investigacionsanitaria.invima.gov.co/alertas-sanitarias
   Consultas: rsynso (replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') = 'SD20170003989' or replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') = 'INVIMASD20170003989'); busqueda por nombre (texto completo (sd2017)); marca en dataset de suplementos
-  Datos consultados el 2026-12-16. El dataset es público y puede ir con retraso frente al estado real del registro.
+  Datos consultados el 2026-12-17. El dataset es público y puede ir con retraso frente al estado real del registro.
 ```
 
 ## 6. Codigo con espacio interno, vencido
 
 ```bash
-$ python3 verificar.py "L-003897 R1" --sin-color
+$ python3 verificar.py "L-003897 R1" --sin-color --sin-alertas
 ```
 
 ```
@@ -321,22 +306,17 @@ REGISTROS
       RON "VIEJO CARIBE 1917".
       BEBIDAS ALCOHOLICAS · ELABORAR Y VENDER
 
-ALERTAS RELACIONADAS (sin coincidencia de nombre)
-  ·  Informe de seguridad sobre Trucal U, Trulab N, Trulab P, Trulab Protei — 11-03-2016 ·
-  · 154-2026 NTSH AccuBind ELISA Kit - 192 Wells - NTSH AccuBind ELISA Kit - 480 We — 23-11-2026 ·
-  El buscador las devuelve por parecido de texto; no son este producto.
-
 FUENTES
   Registros: https://www.datos.gov.co/Salud-y-Protecci-n-Social/INFORMACI-N-SOBRE-RS-Y-NSO-VIGENTES-Y-VENCIDAS/ui32-p9f2
   Alertas:   https://investigacionsanitaria.invima.gov.co/alertas-sanitarias
   Consultas: rsynso (replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') = 'L003897R1' or replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') = 'INVIMAL003897R1' or replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') = 'L003897' or replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') = 'INVIMAL003897')
-  Datos consultados el 2026-12-16. El dataset es público y puede ir con retraso frente al estado real del registro.
+  Datos consultados el 2026-12-17. El dataset es público y puede ir con retraso frente al estado real del registro.
 ```
 
 ## 7. Nombre generico que coincide con el registro de otra empresa
 
 ```bash
-$ python3 verificar.py "serum vitamina c" --sin-color
+$ python3 verificar.py "serum vitamina c" --sin-color --sin-alertas
 ```
 
 ```
@@ -360,7 +340,7 @@ POR QUÉ
     genéricos coinciden con registros de terceros. Pide el número al proveedor
     y consúltalo.
 
-CATEGORÍA   COSMÉTICO · requiere registro sanitario · señal: dirección del INVIMA: DIRECCIÓN DE COSMÉTICOS · dato del registro
+CATEGORÍA   COSMÉTICO · requiere registro sanitario · señal: dirección del INVIMA: DIRECCIÓN DE COSMÉTICOS · categoría según el registro candidato NSOC00643-20CO, no verificada para tu producto
 
 BASE LEGAL
   Norma: Decreto 219 de 1998, articulo 13 (registro sanitario obligatorio) y
@@ -393,12 +373,9 @@ CANDIDATOS (5 de 82)
       LUXURY FACE SERUM VITAMINA C
       COSMETICOS · NO APLICA · confirmada
 
-ALERTAS RELACIONADAS (sin coincidencia de nombre)
-  ·  - PROBIÓTICOS FEMENINOS MARCA “FYORA” — 19-05-2026 · Producto fraudulento
-  · 1-2026 LEMME BURN CÁPSULAS — 27-01-2026 · Producto fraudulento
-  El buscador las devuelve por parecido de texto; no son este producto.
-
 AVISOS
+  · La categoría COSMÉTICO sale del registro candidato NSOC00643-20CO, no de
+    un dato verificado para tu producto.
   · Nunca se afirma que el producto tiene registro cuando solo coincide el
     nombre. Con el número en la mano la respuesta es definitiva.
   · Ningún candidato tiene coincidencia confirmada: el dataset no trae marca
@@ -409,13 +386,13 @@ FUENTES
   Registros: https://www.datos.gov.co/Salud-y-Protecci-n-Social/INFORMACI-N-SOBRE-RS-Y-NSO-VIGENTES-Y-VENCIDAS/ui32-p9f2
   Alertas:   https://investigacionsanitaria.invima.gov.co/alertas-sanitarias
   Consultas: rsynso (replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'SERUMVITAMINAC%' or replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'INVIMASERUMVITAMINAC%'); busqueda por nombre (texto completo (vitamina serum))
-  Datos consultados el 2026-12-16. El dataset es público y puede ir con retraso frente al estado real del registro.
+  Datos consultados el 2026-12-17. El dataset es público y puede ir con retraso frente al estado real del registro.
 ```
 
 ## 8. Mismo caso con el titular declarado por el usuario
 
 ```bash
-$ python3 verificar.py "serum vitamina c" --titular "LUISA CHIMA S.A.S." --sin-color
+$ python3 verificar.py "serum vitamina c" --titular "LUISA CHIMA S.A.S." --sin-color --sin-alertas
 ```
 
 ```
@@ -435,7 +412,7 @@ POR QUÉ
     ese registro cubra el producto que vas a vender. Pide el número de
     registro al proveedor y consúltalo. Solo el número llega a verde.
 
-CATEGORÍA   COSMÉTICO · requiere registro sanitario · señal: dirección del INVIMA: DIRECCIÓN DE COSMÉTICOS · dato del registro
+CATEGORÍA   COSMÉTICO · requiere registro sanitario · señal: dirección del INVIMA: DIRECCIÓN DE COSMÉTICOS · categoría según el registro candidato NSOC00643-20CO, no verificada para tu producto
 
 BASE LEGAL
   Norma: Decreto 219 de 1998, articulo 13 (registro sanitario obligatorio) y
@@ -469,12 +446,9 @@ CANDIDATOS (5 de 82)
       LUXURY FACE SERUM VITAMINA C
       COSMETICOS · NO APLICA · confirmada
 
-ALERTAS RELACIONADAS (sin coincidencia de nombre)
-  ·  - PROBIÓTICOS FEMENINOS MARCA “FYORA” — 19-05-2026 · Producto fraudulento
-  · 1-2026 LEMME BURN CÁPSULAS — 27-01-2026 · Producto fraudulento
-  El buscador las devuelve por parecido de texto; no son este producto.
-
 AVISOS
+  · La categoría COSMÉTICO sale del registro candidato NSOC00643-20CO, no de
+    un dato verificado para tu producto.
   · Ningún candidato tiene coincidencia confirmada: el dataset no trae marca
     ni referencia comercial, así que un nombre de catálogo de dropshipping
     casi nunca coincide palabra por palabra.
@@ -483,13 +457,13 @@ FUENTES
   Registros: https://www.datos.gov.co/Salud-y-Protecci-n-Social/INFORMACI-N-SOBRE-RS-Y-NSO-VIGENTES-Y-VENCIDAS/ui32-p9f2
   Alertas:   https://investigacionsanitaria.invima.gov.co/alertas-sanitarias
   Consultas: rsynso (replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'SERUMVITAMINAC%' or replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'INVIMASERUMVITAMINAC%'); busqueda por nombre (texto completo (vitamina serum))
-  Datos consultados el 2026-12-16. El dataset es público y puede ir con retraso frente al estado real del registro.
+  Datos consultados el 2026-12-17. El dataset es público y puede ir con retraso frente al estado real del registro.
 ```
 
 ## 9. Gafas de aumento: dispositivo medico, sin registro propio
 
 ```bash
-$ python3 verificar.py "gafas de aumento" --sin-color
+$ python3 verificar.py "gafas de aumento" --sin-color --sin-alertas
 ```
 
 ```
@@ -509,7 +483,7 @@ POR QUÉ
   · La categoría DISPOSITIVO MÉDICO exige registro sanitario. Pide el número
     al proveedor: sin él no se puede cerrar la verificación.
 
-CATEGORÍA   DISPOSITIVO MÉDICO · requiere registro sanitario · señal: dirección del INVIMA: DIRECCIÓN DE DISPOSITIVOS MÉDICOS · dato del registro
+CATEGORÍA   DISPOSITIVO MÉDICO · requiere registro sanitario · señal: dirección del INVIMA: DIRECCIÓN DE DISPOSITIVOS MÉDICOS · categoría según el registro candidato INVIMA 2022DM-0025726, no verificada para tu producto
 
 BASE LEGAL
   Norma: Decreto 4725 de 2005: registro sanitario para dispositivos medicos,
@@ -539,12 +513,9 @@ CANDIDATOS (4 de 4)
       MEDICO QUIRURGICOS · clase de riesgo I · IMPORTAR Y VENDER · parcial
       (2/2 términos)
 
-ALERTAS RELACIONADAS (sin coincidencia de nombre)
-  ·  Alimento líquido para preparar bebidas de plantas aromáticas con boroj — 09-07-2026 · Producto fraudulento
-  ·  RETRATUTIDA y RETATUTRIDE — 23-06-2026 · Producto fraudulento
-  El buscador las devuelve por parecido de texto; no son este producto.
-
 AVISOS
+  · La categoría DISPOSITIVO MÉDICO sale del registro candidato INVIMA
+    2022DM-0025726, no de un dato verificado para tu producto.
   · Ningún candidato tiene coincidencia confirmada: el dataset no trae marca
     ni referencia comercial, así que un nombre de catálogo de dropshipping
     casi nunca coincide palabra por palabra.
@@ -553,13 +524,13 @@ FUENTES
   Registros: https://www.datos.gov.co/Salud-y-Protecci-n-Social/INFORMACI-N-SOBRE-RS-Y-NSO-VIGENTES-Y-VENCIDAS/ui32-p9f2
   Alertas:   https://investigacionsanitaria.invima.gov.co/alertas-sanitarias
   Consultas: rsynso (replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'GAFASDEAUMENTO%' or replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'INVIMAGAFASDEAUMENTO%'); busqueda por nombre (texto completo (aumento gafas))
-  Datos consultados el 2026-12-16. El dataset es público y puede ir con retraso frente al estado real del registro.
+  Datos consultados el 2026-12-17. El dataset es público y puede ir con retraso frente al estado real del registro.
 ```
 
-## 10. Carillas dentales: no se pueden pautar
+## 10. Carillas dentales: prohibicion por confirmar, no confirmada
 
 ```bash
-$ python3 verificar.py "carillas dentales" --sin-color
+$ python3 verificar.py "carillas dentales" --sin-color --sin-alertas
 ```
 
 ```
@@ -567,20 +538,21 @@ $ python3 verificar.py "carillas dentales" --sin-color
 CONSULTA  carillas dentales
  TIPO       nombre de producto
  BÚSQUEDA   código CARILLASDENTALES (sin coincidencias) · nombre: carillas dentales
- RESULTADO  ROJO  ·  No se puede pautar al público general
- ESTADO     PROHIBIDO_PAUTAR
+ RESULTADO  AMARILLO  ·  Puede ser un producto que no se puede pautar: confírmalo
+ ESTADO     PROHIBICION_POR_CONFIRMAR
 ==============================================================================
 
 POR QUÉ
-  · El producto es un dispositivo bucal sobre medida. No lleva registro
-    sanitario, pero la Resolución 214 de 2022 exige prescripción de odontólogo
-    y la Circular Externa 008 de 2025 restringe su publicidad frente al
-    público general.
-  · Pautarlo no es un problema de registro: es un problema de publicidad. Si
-    además es un kit para el consumidor y no un dispositivo sobre medida,
-    entonces sí exige registro de dispositivo médico.
+  · El nombre del producto apunta a un dispositivo bucal sobre medida. La
+    Resolución 214 de 2022 (artículo 31) prohíbe expresamente su publicidad y
+    la Circular Externa 008 de 2025 lo confirma: no debe existir ningún tipo
+    de publicidad dirigida al público general.
+  · Pero esa clasificación sale del nombre, no de un dato del producto: por
+    eso es una advertencia y no una prohibición confirmada. Si es un kit de
+    carillas para el consumidor y no un dispositivo sobre medida, entonces es
+    dispositivo médico y exige registro.
 
-CATEGORÍA   ODONTOLÓGICO SOBRE MEDIDA · no requiere registro del INVIMA · señal: producto bucal sobre medida · estimada por palabras
+CATEGORÍA   ODONTOLÓGICO SOBRE MEDIDA · no requiere registro del INVIMA · señal: producto bucal sobre medida · estimada por palabras del nombre
 
 BASE LEGAL
   Norma: Resolucion 214 de 2022 del Ministerio de Salud: requisitos sanitarios
@@ -623,15 +595,9 @@ CANDIDATOS (5 de 17)
       MEDICO QUIRURGICOS · clase de riesgo IIa · IMPORTAR Y VENDER · parcial
       (2/2 términos)
 
-ALERTAS RELACIONADAS (sin coincidencia de nombre)
-  ·  Informe de seguridad sobre: tapabocas, mascarillas o respiradores en e — 18-05-2020 ·
-  ·  Informe de seguridad sobre mascaras Unomedical LM Instrments — 30-05-2017 ·
-  El buscador las devuelve por parecido de texto; no son este producto.
-
 AVISOS
-  · La clasificación sale del nombre del producto. Confirma con el proveedor
-    si es sobre medida (con prescripción) o un kit de venta libre (con
-    registro).
+  · Confirma con el proveedor si es sobre medida (con prescripción) o un kit
+    de venta libre (con registro). Mientras no lo sepas, no lo pautes.
   · Ningún candidato tiene coincidencia confirmada: el dataset no trae marca
     ni referencia comercial, así que un nombre de catálogo de dropshipping
     casi nunca coincide palabra por palabra.
@@ -640,13 +606,177 @@ FUENTES
   Registros: https://www.datos.gov.co/Salud-y-Protecci-n-Social/INFORMACI-N-SOBRE-RS-Y-NSO-VIGENTES-Y-VENCIDAS/ui32-p9f2
   Alertas:   https://investigacionsanitaria.invima.gov.co/alertas-sanitarias
   Consultas: rsynso (replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'CARILLASDENTALES%' or replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'INVIMACARILLASDENTALES%'); busqueda por nombre (texto completo (carillas dentales))
-  Datos consultados el 2026-12-16. El dataset es público y puede ir con retraso frente al estado real del registro.
+  Datos consultados el 2026-12-17. El dataset es público y puede ir con retraso frente al estado real del registro.
 ```
 
-## 11. Champu para mascotas: lo vigila el ICA
+## 11. Mismas carillas con la categoria declarada
 
 ```bash
-$ python3 verificar.py "champu para mascotas" --sin-color
+$ python3 verificar.py "carillas dentales" --tipo odontologico --sin-color --sin-alertas
+```
+
+```
+==============================================================================
+CONSULTA  carillas dentales
+ TIPO       nombre de producto
+ BÚSQUEDA   código CARILLASDENTALES (sin coincidencias) · nombre: carillas dentales
+ RESULTADO  ROJO  ·  No se puede pautar al público general
+ ESTADO     PROHIBIDO_PAUTAR
+==============================================================================
+
+POR QUÉ
+  · Es un dispositivo bucal sobre medida: no lleva registro sanitario, pero la
+    Resolución 214 de 2022 (artículo 31) prohíbe expresamente su publicidad y
+    la Circular Externa 008 de 2025 lo confirma: no debe existir ningún tipo
+    de publicidad dirigida al público general.
+  · Pautarlo no es un problema de registro: es un problema de publicidad. La
+    categoría la declaraste tú con --tipo; si en realidad es un kit para el
+    consumidor, entonces es dispositivo médico y exige registro.
+
+CATEGORÍA   ODONTOLÓGICO SOBRE MEDIDA · no requiere registro del INVIMA · señal: indicado por el usuario · categoría forzada por el usuario
+
+BASE LEGAL
+  Norma: Resolucion 214 de 2022 del Ministerio de Salud: requisitos sanitarios
+  de los dispositivos medicos sobre medida bucal. No llevan registro
+  sanitario, pero exigen prescripcion de odontologo
+  Circular Externa 008 de 2025 del Ministerio de Salud, literal A: regula la
+  publicidad de los dispositivos medicos sobre medida bucal y la restringe
+  frente al publico general.
+  Si el producto es un kit de carillas de resina para el consumidor y no un
+  dispositivo sobre medida, entonces es dispositivo medico y si exige registro
+  (Decreto 4725 de 2005). En los dos casos, pautarlo asi no es viable.
+  https://normograma.invima.gov.co/compilacion/docs/resolucion_minsaludps_0214_2022.htm
+
+CANDIDATOS (5 de 17)
+  1. INVIMA 2021DM-0022823   Vigente   vence 2031-01-19   COLTENE/WHALEDENT AG
+      BRILLIANT COMPONEER
+      MEDICO QUIRURGICOS · clase de riesgo IIa · IMPORTAR Y VENDER · parcial
+      (2/2 términos)
+
+  2. INVIMA 2018DM-0018042   Vigente   vence 2028-05-22   ORBIDENTAL S.A.S.
+      DENTAL DIAMOND BURS-FRESAS DENTALES DE DIAMANTE
+      MEDICO QUIRURGICOS · clase de riesgo IIa · IMPORTAR Y VENDER · parcial
+      (2/2 términos)
+
+  3. INVIMA 2018DM-0018312   Vigente   vence 2028-07-19   KULZER MEXICO S.A. DE C.V.
+      CHARISMA TOPAZ
+      MEDICO QUIRURGICOS · clase de riesgo IIa · IMPORTAR Y VENDER · parcial
+      (2/2 términos)
+
+  4. INVIMA 2021DM-0024498   Vigente   vence 2031-10-28   KULZER MEXICO S.A DE C.V.
+      CHARISMA CLASSIC /CHARISMA DIAMOND /CHARISMA FLOW / CHARISMA SMART /
+      CHARISMA TOPAZ - LIGHT-CURING RADIOPAQUE MATERIAL FOR DENTAL
+      RESTORATIONS/ MATERIAL RADIOPACO FOTOPOLIMERIZABLE PARA RESTAURACIONES
+      ODONTOLOGICAS
+      MEDICO QUIRURGICOS · clase de riesgo IIa · IMPORTAR Y VENDER · parcial
+      (2/2 términos)
+
+  5. INVIMA 2018DM-0018415   Vigente   vence 2028-08-09   LA MUELA S.A.S
+      TEMPSMART- RESINA DE POLIMERACION DUAL PARA PUENTES Y CORONAS TEMPORALES
+      MEDICO QUIRURGICOS · clase de riesgo IIa · IMPORTAR Y VENDER · parcial
+      (2/2 términos)
+
+AVISOS
+  · Ningún candidato tiene coincidencia confirmada: el dataset no trae marca
+    ni referencia comercial, así que un nombre de catálogo de dropshipping
+    casi nunca coincide palabra por palabra.
+
+FUENTES
+  Registros: https://www.datos.gov.co/Salud-y-Protecci-n-Social/INFORMACI-N-SOBRE-RS-Y-NSO-VIGENTES-Y-VENCIDAS/ui32-p9f2
+  Alertas:   https://investigacionsanitaria.invima.gov.co/alertas-sanitarias
+  Consultas: rsynso (replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'CARILLASDENTALES%' or replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'INVIMACARILLASDENTALES%'); busqueda por nombre (texto completo (carillas dentales))
+  Datos consultados el 2026-12-17. El dataset es público y puede ir con retraso frente al estado real del registro.
+```
+
+## 12. Mismas carillas declarando otro tipo: discrepancia
+
+```bash
+$ python3 verificar.py "carillas dentales" --tipo otro --sin-color --sin-alertas
+```
+
+```
+==============================================================================
+CONSULTA  carillas dentales
+ TIPO       nombre de producto
+ BÚSQUEDA   código CARILLASDENTALES (sin coincidencias) · nombre: carillas dentales
+ RESULTADO  AMARILLO  ·  Puede ser un producto que no se puede pautar: confírmalo
+ ESTADO     PROHIBICION_POR_CONFIRMAR
+==============================================================================
+
+POR QUÉ
+  · El nombre del producto apunta a un dispositivo bucal sobre medida. La
+    Resolución 214 de 2022 (artículo 31) prohíbe expresamente su publicidad y
+    la Circular Externa 008 de 2025 lo confirma: no debe existir ningún tipo
+    de publicidad dirigida al público general.
+  · Pero esa clasificación sale del nombre, no de un dato del producto: por
+    eso es una advertencia y no una prohibición confirmada. Si es un kit de
+    carillas para el consumidor y no un dispositivo sobre medida, entonces es
+    dispositivo médico y exige registro.
+  · Declaraste «otro», pero el nombre del producto sugiere un dispositivo
+    bucal sobre medida. Tu declaración manda para la exención, pero no limpia
+    la prohibición: mientras no se aclare, no lo pautes.
+
+CATEGORÍA   ODONTOLÓGICO SOBRE MEDIDA · no requiere registro del INVIMA · señal: producto bucal sobre medida · estimada por palabras del nombre
+
+BASE LEGAL
+  Norma: Resolucion 214 de 2022 del Ministerio de Salud: requisitos sanitarios
+  de los dispositivos medicos sobre medida bucal. No llevan registro
+  sanitario, pero exigen prescripcion de odontologo
+  Circular Externa 008 de 2025 del Ministerio de Salud, literal A: regula la
+  publicidad de los dispositivos medicos sobre medida bucal y la restringe
+  frente al publico general.
+  Si el producto es un kit de carillas de resina para el consumidor y no un
+  dispositivo sobre medida, entonces es dispositivo medico y si exige registro
+  (Decreto 4725 de 2005). En los dos casos, pautarlo asi no es viable.
+  https://normograma.invima.gov.co/compilacion/docs/resolucion_minsaludps_0214_2022.htm
+
+CANDIDATOS (5 de 17)
+  1. INVIMA 2021DM-0022823   Vigente   vence 2031-01-19   COLTENE/WHALEDENT AG
+      BRILLIANT COMPONEER
+      MEDICO QUIRURGICOS · clase de riesgo IIa · IMPORTAR Y VENDER · parcial
+      (2/2 términos)
+
+  2. INVIMA 2018DM-0018042   Vigente   vence 2028-05-22   ORBIDENTAL S.A.S.
+      DENTAL DIAMOND BURS-FRESAS DENTALES DE DIAMANTE
+      MEDICO QUIRURGICOS · clase de riesgo IIa · IMPORTAR Y VENDER · parcial
+      (2/2 términos)
+
+  3. INVIMA 2018DM-0018312   Vigente   vence 2028-07-19   KULZER MEXICO S.A. DE C.V.
+      CHARISMA TOPAZ
+      MEDICO QUIRURGICOS · clase de riesgo IIa · IMPORTAR Y VENDER · parcial
+      (2/2 términos)
+
+  4. INVIMA 2021DM-0024498   Vigente   vence 2031-10-28   KULZER MEXICO S.A DE C.V.
+      CHARISMA CLASSIC /CHARISMA DIAMOND /CHARISMA FLOW / CHARISMA SMART /
+      CHARISMA TOPAZ - LIGHT-CURING RADIOPAQUE MATERIAL FOR DENTAL
+      RESTORATIONS/ MATERIAL RADIOPACO FOTOPOLIMERIZABLE PARA RESTAURACIONES
+      ODONTOLOGICAS
+      MEDICO QUIRURGICOS · clase de riesgo IIa · IMPORTAR Y VENDER · parcial
+      (2/2 términos)
+
+  5. INVIMA 2018DM-0018415   Vigente   vence 2028-08-09   LA MUELA S.A.S
+      TEMPSMART- RESINA DE POLIMERACION DUAL PARA PUENTES Y CORONAS TEMPORALES
+      MEDICO QUIRURGICOS · clase de riesgo IIa · IMPORTAR Y VENDER · parcial
+      (2/2 términos)
+
+AVISOS
+  · Confirma con el proveedor si es sobre medida (con prescripción) o un kit
+    de venta libre (con registro). Mientras no lo sepas, no lo pautes.
+  · Ningún candidato tiene coincidencia confirmada: el dataset no trae marca
+    ni referencia comercial, así que un nombre de catálogo de dropshipping
+    casi nunca coincide palabra por palabra.
+
+FUENTES
+  Registros: https://www.datos.gov.co/Salud-y-Protecci-n-Social/INFORMACI-N-SOBRE-RS-Y-NSO-VIGENTES-Y-VENCIDAS/ui32-p9f2
+  Alertas:   https://investigacionsanitaria.invima.gov.co/alertas-sanitarias
+  Consultas: rsynso (replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'CARILLASDENTALES%' or replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'INVIMACARILLASDENTALES%'); busqueda por nombre (texto completo (carillas dentales))
+  Datos consultados el 2026-12-17. El dataset es público y puede ir con retraso frente al estado real del registro.
+```
+
+## 13. Champu para mascotas: lo vigila el ICA
+
+```bash
+$ python3 verificar.py "champu para mascotas" --sin-color --sin-alertas
 ```
 
 ```
@@ -665,7 +795,7 @@ POR QUÉ
   · Que no aparezca en el dataset del INVIMA no dice nada sobre su legalidad:
     esa verificación hay que hacerla en el ICA.
 
-CATEGORÍA   COSMÉTICO VETERINARIO · requiere registro ante el ICA, no ante el INVIMA · señal: producto de uso animal · estimada por palabras
+CATEGORÍA   COSMÉTICO VETERINARIO · requiere registro ante el ICA, no ante el INVIMA · señal: producto de uso animal · estimada por palabras del nombre
 
 BASE LEGAL
   Norma: Resolucion 54 de 2020 del ICA: requisitos y procedimiento para el
@@ -680,21 +810,17 @@ SIN REGISTROS
   solo compartían letras, por ejemplo: REMOVEDOR DE OLORES Y MANCHAS
   ENZIMATICO MASCOTAS ANTIBACTERIAL.
 
-ALERTAS SANITARIAS
-  Ninguna alerta menciona este producto ni su titular (se consultó: champu
-  para mascotas, champuparamascotas, mascotas).
-
 FUENTES
   Registros: https://www.datos.gov.co/Salud-y-Protecci-n-Social/INFORMACI-N-SOBRE-RS-Y-NSO-VIGENTES-Y-VENCIDAS/ui32-p9f2
   Alertas:   https://investigacionsanitaria.invima.gov.co/alertas-sanitarias
   Consultas: rsynso (replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'CHAMPUPARAMASCOTAS%' or replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'INVIMACHAMPUPARAMASCOTAS%'); busqueda por nombre (texto completo (mascotas))
-  Datos consultados el 2026-12-16. El dataset es público y puede ir con retraso frente al estado real del registro.
+  Datos consultados el 2026-12-17. El dataset es público y puede ir con retraso frente al estado real del registro.
 ```
 
-## 12. Codigo que no existe
+## 14. Codigo que no existe
 
 ```bash
-$ python3 verificar.py "C-1234" --sin-color
+$ python3 verificar.py "C-1234" --sin-color --sin-alertas
 ```
 
 ```
@@ -714,7 +840,7 @@ POR QUÉ
     ser nuevo y no estar aún en el dataset. Pide el número completo al
     proveedor y confírmalo en el buscador del INVIMA antes de usarlo.
 
-CATEGORÍA   SIN CATEGORÍA CLARA · no se pudo determinar si requiere registro · estimada por palabras
+CATEGORÍA   SIN CATEGORÍA CLARA · no se pudo determinar si requiere registro · estimada por palabras del nombre
 
 BASE LEGAL
   No hay una norma verificada para esta categoria en esta version de la
@@ -724,20 +850,17 @@ SIN REGISTROS
   Ningún registro del dataset coincide: se buscó el código C1234 en la columna
   rsynso y el nombre con los términos [ninguno] (búsqueda: sin tokens).
 
-ALERTAS SANITARIAS
-  Ninguna alerta menciona este producto ni su titular (se consultó: C-1234).
-
 FUENTES
   Registros: https://www.datos.gov.co/Salud-y-Protecci-n-Social/INFORMACI-N-SOBRE-RS-Y-NSO-VIGENTES-Y-VENCIDAS/ui32-p9f2
   Alertas:   https://investigacionsanitaria.invima.gov.co/alertas-sanitarias
   Consultas: rsynso (replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'C1234%' or replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'INVIMAC1234%')
-  Datos consultados el 2026-12-16. El dataset es público y puede ir con retraso frente al estado real del registro.
+  Datos consultados el 2026-12-17. El dataset es público y puede ir con retraso frente al estado real del registro.
 ```
 
-## 13. Mueble de hogar: fuera del ambito del INVIMA
+## 15. Mueble de hogar: fuera del ambito del INVIMA
 
 ```bash
-$ python3 verificar.py "organizador de cocina" --sin-color
+$ python3 verificar.py "organizador de cocina" --sin-color --sin-alertas
 ```
 
 ```
@@ -759,7 +882,7 @@ POR QUÉ
     (funciones del INVIMA).
   · Si tu producto tiene un componente sanitario, verifícalo.
 
-CATEGORÍA   MUEBLES Y HOGAR · no requiere registro del INVIMA · señal: organizador · estimada por palabras
+CATEGORÍA   MUEBLES Y HOGAR · no requiere registro del INVIMA · señal: organizador · estimada por palabras del nombre
 
 BASE LEGAL
   Norma: Ley 9 de 1979, artículo 457 (productos que requieren registro
@@ -772,24 +895,20 @@ BASE LEGAL
 SIN REGISTROS
   Ningún registro del dataset coincide: se buscó el código ORGANIZADORDECOCINA
   en la columna rsynso y el nombre con los términos [organizador, cocina]
-  (búsqueda: prefijo 'organ'). Se descartaron 149 registro(s) que solo
+  (búsqueda: prefijo 'organ'). Se descartaron 145 registro(s) que solo
   compartían letras, por ejemplo: ORGANO GOLD GOURMET CAFE MOCHA.
-
-ALERTAS SANITARIAS
-  Ninguna alerta menciona este producto ni su titular (se consultó:
-  organizador de cocina, organizadordecocina, organizador).
 
 FUENTES
   Registros: https://www.datos.gov.co/Salud-y-Protecci-n-Social/INFORMACI-N-SOBRE-RS-Y-NSO-VIGENTES-Y-VENCIDAS/ui32-p9f2
   Alertas:   https://investigacionsanitaria.invima.gov.co/alertas-sanitarias
   Consultas: rsynso (replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'ORGANIZADORDECOCINA%' or replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'INVIMAORGANIZADORDECOCINA%'); busqueda por nombre (prefijo 'organ')
-  Datos consultados el 2026-12-16. El dataset es público y puede ir con retraso frente al estado real del registro.
+  Datos consultados el 2026-12-17. El dataset es público y puede ir con retraso frente al estado real del registro.
 ```
 
-## 14. Zapatero: fuera del ambito del INVIMA
+## 16. Zapatero: fuera del ambito del INVIMA
 
 ```bash
-$ python3 verificar.py "zapatero de 10 niveles" --sin-color
+$ python3 verificar.py "zapatero de 10 niveles" --sin-color --sin-alertas
 ```
 
 ```
@@ -811,7 +930,7 @@ POR QUÉ
     (funciones del INVIMA).
   · Si tu producto tiene un componente sanitario, verifícalo.
 
-CATEGORÍA   MUEBLES Y HOGAR · no requiere registro del INVIMA · señal: zapatero · estimada por palabras
+CATEGORÍA   MUEBLES Y HOGAR · no requiere registro del INVIMA · señal: zapatero · estimada por palabras del nombre
 
 BASE LEGAL
   Norma: Ley 9 de 1979, artículo 457 (productos que requieren registro
@@ -828,13 +947,9 @@ SIN REGISTROS
   compartían letras, por ejemplo: GVACUUM PECTUS EXCAVATUM POSTURE CORRECTION
   VACUUM BELL - CAMPANA DE VACÍO PARA CORRECCIÓN DE POSTURA GVACUUM .
 
-ALERTAS SANITARIAS
-  Ninguna alerta menciona este producto ni su titular (se consultó: zapatero
-  de 10 niveles, zapaterode10niveles, zapatero).
-
 FUENTES
   Registros: https://www.datos.gov.co/Salud-y-Protecci-n-Social/INFORMACI-N-SOBRE-RS-Y-NSO-VIGENTES-Y-VENCIDAS/ui32-p9f2
   Alertas:   https://investigacionsanitaria.invima.gov.co/alertas-sanitarias
   Consultas: rsynso (replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'ZAPATERODE10NIVELES%' or replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'INVIMAZAPATERODE10NIVELES%'); busqueda por nombre (texto completo (zapatero))
-  Datos consultados el 2026-12-16. El dataset es público y puede ir con retraso frente al estado real del registro.
+  Datos consultados el 2026-12-17. El dataset es público y puede ir con retraso frente al estado real del registro.
 ```

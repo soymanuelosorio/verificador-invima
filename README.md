@@ -39,7 +39,8 @@ colores para cinco situaciones distintas y eso aplastaba casos que no son lo mis
 | `OTRA_AUTORIDAD` | **AMARILLO** | Lo vigila el ICA u otra autoridad, no el INVIMA. |
 | `NO_VIGENTE` | **ROJO** | El registro existe pero está vencido, cancelado, negado o suspendido. |
 | `ALERTA` | **ROJO** | Alerta sanitaria que coincide con el producto o con su titular. |
-| `PROHIBIDO_PAUTAR` | **ROJO** | Se puede tener, no se puede anunciar al público general. |
+| `PROHIBICION_POR_CONFIRMAR` | **AMARILLO** | El nombre apunta a un producto que no se puede anunciar, pero la categoría sale de palabras: advertencia, no prohibición confirmada. |
+| `PROHIBIDO_PAUTAR` | **ROJO** | Se puede tener, no se puede anunciar al público general, y la categoría la declaraste tú con `--tipo` sobre una norma verificada. |
 
 Además entrega: estado, fecha de vencimiento, titular y clase de riesgo de cada registro
 encontrado; los candidatos cuando se busca por nombre; las alertas sanitarias que
@@ -64,8 +65,10 @@ Nada autodeclarado llega a verde:
 - **`--titular`** tampoco. Cuando el importador que declaras coincide con el del registro,
   la herramienta lo dice y afina el candidato, pero sigue en amarillo: ese nombre lo
   escribiste tú y nadie lo verificó.
-- **`--tipo`** tampoco. Forzar la categoría cambia el texto y la norma que se muestra,
-  no el color.
+- **`--tipo`** tampoco da verde. Prevalece para la ruta de exención, así que la categoría
+  que declaras manda y el color sale de la tabla de ámbito. Pero no limpia una prohibición:
+  si el nombre del producto dispara una regla de categoría prohibida y lo que declaras no
+  coincide, el resultado es amarillo con el motivo de la discrepancia, nunca rojo.
 
 **Rojo solo con evidencia**: un registro vencido, una alerta sanitaria o una prohibición
 de publicidad. Que algo no aparezca no es evidencia de nada, y por eso es amarillo.
@@ -148,7 +151,7 @@ Opciones:
 | Opción | Para qué |
 | --- | --- |
 | `--json` | Salida JSON completa (semaforo, motivos, registros, alertas, avisos, fuentes). |
-| `--tipo` | Fuerza la categoría: `suplemento`, `alimento`, `cosmetico`, `medicamento`, `dispositivo`, `aseo`, `plaguicida`, `odontologico`, `veterinario`, `otro`. |
+| `--tipo` | Declara la categoría: `suplemento`, `alimento`, `cosmetico`, `medicamento`, `dispositivo`, `aseo`, `plaguicida`, `odontologico`, `veterinario`, `otro`. Prevalece para la exención, pero no limpia una prohibición. |
 | `--titular` | Importador o titular que declaras. Si coincide con el del registro encontrado, afina el candidato y lo dice, pero no llega a verde: es una autodeclaración. Si no coincide, lo avisa. |
 | `--lote` | Archivo con un producto por línea. Evalúa todos y resume al final. |
 | `--pausa` | Segundos de espera entre productos de un lote (0.5 por defecto). |
@@ -201,9 +204,10 @@ nombre"; decide lo que aparece.
 Un código que no existe ya no se marca rojo automáticamente. Si la consulta no dice de qué
 producto se trata, la respuesta es **amarilla**, con el mensaje de qué se buscó y qué no
 apareció: `C 1234` da amarillo y no arrastra labiales de otra marca que solo comparten
-letras. El rojo queda para cuando hay evidencia: un registro que existe y no cubre el
-producto, una alerta, o una categoría regulada. Si sabes que el producto es un suplemento,
-`--tipo suplemento "SD2017-9999999"` da rojo.
+letras. El rojo queda para cuando hay evidencia sobre el producto consultado: un registro
+que existe y no está vigente, una alerta sanitaria, o una prohibición de publicidad con la
+categoría declarada. `--tipo suplemento "SD2017-9999999"` sigue siendo amarillo: un código
+ausente y una categoría declarada no son evidencia de nada.
 
 Con `--json`, `tipo` toma tres valores (`registro`, `nombre`, `sin_resultado`) y `via` dice
 por dónde se resolvió (`codigo`, `codigo_otra_revision`, `nombre_confirmada`,
@@ -240,13 +244,25 @@ herramienta lo hace en este orden, de la fuente más fuerte a la más débil:
    fuente autoritativa y no una estimación: si el registro lo vigila la Dirección de
    Dispositivos Médicos, el producto es dispositivo médico, diga lo que diga el nombre.
 2. **El grupo del registro** (`grupo`), cuando la dirección no alcanza.
-3. **Reglas por palabras del nombre**, solo cuando no hay ningún registro. Aquí van primero
-   las dos reglas especiales: dispositivo bucal sobre medida (`PROHIBIDO_PAUTAR`) y producto
-   de uso animal (`OTRA_AUTORIDAD`, ICA).
-4. Si el nombre no dice nada, `AVERIGUA` y pide `--tipo` en vez de adivinar.
+3. **El tipo declarado con `--tipo`**, que prevalece para la ruta de exención pero no limpia
+   una prohibición.
+4. **Reglas por palabras del nombre**, solo cuando no hay ningún registro. Aquí van primero
+   las dos reglas especiales: dispositivo bucal sobre medida y producto de uso animal.
+5. Si el nombre no dice nada, `AVERIGUA` y pide `--tipo` en vez de adivinar.
 
 Cada categoría lleva su origen en la salida: `dato del registro`, `categoría forzada por el
-usuario` o `estimada por palabras`. Solo la primera es concluyente.
+usuario`, `categoría según el registro candidato X, no verificada para tu producto` o
+`estimada por palabras del nombre`. Solo la primera es concluyente.
+
+Las dos reglas especiales tienen dos niveles, y no es lo mismo:
+
+- **Dispositivo bucal sobre medida.** Resolución 214 de 2022 (artículo 31) y Circular
+  Externa 008 de 2025: no llevan registro, pero exigen prescripción de odontólogo y no se
+  pueden anunciar al público general. Por palabras del nombre va **amarillo**
+  (`PROHIBICION_POR_CONFIRMAR`): la norma está verificada, la clasificación del producto no.
+  Con `--tipo odontologico` va **rojo** (`PROHIBIDO_PAUTAR`).
+- **Producto de uso animal** → `OTRA_AUTORIDAD`. Cosmético veterinario: Resolución 54 de
+  2020 y Resolución 1578 de 2022 del ICA.
 
 Esto corrige tres errores que tenía la versión anterior: "gafas de aumento" y "bloqueador
 solar" quedaban en categoría desconocida porque esas palabras no estaban en ninguna lista,
@@ -307,8 +323,13 @@ contra el normograma del INVIMA, el Ministerio de Salud o el ICA:
 | Bucal sobre medida | Resolución 214 de 2022; Circular Externa 008 de 2025 |
 | Cosmético veterinario | Resolución 54 de 2020 y Resolución 1578 de 2022 del ICA |
 
-Cuando una categoría no tiene una cita verificada, la herramienta lo dice y no cita nada.
+Cuando una categoría no tiene cita verificada, la herramienta lo dice y no cita nada.
 No inventa normas para llenar el campo.
+
+Los enlaces de las fuentes se comprobaron uno por uno el 2026-12-16 y los once responden
+200. Lo que la suite de pruebas **no** comprueba es la aplicabilidad ni la vigencia de esas
+normas: eso hay que revisarlo a mano cuando se actualice la tabla, y la herramienta no lo
+sustituye.
 
 ## Pruebas con datos reales
 
@@ -326,7 +347,8 @@ red y no dependen del estado de las fuentes.
 | `serum vitamina c` | AMARILLO · solo coincide el nombre | Coincide con un registro de otra empresa. No es verde. |
 | `serum vitamina c --titular "LUISA CHIMA S.A.S."` | AMARILLO · titular declarado | El titular coincide, pero lo declaró el usuario: sigue en amarillo. |
 | `gafas de aumento` | AMARILLO · dispositivo médico | Los candidatos son `MEDICO QUIRURGICOS` con nivel de riesgo I: gafas de lectura. Falta el número del proveedor. |
-| `carillas dentales` | ROJO · prohibido pautar | Resolución 214 de 2022 y Circular 008 de 2025: sin registro, pero con prescripción y sin publicidad al público. |
+| `carillas dentales` | AMARILLO · prohibición por confirmar | El nombre apunta a un dispositivo bucal sobre medida: Resolución 214 de 2022 y Circular 008 de 2025. Como la categoría sale del nombre, se advierte. |
+| `carillas dentales --tipo odontologico` | ROJO · prohibido pautar | Con la categoría declarada y la norma verificada, la prohibición se afirma. |
 | `champu para mascotas` | AMARILLO · lo vigila el ICA | Cosmético de uso veterinario: Resolución 54 de 2020 del ICA, no el INVIMA. |
 | `C-1234` | AMARILLO · código no encontrado | Un código ausente no prueba nada. Amarillo, no rojo. |
 | `organizador de cocina` | VERDE · no requiere | Categoría MUEBLES Y HOGAR, fuera del ámbito del INVIMA: Ley 9 de 1979 art. 457 y Decreto 1290 de 1994 art. 4. |
@@ -344,6 +366,10 @@ red y no dependen del estado de las fuentes.
 - **"No requiere registro" se afirma con la norma, no con el nombre.** El verde de
   `NO_REQUIERE` exige que la categoría esté en la tabla de ámbito como no vigilada, con su
   razón y su norma. Sin categoría identificada, amarillo.
+- **Una prohibición de pautar tampoco se afirma por el nombre.** Rojo solo cuando la
+  categoría está declarada y la norma verificada; por palabras, advertencia amarilla.
+- **La categoría dice de dónde sale**, y no es lo mismo un dato del registro que el nombre
+  comercial o un registro candidato de otra empresa.
 - **Sin dependencias.** Solo biblioteca estándar: `urllib`, `json`, `re`, `argparse`. Se
   puede correr en cualquier máquina con Python, sin instalar nada, que es lo que hace
   falta para una herramienta que se usa treinta segundos antes de decidir una campaña.
