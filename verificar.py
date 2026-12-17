@@ -1443,6 +1443,7 @@ def evaluar(consulta, tipo_forzado=None, sin_alertas=False, limite=5,
             "verificado para tu producto." % (legible(cat["categoria"]),
                                               cat.get("registro_candidato", "")))
 
+    titular_discrepa = False
     if titular and es_codigo and res["registros"]:
         objetivo = set(tokens_significativos(titular))
         coincide = False
@@ -1451,6 +1452,7 @@ def evaluar(consulta, tipo_forzado=None, sin_alertas=False, limite=5,
             if objetivo and toks and (len(objetivo & toks) / float(len(objetivo))) >= 0.8:
                 coincide = True
         if not coincide:
+            titular_discrepa = True
             res["avisos"].append(
                 "El titular del registro (%s) no coincide con el importador que "
                 "indicaste (%s). Puede que ese número sea de otro producto o de "
@@ -1595,7 +1597,23 @@ def evaluar(consulta, tipo_forzado=None, sin_alertas=False, limite=5,
             res["motivos"].append(cat["discrepancia"])
     elif es_codigo:
         r = res["registros"][0]
-        if _vigente_limpio(r):
+        if _vigente_limpio(r) and titular_discrepa:
+            # El numero existe y esta vigente, pero a nombre de otra empresa: el
+            # dato sostiene que ese registro existe, no que cubra este producto.
+            _poner("AVERIGUA",
+                   "El número existe pero está a nombre de otro importador: "
+                   "confírmalo antes de usarlo")
+            res["motivos"].append(
+                "El registro %s está %s, vence el %s y su titular es %s; tú "
+                "indicaste %s. Puede ser el número de otra referencia o de otro "
+                "importador, y entonces no cubre tu producto." % (
+                    r["registro"], r["estado"].lower(), r["fecha_vencimiento"],
+                    r["titular"].rstrip("."), titular))
+            res["motivos"].append(
+                "Pide al proveedor el número de registro del producto que vas a "
+                "vender y compáralo con el titular que aparece en el dataset. Si "
+                "coincide, el veredicto pasa a verde.")
+        elif _vigente_limpio(r):
             _poner("CUBIERTO", "Registro verificado y vigente")
             res["motivos"].append(
                 "El registro %s está Vigente, vence el %s (%s días) y el titular "
@@ -1617,6 +1635,22 @@ def evaluar(consulta, tipo_forzado=None, sin_alertas=False, limite=5,
                     "Vence el %s: quedan %s días. Si vas a pautar, que el titular "
                     "tramite la renovación ya." % (r["fecha_vencimiento"],
                                                    r["dias_para_vencer"]))
+        elif titular_discrepa:
+            # Vencido y a nombre de otra empresa: no prueba nada sobre este
+            # producto, igual que una alerta que solo coincide por el nombre.
+            _poner("AVERIGUA",
+                   "El número existe pero está a nombre de otro importador y no "
+                   "está vigente: confírmalo antes de usarlo")
+            res["motivos"].append(
+                "El registro %s figura '%s' (vencimiento %s) y su titular es %s; "
+                "tú indicaste %s. Un registro no vigente de otra empresa no dice "
+                "nada sobre tu producto." % (
+                    r["registro"], r["estado"], r["fecha_vencimiento"],
+                    r["titular"].rstrip("."), titular))
+            res["motivos"].append(
+                "Pide al proveedor el número de registro del producto que vas a "
+                "vender: si es otro número y está vigente, el veredicto cambia. "
+                "Mientras no lo sepas, no lo pautes.")
         else:
             _poner("NO_VIGENTE", "Registro %s" % r["estado"].lower())
             res["motivos"].append(
@@ -2070,10 +2104,21 @@ def evaluar_lote(ruta, tipo_forzado=None, sin_alertas=False, titular=None,
             time.sleep(pausa)
     verdes = [r for r in resultados if r.get("semaforo") == "verde"]
     rojos = [r for r in resultados if r.get("semaforo") == "rojo"]
+    amarillos = [r for r in resultados if r.get("semaforo") == "amarillo"]
+    fallidos = [r for r in resultados if r.get("error")]
     print(file=salida)
-    print("%d producto(s): %d verde, %d amarillo, %d rojo" % (
-        len(resultados), len(verdes),
-        len(resultados) - len(verdes) - len(rojos), len(rojos)), file=salida)
+    if fallidos:
+        # Un fallo de consulta no es un amarillo: es un producto que nunca se
+        # verifico. Se cuenta aparte para que el resumen no mienta.
+        print("%d producto(s): %d evaluado(s) · %d verde, %d amarillo, %d rojo "
+              "· %d fallido(s) sin evaluar" % (
+                  len(resultados), len(resultados) - len(fallidos),
+                  len(verdes), len(amarillos), len(rojos), len(fallidos)),
+              file=salida)
+    else:
+        print("%d producto(s): %d verde, %d amarillo, %d rojo" % (
+            len(resultados), len(verdes), len(amarillos), len(rojos)),
+            file=salida)
     return resultados
 
 
@@ -2122,7 +2167,9 @@ def main(argv=None):
             # no ensucia la salida.
             for r in resultados:
                 print(json.dumps(r, ensure_ascii=False))
-        return 0
+        # 0 solo si ningun producto fallo: un 0 con fallos hace creer que se
+        # verifico algo que nunca se consulto.
+        return 2 if any(r.get("error") for r in resultados) else 0
 
     try:
         res = evaluar(args.consulta, tipo_forzado=args.tipo,

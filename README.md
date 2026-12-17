@@ -35,7 +35,7 @@ colores para cinco situaciones distintas y eso aplastaba casos que no son lo mis
 | `NO_REQUIERE` | **VERDE** | La categoría está identificada y figura en la tabla de ámbito como no vigilada por el INVIMA, con su razón y su norma. |
 | `POR_VENCER` | **AMARILLO** | El registro está vigente pero vence en 90 días o menos, o el estado contradice la fecha. |
 | `NO_ENCONTRADO` | **AMARILLO** | Se buscó y no aparece. No prueba que no lo tenga: puede estar con otro nombre o a nombre del importador. |
-| `AVERIGUA` | **AMARILLO** | Solo coincide el nombre, o hay candidatos parecidos, o la categoría sale de palabras y no de un dato. |
+| `AVERIGUA` | **AMARILLO** | Solo coincide el nombre, hay candidatos parecidos, el número existe pero está a nombre de otro importador, o la categoría sale de palabras y no de un dato. |
 | `OTRA_AUTORIDAD` | **AMARILLO** | Lo vigila el ICA u otra autoridad, no el INVIMA. |
 | `NO_VIGENTE` | **ROJO** | El registro existe pero está vencido, cancelado, negado o suspendido. |
 | `ALERTA_POR_CONFIRMAR` | **AMARILLO** | Una alerta coincide por el nombre o por el titular de un candidato, sin código verificado: se muestra aparte, no como veredicto. |
@@ -72,7 +72,10 @@ Nada autodeclarado llega a verde:
   coincide, el resultado es amarillo con el motivo de la discrepancia, nunca rojo.
 
 **Rojo solo con evidencia**: un registro vencido, una alerta sanitaria o una prohibición
-de publicidad. Que algo no aparezca no es evidencia de nada, y por eso es amarillo.
+de publicidad. Que algo no aparezca no es evidencia de nada, y por eso es amarillo. Un
+registro vencido a nombre de otra empresa tampoco es rojo: prueba que ese registro existe y
+está vencido, no que cubra el producto consultado. Si declaras el titular y no coincide, el
+estado del registro se muestra y se pide confirmar el número.
 
 El otro verde no viene del dataset sino de la norma: cuando la categoría del producto está
 identificada y figura en la tabla de ámbito como no vigilada por el INVIMA, el resultado es
@@ -153,15 +156,17 @@ Opciones:
 | --- | --- |
 | `--json` | Salida JSON completa (semaforo, motivos, registros, alertas, avisos, fuentes). Con `--lote`, un objeto JSON por línea, uno por producto, y el progreso por stderr. |
 | `--tipo` | Declara la categoría: `suplemento`, `alimento`, `cosmetico`, `medicamento`, `dispositivo`, `aseo`, `plaguicida`, `odontologico`, `veterinario`, `otro`. Prevalece para la exención, pero no limpia una prohibición. |
-| `--titular` | Importador o titular que declaras. Si coincide con el del registro encontrado, afina el candidato y lo dice, pero no llega a verde: es una autodeclaración. Si no coincide, lo avisa. |
-| `--lote` | Archivo con un producto por línea. Evalúa todos y resume al final. |
+| `--titular` | Importador o titular que declaras. Si coincide con el del registro encontrado, afina el candidato y lo dice, pero no llega a verde: es una autodeclaración. Si no coincide con el de un número de registro, el aviso no basta: ese número no llega a verde, porque puede ser de otra referencia o de otra empresa. |
+| `--lote` | Archivo con un producto por línea. Evalúa todos y resume al final, contando aparte los que no se pudieron consultar. |
 | `--pausa` | Segundos de espera entre productos de un lote (0.5 por defecto). |
 | `--sin-alertas` | No consulta el buscador de alertas. |
 | `--limite N` | Cuántos registros mostrar (por defecto 5). |
 | `--sin-color` | Sin colores ANSI. |
 
 Códigos de salida: `0` si la consulta se resolvió (sea verde, amarillo o rojo), `2` si no
-se pudo consultar una fuente.
+se pudo consultar una fuente. En un lote, `0` solo si ningún producto falló y `2` si alguno
+falló: un producto que no se pudo consultar no es un amarillo, y contarlo como tal haría
+creer que se verificó algo que nunca se consultó.
 
 Si haces muchas consultas seguidas, datos.gov.co empieza a responder `403`. La herramienta
 reintenta con espera y luego lo dice. Para uso intensivo, saca un token gratuito en
@@ -380,7 +385,10 @@ red y no dependen del estado de las fuentes.
 - **Rojo solo con evidencia.** Vencido, cancelado, alerta sanitaria o prohibición de
   publicidad. Lo que no aparece es amarillo: la ausencia de un dato no prueba su ausencia.
   Una coincidencia de nombre con un registro vencido también es amarilla, y el estado del
-  candidato se muestra aparte, para no afirmar que ese registro es del producto.
+  candidato se muestra aparte, para no afirmar que ese registro es del producto. Lo mismo
+  con el número de registro: si el titular que declaraste no coincide con el del registro,
+  ni el vigente llega a verde ni el vencido llega a rojo. El titular que coincide sí:
+  entonces el número es del producto consultado y su estado pesa.
 - **"No requiere registro" se afirma con la norma, no con el nombre.** El verde de
   `NO_REQUIERE` exige que la categoría esté en la tabla de ámbito como no vigilada, con su
   razón y su norma. Sin categoría identificada, amarillo.

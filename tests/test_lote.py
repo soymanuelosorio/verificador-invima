@@ -217,3 +217,82 @@ class TestLoteJson(unittest.TestCase):
         self.assertEqual(objetos[1]["consulta"], "dos")
         self.assertIn("error", objetos[1])
         self.assertNotIn("semaforo", objetos[1])
+
+
+class TestLoteFallos(unittest.TestCase):
+    """Un fallo de consulta no es un amarillo, y el codigo de salida lo dice."""
+
+    def setUp(self):
+        self.dir = tempfile.mkdtemp(prefix="lotefallos-")
+        self.ruta = os.path.join(self.dir, "productos.txt")
+
+    def tearDown(self):
+        for nombre in os.listdir(self.dir):
+            os.remove(os.path.join(self.dir, nombre))
+        os.rmdir(self.dir)
+
+    def escribir(self, contenido):
+        with io.open(self.ruta, "w", encoding="utf-8") as f:
+            f.write(contenido)
+        return self.ruta
+
+    def correr(self, contenido, fallan):
+        self.escribir(contenido)
+
+        def falso_evaluar(consulta, **kw):
+            if consulta in fallan:
+                raise verificar.ErrorFuente("sin red")
+            return dict(resumen("verde", "NO_REQUIERE"), consulta=consulta)
+
+        salida, error = io.StringIO(), io.StringIO()
+        with mock.patch.object(verificar, "evaluar", falso_evaluar):
+            with contextlib.redirect_stdout(salida), \
+                 contextlib.redirect_stderr(error):
+                codigo = verificar.main(["--lote", self.ruta, "--pausa", "0"])
+        return codigo, salida.getvalue(), error.getvalue()
+
+    def test_si_todos_fallan_el_codigo_es_2(self):
+        codigo, salida, _ = self.correr("uno\ndos\n", fallan=("uno", "dos"))
+        self.assertEqual(codigo, 2)
+        self.assertIn("2 producto(s)", salida)
+        self.assertIn("0 evaluado(s)", salida)
+        self.assertIn("2 fallido(s) sin evaluar", salida)
+
+    def test_los_fallos_no_se_cuentan_como_amarillos(self):
+        _, salida, _ = self.correr("uno\ndos\n", fallan=("uno", "dos"))
+        self.assertIn("0 amarillo", salida)
+
+    def test_si_alguno_falla_el_codigo_es_2(self):
+        codigo, salida, _ = self.correr("uno\ndos\n", fallan=("dos",))
+        self.assertEqual(codigo, 2)
+        self.assertIn("2 producto(s)", salida)
+        self.assertIn("1 evaluado(s)", salida)
+        self.assertIn("1 verde", salida)
+        self.assertIn("1 fallido(s) sin evaluar", salida)
+
+    def test_si_ninguno_falla_el_codigo_es_0(self):
+        codigo, salida, _ = self.correr("uno\ndos\n", fallan=())
+        self.assertEqual(codigo, 0)
+        self.assertIn("2 producto(s): 2 verde, 0 amarillo, 0 rojo", salida)
+        self.assertNotIn("fallido", salida)
+
+    def test_el_resumen_no_cuenta_los_fallos_como_productos(self):
+        self.escribir("uno\ndos\n")
+
+        def falso_evaluar(consulta, **kw):
+            if consulta == "dos":
+                raise verificar.ErrorFuente("sin red")
+            return dict(resumen("rojo", "NO_VIGENTE"), consulta=consulta)
+
+        salida = io.StringIO()
+        with mock.patch.object(verificar, "evaluar", falso_evaluar):
+            with contextlib.redirect_stdout(salida):
+                resultados = verificar.evaluar_lote(self.ruta, pausa=0,
+                                                    usar_color=False)
+        texto = salida.getvalue()
+        self.assertEqual(len(resultados), 2)
+        self.assertIn("error", resultados[1])
+        self.assertIn("1 evaluado(s)", texto)
+        self.assertIn("1 rojo", texto)
+        self.assertIn("0 amarillo", texto)
+        self.assertIn("1 fallido(s) sin evaluar", texto)

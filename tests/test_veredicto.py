@@ -176,21 +176,61 @@ class TestReglaDura(Base):
         self.assertEqual(res["semaforo"], "amarillo")
         self.assertEqual(res["estado"], "NO_ENCONTRADO")
 
-    def test_numero_con_titular_que_no_coincide_avisa(self):
+    def test_numero_con_titular_que_no_coincide_no_da_verde(self):
+        # Un registro vigente a nombre de otra empresa sostiene que ese registro
+        # existe, no que cubra este producto. Amarillo, con el candidato a la
+        # vista y la instruccion de confirmar el numero.
         self.filas_cod = [fila(rsynso="INVIMA 2022DM-0026318",
                                titular="MEDI VARIC PRODUCTS S.A.S.")]
         self.nivel = "exacta"
         res = self.evaluar("INVIMA 2022DM-0026318", titular="OTRO IMPORTADOR LTDA")
-        self.assertEqual(res["semaforo"], "verde")
+        self.assertEqual(res["semaforo"], "amarillo")
+        self.assertEqual(res["estado"], "AVERIGUA")
         self.assertTrue(any("no coincide con el importador" in a
                             for a in res["avisos"]))
+        texto = " ".join(res["motivos"])
+        self.assertIn("INVIMA 2022DM-0026318", texto)
+        self.assertIn("MEDI VARIC PRODUCTS S.A.S", texto)
+        self.assertIn("OTRO IMPORTADOR LTDA", texto)
+        self.assertIn("pasa a verde", texto)
 
-    def test_numero_con_titular_que_coincide_no_avisa(self):
+    def test_numero_vencido_con_titular_que_no_coincide_es_amarillo(self):
+        # Un registro vencido de otra empresa no prueba nada sobre este producto:
+        # el estado se muestra, pero el rojo seria una afirmacion falsa.
+        self.filas_cod = [fila(rsynso="INVIMA 2015DM-0012731",
+                               titular="OTRA EMPRESA S.A.S.",
+                               estadoregistro="Vencido",
+                               fechavencimiento=fecha(-300))]
+        self.nivel = "exacta"
+        res = self.evaluar("INVIMA 2015DM-0012731", titular="OTRO IMPORTADOR LTDA")
+        self.assertEqual(res["semaforo"], "amarillo")
+        self.assertEqual(res["estado"], "AVERIGUA")
+        texto = " ".join(res["motivos"])
+        self.assertIn("INVIMA 2015DM-0012731", texto)
+        self.assertIn("Vencido", texto)
+        self.assertIn("OTRO IMPORTADOR LTDA", texto)
+        self.assertIn("no dice nada sobre tu producto", texto)
+
+    def test_numero_vencido_con_titular_que_coincide_es_rojo(self):
+        # El numero del producto consultado esta vencido: eso si es evidencia.
+        self.filas_cod = [fila(rsynso="INVIMA 2015DM-0012731",
+                               titular="MEDI VARIC PRODUCTS S.A.S.",
+                               estadoregistro="Vencido",
+                               fechavencimiento=fecha(-300))]
+        self.nivel = "exacta"
+        res = self.evaluar("INVIMA 2015DM-0012731",
+                           titular="MEDI VARIC PRODUCTS S.A.S.")
+        self.assertEqual(res["semaforo"], "rojo")
+        self.assertEqual(res["estado"], "NO_VIGENTE")
+
+    def test_numero_con_titular_que_coincide_da_verde(self):
         self.filas_cod = [fila(rsynso="INVIMA 2022DM-0026318",
                                titular="MEDI VARIC PRODUCTS S.A.S.")]
         self.nivel = "exacta"
         res = self.evaluar("INVIMA 2022DM-0026318",
                            titular="MEDI VARIC PRODUCTS S.A.S.")
+        self.assertEqual(res["semaforo"], "verde")
+        self.assertEqual(res["estado"], "CUBIERTO")
         self.assertFalse(any("no coincide con el importador" in a
                              for a in res["avisos"]))
 
