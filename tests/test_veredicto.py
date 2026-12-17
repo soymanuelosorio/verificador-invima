@@ -221,12 +221,51 @@ class TestReglaDura(Base):
 class TestEstados(Base):
     """Cada situacion que antes se aplastaba en tres colores."""
 
-    def test_carillas_es_prohibido_pautar(self):
+    def test_carillas_por_nombre_es_advertencia_no_prohibicion(self):
+        # Por palabras del nombre no se afirma una prohibicion: rojo solo con
+        # evidencia sobre el producto consultado.
         res = self.evaluar("carillas dentales")
-        self.assertEqual(res["estado"], "PROHIBIDO_PAUTAR")
-        self.assertEqual(res["semaforo"], "rojo")
+        self.assertEqual(res["estado"], "PROHIBICION_POR_CONFIRMAR")
+        self.assertEqual(res["semaforo"], "amarillo")
         self.assertIn("214 de 2022", res["base_legal"]["norma"])
         self.assertIn("008 de 2025", res["base_legal"]["tramite"])
+        self.assertTrue(any("advertencia y no una prohibición confirmada" in m
+                            for m in res["motivos"]))
+
+    def test_carillas_con_tipo_odontologico_es_prohibicion_confirmada(self):
+        res = self.evaluar("carillas dentales", tipo_forzado="odontologico")
+        self.assertEqual(res["estado"], "PROHIBIDO_PAUTAR")
+        self.assertEqual(res["semaforo"], "rojo")
+        self.assertEqual(res["categoria"]["origen"], "tipo")
+
+    def test_carillas_con_tipo_otro_queda_en_amarillo_con_discrepancia(self):
+        # El tipo declarado manda para la exencion, pero no limpia la
+        # prohibicion: el resultado explica la discrepancia.
+        res = self.evaluar("carillas dentales", tipo_forzado="otro")
+        self.assertEqual(res["semaforo"], "amarillo")
+        self.assertEqual(res["estado"], "PROHIBICION_POR_CONFIRMAR")
+        self.assertTrue(any("Declaraste «otro»" in m for m in res["motivos"]))
+
+    def test_carillas_con_tipo_cosmetico_queda_en_amarillo(self):
+        res = self.evaluar("carillas dentales", tipo_forzado="cosmetico")
+        self.assertEqual(res["semaforo"], "amarillo")
+        self.assertTrue(any("Declaraste «cosmetico»" in m for m in res["motivos"]))
+
+    def test_champu_mascotas_con_tipo_veterinario_sigue_amarillo(self):
+        res = self.evaluar("champu para mascotas", tipo_forzado="veterinario")
+        self.assertEqual(res["estado"], "OTRA_AUTORIDAD")
+        self.assertEqual(res["semaforo"], "amarillo")
+        self.assertEqual(res["categoria"]["autoridad"], "ICA")
+
+    def test_champu_mascotas_con_tipo_cosmetico_avisa_discrepancia(self):
+        res = self.evaluar("champu para mascotas", tipo_forzado="cosmetico")
+        self.assertEqual(res["semaforo"], "amarillo")
+        self.assertTrue(any("Declaraste «cosmetico»" in m for m in res["motivos"]))
+
+    def test_champu_mascotas_con_tipo_otro_no_da_verde(self):
+        res = self.evaluar("champu para mascotas", tipo_forzado="otro")
+        self.assertNotEqual(res["semaforo"], "verde")
+        self.assertEqual(res["estado"], "OTRA_AUTORIDAD")
 
     def test_carillas_de_pestanas_no_son_dispositivo_bucal(self):
         res = self.evaluar("carillas de pestañas")
@@ -305,7 +344,13 @@ class TestEstados(Base):
         )]
         res = self.evaluar("gafas de aumento")
         self.assertEqual(res["categoria"]["categoria"], "DISPOSITIVO MEDICO")
-        self.assertEqual(res["categoria"]["origen"], "dato")
+        # La categoria sale de un registro candidato, no de un dato verificado
+        # para el producto consultado, y la salida tiene que decirlo.
+        self.assertEqual(res["categoria"]["origen"], "candidato")
+        self.assertEqual(res["categoria"]["registro_candidato"],
+                         "INVIMA 2025DM-0031581")
+        self.assertTrue(any("no de un dato verificado para tu producto" in a
+                            for a in res["avisos"]))
         self.assertEqual(res["categoria"]["autoridad"], "INVIMA")
         self.assertEqual(res["registros"][0]["clase"], "I")
         self.assertIn("4725 de 2005", res["base_legal"]["norma"])
@@ -320,6 +365,20 @@ class TestEstados(Base):
         self.assertEqual(res["categoria"]["categoria"], "COSMETICO")
         self.assertIn("219 de 1998", res["base_legal"]["norma"])
         self.assertIn("3132 de 1998", res["base_legal"]["extra"])
+
+
+class TestSalida(unittest.TestCase):
+    """La salida con color no puede reventar."""
+
+    def test_colorear_acepta_nombres_y_codigos_ansi(self):
+        # En una terminal usar_color es True. Antes _c() solo aceptaba nombres
+        # de COLORES y lanzaba KeyError con NEGRITA y TENUE.
+        for color in ("verde", "amarillo", "rojo",
+                      verificar.NEGRITA, verificar.TENUE):
+            texto = verificar._c("x", color, True)
+            self.assertIn("x", texto)
+            self.assertTrue(texto.startswith("\x1b["))
+        self.assertEqual(verificar._c("x", "verde", False), "x")
 
 
 class TestInvariantes(unittest.TestCase):

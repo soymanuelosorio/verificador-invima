@@ -290,6 +290,8 @@ ESTADOS = {
     "NO_VIGENTE":        ("rojo",     "Registro no vigente"),
     "ALERTA":            ("rojo",     "Alerta sanitaria"),
     "PROHIBIDO_PAUTAR":  ("rojo",     "No se puede pautar al publico general"),
+    "PROHIBICION_POR_CONFIRMAR": ("amarillo",
+                                  "Puede ser un producto que no se puede pautar"),
 }
 
 # Base legal por categoria. Todas las citas se verificaron contra el normograma
@@ -378,6 +380,14 @@ BASE_LEGAL = {
                   "dispositivo medico y si exige registro (Decreto 4725 de "
                   "2005). En los dos casos, pautarlo asi no es viable."),
         "fuente": "https://normograma.invima.gov.co/compilacion/docs/resolucion_minsaludps_0214_2022.htm",
+        # Verificado el 2026-12-16 contra el normograma del INVIMA y el PDF del
+        # Ministerio de Salud: el articulo 31 de la Resolucion 214 de 2022
+        # prohibe expresamente la publicidad y la Circular Externa 008 de 2025
+        # (seccion A) dice que no debe existir ningun tipo de publicidad dirigida
+        # al publico general sobre estos dispositivos. Sin esta marca, la
+        # prohibicion no se presenta como confirmada.
+        "verificada": ("Resolución 214 de 2022, artículo 31 y Circular Externa "
+                       "008 de 2025, sección A; verificadas el 2026-12-16"),
     },
     "COSMETICO VETERINARIO": {
         "norma": ("Resolucion 54 de 2020 del ICA: requisitos y procedimiento "
@@ -482,7 +492,8 @@ def _contiene(texto_con_espacios, palabras):
 
 
 def _categoria(nombre, senales, requiere=True, autoridad="INVIMA",
-               prohibido=False, origen="palabras", clave=None):
+               prohibido=False, origen="palabras", clave=None,
+               confirmada=None, discrepancia=None):
     """
     Arma el dict de categoria con su autoridad, su base legal y su origen.
 
@@ -491,15 +502,20 @@ def _categoria(nombre, senales, requiere=True, autoridad="INVIMA",
     "palabras" si es una estimacion por el nombre. Solo "dato" es concluyente.
     """
     amb = AMBITO_INVIMA.get(clave or nombre)
+    base = BASE_LEGAL.get(clave or nombre) or BASE_LEGAL["SIN_CITA"]
+    if confirmada is None:
+        confirmada = bool(prohibido and base.get("verificada"))
     return {
         "categoria": nombre,
         "requiere_registro": requiere,
         "senales": senales,
         "autoridad": autoridad,
         "prohibido_pautar": prohibido,
+        "prohibicion_confirmada": bool(prohibido and confirmada),
+        "discrepancia": discrepancia,
         "origen": origen,
         "ambito": amb,
-        "base_legal": BASE_LEGAL.get(clave or nombre) or BASE_LEGAL["SIN_CITA"],
+        "base_legal": base,
     }
 
 
@@ -936,75 +952,125 @@ def puntuar(consulta_norm, tokens_q, refs, fila):
 # Clasificacion de categoria
 # --------------------------------------------------------------------------
 
-def clasificar_categoria(texto, forzada=None, grupo=None, direccion=None):
-    """
-    Determina la categoria del producto y la autoridad que lo vigila.
+MAPA_TIPO = {
+    "suplemento": "SUPLEMENTO DIETARIO", "suplementos": "SUPLEMENTO DIETARIO",
+    "alimento": "ALIMENTO Y BEBIDA", "alimentos": "ALIMENTO Y BEBIDA",
+    "bebida": "ALIMENTO Y BEBIDA", "cosmetico": "COSMETICO",
+    "cosmetica": "COSMETICO", "medicamento": "MEDICAMENTO",
+    "dispositivo": "DISPOSITIVO MEDICO", "aseo": "ASEO Y LIMPIEZA",
+    "plaguicida": "PLAGUICIDA", "odontologico": "ODONTOLOGICO SOBRE MEDIDA",
+    "dental": "ODONTOLOGICO SOBRE MEDIDA",
+    "veterinario": "COSMETICO VETERINARIO",
+    "no aplica": None, "otro": None, "ninguna": None, "na": None,
+}
 
-    Orden de autoridad, de mas fuerte a mas debil:
-      1. lo que el usuario forzo con --tipo (origen "tipo": no es concluyente);
-      2. la direccion misional del INVIMA del registro encontrado (origen
-         "dato": es la fuente autoritativa, no una estimacion);
-      3. el grupo del registro encontrado (origen "dato");
-      4. reglas por palabras del nombre (origen "palabras"), solo cuando no hay
-         ningun registro.
+
+def _texto_discrepancia(forzada, sugerido):
+    return ("Declaraste «%s», pero el nombre del producto sugiere %s. Tu "
+            "declaración manda para la exención, pero no limpia la prohibición: "
+            "mientras no se aclare, no lo pautes." % (forzada, sugerido))
+
+
+def clasificar_categoria(texto, forzada=None, grupo=None, direccion=None,
+                         es_codigo=False):
+    """
+    Determina la categoria del producto, la autoridad que lo vigila y sobre que
+    se apoya la clasificacion.
+
+    Orden de autoridad:
+      1. el dato del registro, cuando la consulta trae un codigo (origen
+         "dato": es la fuente autoritativa);
+      2. el tipo que declaro el usuario con --tipo (origen "tipo"). Prevalece
+         para la ruta de exención, pero no limpia una prohibición: si el nombre
+         dispara una regla de categoria prohibida y el tipo no coincide, queda
+         la advertencia y el motivo de la discrepancia;
+      3. el grupo o la direccion de un registro candidato (origen "candidato":
+         no esta verificado para el producto consultado);
+      4. reglas por palabras del nombre (origen "palabras").
 
     Devuelve {categoria, requiere_registro, senales, autoridad,
-    prohibido_pautar, origen, base_legal}.
+    prohibido_pautar, prohibicion_confirmada, discrepancia, origen, ambito,
+    base_legal}.
     """
+    t = " %s " % normalizar(texto)
+    sugerido_bucal = (_contiene(t, PALABRAS_BUCAL)
+                      and _contiene(t, PALABRAS_SOBRE_MEDIDA))
+    sugerido_animal = (_contiene(t, PALABRAS_ANIMAL)
+                       and _contiene(t, PALABRAS_PRODUCTO_ANIMAL))
+
+    def _bucal(origen, confirmada, discrepancia=None, senales=None):
+        return _categoria("ODONTOLOGICO SOBRE MEDIDA",
+                          senales or ["producto bucal sobre medida"],
+                          requiere=False, prohibido=True, origen=origen,
+                          confirmada=confirmada, discrepancia=discrepancia)
+
+    def _animal(origen, discrepancia=None, senales=None):
+        return _categoria("COSMETICO VETERINARIO",
+                          senales or ["producto de uso animal"],
+                          requiere=None, autoridad="ICA", origen=origen,
+                          discrepancia=discrepancia)
+
+    # 1. el dato del registro, cuando la consulta trae el codigo
+    if es_codigo and (direccion or grupo):
+        clave = None
+        if direccion:
+            clave = DIRECCION_A_CATEGORIA.get(normalizar(direccion).upper())
+        if clave is None and grupo:
+            clave = GRUPO_A_CATEGORIA.get(normalizar(grupo).upper())
+        if clave:
+            senal = ("dirección del INVIMA: %s" % direccion if direccion
+                     else "grupo del registro: %s" % grupo)
+            return _categoria(clave, [senal], origen="dato", clave=clave)
+
+    # 2. el tipo declarado por el usuario
     if forzada:
         f = normalizar(forzada)
-        mapa = {
-            "suplemento": "SUPLEMENTO DIETARIO", "suplementos": "SUPLEMENTO DIETARIO",
-            "alimento": "ALIMENTO Y BEBIDA", "alimentos": "ALIMENTO Y BEBIDA",
-            "bebida": "ALIMENTO Y BEBIDA", "cosmetico": "COSMETICO",
-            "cosmetica": "COSMETICO", "medicamento": "MEDICAMENTO",
-            "dispositivo": "DISPOSITIVO MEDICO", "aseo": "ASEO Y LIMPIEZA",
-            "plaguicida": "PLAGUICIDA", "odontologico": "ODONTOLOGICO SOBRE MEDIDA",
-            "dental": "ODONTOLOGICO SOBRE MEDIDA",
-            "veterinario": "COSMETICO VETERINARIO",
-            "no aplica": None, "otro": None, "ninguna": None, "na": None,
-        }
-        if f in mapa:
-            cat = mapa[f]
-            if cat is None:
-                return _categoria("NO REGULADO POR INVIMA",
-                                  ["indicado por el usuario"], requiere=False,
-                                  origen="tipo")
-            if cat == "COSMETICO VETERINARIO":
-                return _categoria(cat, ["indicado por el usuario"],
-                                  requiere=None, autoridad="ICA", origen="tipo")
-            if cat == "ODONTOLOGICO SOBRE MEDIDA":
-                return _categoria(cat, ["indicado por el usuario"],
-                                  requiere=False, prohibido=True, origen="tipo")
-            return _categoria(cat, ["indicado por el usuario"], origen="tipo")
-        return {"categoria": "DESCONOCIDA", "requiere_registro": None,
-                "senales": ["valor de --tipo no reconocido: %s" % forzada],
-                "autoridad": "INVIMA", "prohibido_pautar": False,
-                "origen": "tipo", "base_legal": BASE_LEGAL["SIN_CITA"]}
+        if f not in MAPA_TIPO:
+            return {"categoria": "DESCONOCIDA", "requiere_registro": None,
+                    "senales": ["valor de --tipo no reconocido: %s" % forzada],
+                    "autoridad": "INVIMA", "prohibido_pautar": False,
+                    "prohibicion_confirmada": False, "discrepancia": None,
+                    "origen": "tipo", "ambito": None,
+                    "base_legal": BASE_LEGAL["SIN_CITA"]}
+        declarado = MAPA_TIPO[f]
+        if sugerido_bucal and declarado != "ODONTOLOGICO SOBRE MEDIDA":
+            return _bucal("palabras", False,
+                          _texto_discrepancia(forzada,
+                                              "un dispositivo bucal sobre medida"))
+        if sugerido_animal and declarado != "COSMETICO VETERINARIO":
+            return _animal("palabras",
+                           _texto_discrepancia(forzada,
+                                               "un producto de uso animal"))
+        if declarado is None:
+            return _categoria("NO REGULADO POR INVIMA",
+                              ["indicado por el usuario"], requiere=False,
+                              origen="tipo")
+        if declarado == "ODONTOLOGICO SOBRE MEDIDA":
+            return _bucal("tipo", True, senales=["indicado por el usuario"])
+        if declarado == "COSMETICO VETERINARIO":
+            return _animal("tipo", senales=["indicado por el usuario"])
+        return _categoria(declarado, ["indicado por el usuario"], origen="tipo")
 
-    if direccion:
-        clave = DIRECCION_A_CATEGORIA.get(normalizar(direccion).upper())
+    # 3. sin tipo declarado: primero las dos reglas propias del nombre
+    if sugerido_bucal:
+        # Por palabras no se afirma una prohibicion: se advierte.
+        return _bucal("palabras", False)
+    if sugerido_animal:
+        return _animal("palabras")
+
+    # 4. el registro candidato, sin estar verificado para este producto
+    if grupo or direccion:
+        clave = None
+        if direccion:
+            clave = DIRECCION_A_CATEGORIA.get(normalizar(direccion).upper())
+        if clave is None and grupo:
+            clave = GRUPO_A_CATEGORIA.get(normalizar(grupo).upper())
         if clave:
-            return _categoria(clave, ["dirección del INVIMA: %s" % direccion],
-                              origen="dato", clave=clave)
+            senal = ("dirección del INVIMA: %s" % direccion if direccion
+                     else "grupo del registro: %s" % grupo)
+            return _categoria(clave, [senal], origen="candidato", clave=clave)
 
-    if grupo:
-        clave = GRUPO_A_CATEGORIA.get(normalizar(grupo).upper())
-        if clave:
-            return _categoria(clave, ["grupo del registro: %s" % grupo],
-                              origen="dato", clave=clave)
-
-    t = " %s " % normalizar(texto)
-
-    if _contiene(t, PALABRAS_BUCAL) and _contiene(t, PALABRAS_SOBRE_MEDIDA):
-        return _categoria("ODONTOLOGICO SOBRE MEDIDA",
-                          ["producto bucal sobre medida"], requiere=False,
-                          prohibido=True, origen="palabras")
-
-    if _contiene(t, PALABRAS_ANIMAL) and _contiene(t, PALABRAS_PRODUCTO_ANIMAL):
-        return _categoria("COSMETICO VETERINARIO", ["producto de uso animal"],
-                          requiere=None, autoridad="ICA", origen="palabras")
-
+    # 5. palabras del nombre
     for nombre, palabras in CATEGORIAS:
         for p in palabras:
             if " %s " % normalizar(p) in t:
@@ -1015,7 +1081,9 @@ def clasificar_categoria(texto, forzada=None, grupo=None, direccion=None):
                 return _categoria(nombre, [p], requiere=False, origen="palabras")
     return {"categoria": "DESCONOCIDA", "requiere_registro": None,
             "senales": [], "autoridad": "INVIMA", "prohibido_pautar": False,
-            "origen": "palabras", "base_legal": BASE_LEGAL["SIN_CITA"]}
+            "prohibicion_confirmada": False, "discrepancia": None,
+            "origen": "palabras", "ambito": None,
+            "base_legal": BASE_LEGAL["SIN_CITA"]}
 
 
 # --------------------------------------------------------------------------
@@ -1336,35 +1404,40 @@ def evaluar(consulta, tipo_forzado=None, sin_alertas=False, limite=5,
                 res["consultas_api"].append("marca en dataset de suplementos")
 
     # ---- categoria ----
-    # Con un registro en la mano, la direccion misional del INVIMA manda: no se
-    # adivina por palabras. Sin registro, las reglas de nombre deciden, y las de
-    # "no se puede pautar" y "lo vigila otra autoridad" van primero.
-    r_cat = None
-    for cand in res["registros"]:
-        if cand.get("direccion") or cand.get("grupo"):
-            r_cat = cand
-            break
-    tq = " %s " % normalizar(consulta)
+    # Una sola llamada: la precedencia (dato, tipo declarado, candidato,
+    # palabras) vive en clasificar_categoria.
     es_codigo = res["via"] in ("codigo", "codigo_otra_revision")
+    # La categoria del candidato se toma del mismo registro del que habla el
+    # veredicto, para que la salida no cite dos registros distintos.
+    r_cat = _mejor(res["registros"], ("confirmada",))
+    if r_cat is None or not (r_cat.get("direccion") or r_cat.get("grupo")):
+        r_cat = _mejor(res["registros"], ("parcial",))
+    if r_cat is None or not (r_cat.get("direccion") or r_cat.get("grupo")):
+        r_cat = None
+        for cand in res["registros"]:
+            if cand.get("direccion") or cand.get("grupo"):
+                r_cat = cand
+                break
     if es_codigo and res["registros"]:
         r0 = res["registros"][0]
         cat = clasificar_categoria(consulta, tipo_forzado,
                                    grupo=r0.get("grupo"),
-                                   direccion=r0.get("direccion"))
-    elif _contiene(tq, PALABRAS_BUCAL) and _contiene(tq, PALABRAS_SOBRE_MEDIDA):
-        cat = _categoria("ODONTOLOGICO SOBRE MEDIDA",
-                         ["producto bucal sobre medida"], requiere=False,
-                         prohibido=True)
-    elif _contiene(tq, PALABRAS_ANIMAL) and _contiene(tq, PALABRAS_PRODUCTO_ANIMAL):
-        cat = _categoria("COSMETICO VETERINARIO", ["producto de uso animal"],
-                         requiere=None, autoridad="ICA")
+                                   direccion=r0.get("direccion"),
+                                   es_codigo=True)
     elif r_cat is not None:
         cat = clasificar_categoria(consulta, tipo_forzado,
                                    grupo=r_cat.get("grupo"),
                                    direccion=r_cat.get("direccion"))
+        if cat.get("origen") == "candidato":
+            cat["registro_candidato"] = r_cat["registro"]
     else:
         cat = clasificar_categoria(consulta, tipo_forzado)
     res["categoria"] = cat
+    if cat.get("origen") == "candidato":
+        res["avisos"].append(
+            "La categoría %s sale del registro candidato %s, no de un dato "
+            "verificado para tu producto." % (legible(cat["categoria"]),
+                                              cat.get("registro_candidato", "")))
 
     if titular and es_codigo and res["registros"]:
         objetivo = set(tokens_significativos(titular))
@@ -1453,21 +1526,40 @@ def evaluar(consulta, tipo_forzado=None, sin_alertas=False, limite=5,
                 "catálogo son genéricos: puede tratarse de otra marca con el mismo "
                 "nombre. Abre el PDF y confirma marca, lote y titular antes de "
                 "descartar el producto o de seguir con la campaña.")
-    elif prohibido:
+    elif prohibido and cat.get("prohibicion_confirmada"):
+        # Prohibicion confirmada: la categoria la declaro el usuario y la norma
+        # esta verificada.
         _poner("PROHIBIDO_PAUTAR", "No se puede pautar al público general")
         res["motivos"].append(
-            "El producto es un dispositivo bucal sobre medida. No lleva registro "
-            "sanitario, pero la Resolución 214 de 2022 exige prescripción de "
-            "odontólogo y la Circular Externa 008 de 2025 restringe su publicidad "
-            "frente al público general.")
+            "Es un dispositivo bucal sobre medida: no lleva registro sanitario, "
+            "pero la Resolución 214 de 2022 (artículo 31) prohíbe expresamente su "
+            "publicidad y la Circular Externa 008 de 2025 lo confirma: no debe "
+            "existir ningún tipo de publicidad dirigida al público general.")
         res["motivos"].append(
             "Pautarlo no es un problema de registro: es un problema de publicidad. "
-            "Si además es un kit para el consumidor y no un dispositivo sobre "
-            "medida, entonces sí exige registro de dispositivo médico.")
+            "La categoría la declaraste tú con --tipo; si en realidad es un kit "
+            "para el consumidor, entonces es dispositivo médico y exige registro.")
+        if cat.get("discrepancia"):
+            res["motivos"].append(cat["discrepancia"])
+    elif prohibido:
+        # Por palabras del nombre no se afirma una prohibicion: se advierte.
+        _poner("PROHIBICION_POR_CONFIRMAR",
+               "Puede ser un producto que no se puede pautar: confírmalo")
+        res["motivos"].append(
+            "El nombre del producto apunta a un dispositivo bucal sobre medida. "
+            "La Resolución 214 de 2022 (artículo 31) prohíbe expresamente su "
+            "publicidad y la Circular Externa 008 de 2025 lo confirma: no debe "
+            "existir ningún tipo de publicidad dirigida al público general.")
+        res["motivos"].append(
+            "Pero esa clasificación sale del nombre, no de un dato del producto: "
+            "por eso es una advertencia y no una prohibición confirmada. Si es un "
+            "kit de carillas para el consumidor y no un dispositivo sobre medida, "
+            "entonces es dispositivo médico y exige registro.")
+        if cat.get("discrepancia"):
+            res["motivos"].append(cat["discrepancia"])
         res["avisos"].append(
-            "La clasificación sale del nombre del producto. Confirma con el "
-            "proveedor si es sobre medida (con prescripción) o un kit de venta "
-            "libre (con registro).")
+            "Confirma con el proveedor si es sobre medida (con prescripción) o un "
+            "kit de venta libre (con registro). Mientras no lo sepas, no lo pautes.")
     elif autoridad != "INVIMA" and not mejor_conf:
         _poner("OTRA_AUTORIDAD", "Lo vigila el %s, no el INVIMA" % autoridad)
         res["motivos"].append(
@@ -1477,6 +1569,8 @@ def evaluar(consulta, tipo_forzado=None, sin_alertas=False, limite=5,
         res["motivos"].append(
             "Que no aparezca en el dataset del INVIMA no dice nada sobre su "
             "legalidad: esa verificación hay que hacerla en el ICA.")
+        if cat.get("discrepancia"):
+            res["motivos"].append(cat["discrepancia"])
     elif es_codigo:
         r = res["registros"][0]
         if _vigente_limpio(r):
@@ -1676,7 +1770,14 @@ CATEGORIA_LEGIBLE = {
 
 
 def _c(texto, color, usar_color):
-    return "%s%s%s" % (COLORES[color], texto, RESET) if usar_color else texto
+    """
+    Colorea un texto. `color` puede ser un nombre de COLORES o un codigo ANSI
+    crudo como NEGRITA o TENUE: antes solo aceptaba nombres y reventaba con
+    KeyError al imprimir en una terminal, porque ahi usar_color es True.
+    """
+    if not usar_color:
+        return texto
+    return "%s%s%s" % (COLORES.get(color, color), texto, RESET)
 
 
 def _envolver(texto, sangria=2, ancho=ANCHO):
@@ -1781,9 +1882,13 @@ def imprimir(res, usar_color=True, limite=5):
         if autoridad != "INVIMA":
             req_txt = "requiere registro ante el %s, no ante el INVIMA" % autoridad
         senales = ", ".join(cat.get("senales") or [])
-        origen_txt = {"dato": "dato del registro",
-                      "tipo": "categoría forzada por el usuario",
-                      "palabras": "estimada por palabras"}.get(cat.get("origen"), "")
+        origen_txt = {
+            "dato": "dato del registro",
+            "tipo": "categoría forzada por el usuario",
+            "candidato": ("categoría según el registro candidato %s, no verificada "
+                          "para tu producto" % (cat.get("registro_candidato") or "")),
+            "palabras": "estimada por palabras del nombre",
+        }.get(cat.get("origen"), "")
         print("CATEGORÍA   %s · %s%s%s" % (
             legible(cat["categoria"]), req_txt,
             (" · señal: %s" % senales) if senales else "",
