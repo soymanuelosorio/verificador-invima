@@ -288,7 +288,9 @@ ESTADOS = {
     "AVERIGUA":          ("amarillo", "Sin evidencia suficiente: averigua mas"),
     "OTRA_AUTORIDAD":    ("amarillo", "Lo vigila otra autoridad, no el INVIMA"),
     "NO_VIGENTE":        ("rojo",     "Registro no vigente"),
-    "ALERTA":            ("rojo",     "Alerta sanitaria"),
+    "ALERTA":            ("rojo",     "Alerta sanitaria sobre el producto verificado"),
+    "ALERTA_POR_CONFIRMAR": ("amarillo",
+                             "Hay una alerta que coincide: confirma que sea tu producto"),
     "PROHIBIDO_PAUTAR":  ("rojo",     "No se puede pautar al publico general"),
     "PROHIBICION_POR_CONFIRMAR": ("amarillo",
                                   "Puede ser un producto que no se puede pautar"),
@@ -1046,7 +1048,9 @@ def clasificar_categoria(texto, forzada=None, grupo=None, direccion=None,
                               ["indicado por el usuario"], requiere=False,
                               origen="tipo")
         if declarado == "ODONTOLOGICO SOBRE MEDIDA":
-            return _bucal("tipo", True, senales=["indicado por el usuario"])
+            cat = _bucal("tipo", True, senales=["indicado por el usuario"])
+            cat["tipo_declarado"] = forzada
+            return cat
         if declarado == "COSMETICO VETERINARIO":
             return _animal("tipo", senales=["indicado por el usuario"])
         return _categoria(declarado, ["indicado por el usuario"], origen="tipo")
@@ -1509,36 +1513,58 @@ def evaluar(consulta, tipo_forzado=None, sin_alertas=False, limite=5,
 
     if fuertes:
         a = fuertes[0]
-        _poner("ALERTA", "Alerta sanitaria del INVIMA sobre este producto o su titular")
-        res["motivos"].append(
-            "El INVIMA publicó la alerta %s (%s) del %s: %s. Una alerta sanitaria "
-            "pesa más que cualquier registro: no pautes ni vendas el producto "
-            "mientras no esté aclarado." % (
-                a["numero"], a["tipo"] or "alerta", a["fecha"],
-                a["motivo"] or "producto señalado"))
-        if a["coincidencia"] == "titular":
+        detalle = ("El INVIMA publicó la alerta %s (%s) del %s: %s." % (
+            a["numero"], a["tipo"] or "alerta", a["fecha"],
+            a["motivo"] or "producto señalado"))
+        if es_codigo:
+            # El codigo identifica el producto: la alerta si es evidencia.
+            _poner("ALERTA",
+                   "Alerta sanitaria del INVIMA sobre este producto o su titular")
             res["motivos"].append(
-                "La coincidencia es por el TITULAR, no por el nombre del producto: "
-                "revisa el PDF de la alerta para saber qué producto exacto señala.")
-        elif not es_codigo:
+                detalle + " Una alerta sanitaria pesa más que cualquier registro: no "
+                "pautes ni vendas el producto mientras no esté aclarado.")
+            if a["coincidencia"] == "titular":
+                res["motivos"].append(
+                    "La coincidencia es por el TITULAR del registro, no por el nombre "
+                    "del producto: revisa el PDF de la alerta para saber qué producto "
+                    "exacto señala.")
+        else:
+            # La coincidencia es solo por nombre o por titular de un candidato: no
+            # prueba que la alerta sea de este producto.
+            _poner("ALERTA_POR_CONFIRMAR",
+                   "Hay una alerta que coincide: confirma que sea tu producto")
+            res["motivos"].append(detalle + " Se muestra aparte, no como veredicto.")
+            if a["coincidencia"] == "titular":
+                res["motivos"].append(
+                    "La coincidencia es por el TITULAR de un registro candidato, no "
+                    "por el nombre del producto: puede señalar otro producto de esa "
+                    "misma empresa.")
+            else:
+                res["motivos"].append(
+                    "La coincidencia es por el nombre del producto, y los nombres de "
+                    "catálogo son genéricos: puede tratarse de otra marca con el "
+                    "mismo nombre.")
             res["motivos"].append(
-                "La alerta coincide por el nombre del producto, y los nombres de "
-                "catálogo son genéricos: puede tratarse de otra marca con el mismo "
-                "nombre. Abre el PDF y confirma marca, lote y titular antes de "
-                "descartar el producto o de seguir con la campaña.")
+                "Pide el número de registro al proveedor y consúltalo: con el código "
+                "verificado la alerta pasa a ser un veredicto. Mientras tanto, abre "
+                "el PDF y compara marca, lote y titular antes de seguir con la "
+                "campaña.")
     elif prohibido and cat.get("prohibicion_confirmada"):
         # Prohibicion confirmada: la categoria la declaro el usuario y la norma
         # esta verificada.
-        _poner("PROHIBIDO_PAUTAR", "No se puede pautar al público general")
+        tipo_txt = cat.get("tipo_declarado") or "odontológico"
+        _poner("PROHIBIDO_PAUTAR",
+               "No se puede pautar según el tipo que declaraste")
         res["motivos"].append(
-            "Es un dispositivo bucal sobre medida: no lleva registro sanitario, "
-            "pero la Resolución 214 de 2022 (artículo 31) prohíbe expresamente su "
-            "publicidad y la Circular Externa 008 de 2025 lo confirma: no debe "
-            "existir ningún tipo de publicidad dirigida al público general.")
+            "Según el tipo que declaraste, %s, la Resolución 214 de 2022 (artículo "
+            "31) prohíbe la publicidad de estos dispositivos y la Circular Externa "
+            "008 de 2025 lo confirma: no debe existir ningún tipo de publicidad "
+            "dirigida al público general. La premisa es tu declaración, no una "
+            "verificación del producto." % tipo_txt)
         res["motivos"].append(
             "Pautarlo no es un problema de registro: es un problema de publicidad. "
-            "La categoría la declaraste tú con --tipo; si en realidad es un kit "
-            "para el consumidor, entonces es dispositivo médico y exige registro.")
+            "Si en realidad es un kit para el consumidor y no un dispositivo sobre "
+            "medida, entonces es dispositivo médico y exige registro.")
         if cat.get("discrepancia"):
             res["motivos"].append(cat["discrepancia"])
     elif prohibido:

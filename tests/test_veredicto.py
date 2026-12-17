@@ -237,6 +237,12 @@ class TestEstados(Base):
         self.assertEqual(res["estado"], "PROHIBIDO_PAUTAR")
         self.assertEqual(res["semaforo"], "rojo")
         self.assertEqual(res["categoria"]["origen"], "tipo")
+        # La salida no puede leerse como un hecho verificado sobre el producto:
+        # dice la premisa, que es el tipo declarado.
+        texto = " ".join(res["motivos"])
+        self.assertIn("Según el tipo que declaraste, odontologico", texto)
+        self.assertIn("La premisa es tu declaración", texto)
+        self.assertIn("según el tipo que declaraste", res["resumen"])
 
     def test_carillas_con_tipo_otro_queda_en_amarillo_con_discrepancia(self):
         # El tipo declarado manda para la exencion, pero no limpia la
@@ -320,16 +326,40 @@ class TestEstados(Base):
             self.assertNotEqual(res["estado"], "NO_REQUIERE", nombre)
             self.assertNotEqual(res["semaforo"], "verde", nombre)
 
-    def test_alerta_de_producto_es_rojo(self):
-        self.alertas = [{
+    def alerta(self, coincidencia="producto"):
+        return [{
             "numero": "157-2026", "titulo": "ECHO FREE", "direccion": "",
             "tipo": "Alerta sanitaria", "fecha": "29-05-2026",
             "motivo": "Producto fraudulento", "url": "",
-            "termino_buscado": "echo free", "coincidencia": "producto",
+            "termino_buscado": "echo free", "coincidencia": coincidencia,
         }]
+
+    def test_alerta_por_nombre_no_da_rojo(self):
+        # La coincidencia es solo del nombre: puede ser otra marca. Amarillo, con
+        # la alerta mostrada aparte y la instruccion de confirmar el numero.
+        self.alertas = self.alerta()
         res = self.evaluar("echo free", sin_alertas=False)
-        self.assertEqual(res["estado"], "ALERTA")
+        self.assertEqual(res["semaforo"], "amarillo")
+        self.assertEqual(res["estado"], "ALERTA_POR_CONFIRMAR")
+        self.assertTrue(any("Se muestra aparte, no como veredicto" in m
+                            for m in res["motivos"]))
+        self.assertTrue(any("Pide el número de registro" in m
+                            for m in res["motivos"]))
+
+    def test_alerta_por_titular_sin_codigo_es_amarilla(self):
+        self.alertas = self.alerta("titular")
+        res = self.evaluar("echo free", sin_alertas=False)
+        self.assertEqual(res["semaforo"], "amarillo")
+        self.assertEqual(res["estado"], "ALERTA_POR_CONFIRMAR")
+
+    def test_alerta_con_codigo_verificado_es_rojo(self):
+        self.filas_cod = [fila(rsynso="INVIMA 2022DM-0026318",
+                               producto="ECHO FREE")]
+        self.nivel = "exacta"
+        self.alertas = self.alerta()
+        res = self.evaluar("INVIMA 2022DM-0026318", sin_alertas=False)
         self.assertEqual(res["semaforo"], "rojo")
+        self.assertEqual(res["estado"], "ALERTA")
 
     def test_categoria_sale_del_dato_no_de_la_adivinanza(self):
         # "gafas de aumento" no esta en ninguna lista de palabras: la categoria
