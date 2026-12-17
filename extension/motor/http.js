@@ -62,6 +62,35 @@ export class ErrorMotor extends Error {
 
 export const UA = "verificador-invima-extension/1.0 (herramienta personal de verificacion; Colombia)";
 
+// El token solo viaja al origen exacto del portal. Se compara el origen ya
+// parseado, nunca el texto de la URL: una URL como
+// https://www.datos.gov.co.ejemplo.com tambien "contiene" datos.gov.co.
+export const ORIGEN_DATOS = "https://www.datos.gov.co";
+
+export function origenDe(url) {
+  try {
+    return new URL(url).origin;
+  } catch (_e) {
+    return null;
+  }
+}
+
+// Una peticion lleva el token si hay token y el origen es el del portal.
+// Esta es la unica puerta: la usan las cabeceras y la politica de redirecciones.
+export function llevaToken(url, token) {
+  return Boolean(token) && origenDe(url) === ORIGEN_DATOS;
+}
+
+// A donde apuntaba una redireccion, para poder decirlo en el error.
+function destinoRedireccion(respuesta) {
+  try {
+    const destino = respuesta.headers && respuesta.headers.get ? respuesta.headers.get("location") : null;
+    return destino ? `redirigia a ${destino}` : null;
+  } catch (_e) {
+    return null;
+  }
+}
+
 function esperar(ms) {
   return new Promise((listo) => setTimeout(listo, ms));
 }
@@ -86,7 +115,7 @@ export function crearHttp(opciones = {}) {
 
   function cabeceras(url, acepta) {
     const h = { "User-Agent": UA, Accept: acepta };
-    if (token && url.includes("datos.gov.co")) h["X-App-Token"] = token;
+    if (llevaToken(url, token)) h["X-App-Token"] = token;
     return h;
   }
 
@@ -110,9 +139,15 @@ export function crearHttp(opciones = {}) {
     const temporizador = setTimeout(() => corte.abort(), Math.min(timeoutMs, restante));
     const alCancelar = () => corte.abort();
     if (senal) senal.addEventListener("abort", alCancelar, { once: true });
+    const conToken = llevaToken(url, token);
+    const pedido = { headers: cabeceras(url, acepta), signal: corte.signal };
+    // Una peticion con token no sigue redirecciones: un 3xx podria llevar la
+    // cabecera a otro host. Con "manual" la respuesta 3xx se ve y se trata como
+    // fallo, en vez de que el cliente la siga por su cuenta.
+    if (conToken) pedido.redirect = "manual";
     let respuesta;
     try {
-      respuesta = await fetchImpl(url, { headers: cabeceras(url, acepta), signal: corte.signal });
+      respuesta = await fetchImpl(url, pedido);
     } catch (e) {
       if (senal && senal.aborted) {
         throw new ErrorMotor({ codigo: CODIGOS.CANCELADO, host, detalle: String(e) });
@@ -132,6 +167,17 @@ export function crearHttp(opciones = {}) {
     pedidos.push({ url, estado: respuesta.status });
     if (!respuesta.ok) {
       const estado = respuesta.status;
+      if (conToken && estado >= 300 && estado < 400) {
+        throw new ErrorMotor({
+          codigo: CODIGOS.RESPUESTA,
+          host,
+          http: estado,
+          reintentable: false,
+          mensaje: `El portal intentó redirigir la consulta a otro sitio (HTTP ${estado}). Por seguridad no se siguió la redirección.`,
+          sugerencia: "No reintentes con el token puesto: si sigue pasando, avísame.",
+          detalle: destinoRedireccion(respuesta),
+        });
+      }
       if (estado === 403) {
         throw new ErrorMotor({
           codigo: CODIGOS.RECHAZADA,

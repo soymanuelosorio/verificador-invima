@@ -7,6 +7,7 @@ import {
   URL_DATASET as URL_DATASET_MODELO,
   armarError,
   armarVista,
+  decidirPanelToken,
   fraccionProgreso,
   textoDiasParaVencer,
   textoProgreso,
@@ -93,7 +94,22 @@ function limpiarPaneles() {
   $("resultado").replaceChildren();
 }
 
+function aplicarPanelToken(codigo) {
+  const decision = decidirPanelToken(codigo);
+  const panel = $("panel-token");
+  if (decision === "mostrar") {
+    panel.hidden = false;
+    panel.open = true;
+    return;
+  }
+  if (decision === "ocultar") {
+    panel.hidden = true;
+    panel.open = false;
+  }
+}
+
 function mostrarError(vista) {
+  aplicarPanelToken(vista.codigo);
   if (!vista.visible) return;
   const caja = $("error");
   caja.hidden = false;
@@ -108,8 +124,6 @@ function mostrarError(vista) {
     caja.append(boton);
   }
   if (vista.ofrecerToken) {
-    const panel = $("panel-token");
-    panel.open = true;
     caja.append(nodo("p", {}, "Puedes pegar un token de datos.gov.co y lanzar una consulta nueva."));
   }
 }
@@ -348,6 +362,9 @@ async function consultar({ usarCache }) {
 
 function arrancar() {
   llenarTipos();
+  const panelToken = $("panel-token");
+  panelToken.hidden = true;
+  panelToken.open = false;
   $("nota-token").textContent = NOTA_TOKEN;
   $("nota-cache").textContent = NOTA_PRIVACIDAD_CACHE;
   $("enlace-fuente").href = URL_DATASET;
