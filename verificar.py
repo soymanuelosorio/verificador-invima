@@ -1513,16 +1513,13 @@ def evaluar(consulta, tipo_forzado=None, sin_alertas=False, limite=5,
 
     if fuertes:
         a = fuertes[0]
-        detalle = ("El INVIMA publicó la alerta %s (%s) del %s: %s." % (
-            a["numero"], a["tipo"] or "alerta", a["fecha"],
-            a["motivo"] or "producto señalado"))
         if es_codigo:
             # El codigo identifica el producto: la alerta si es evidencia.
             _poner("ALERTA",
                    "Alerta sanitaria del INVIMA sobre este producto o su titular")
             res["motivos"].append(
-                detalle + " Una alerta sanitaria pesa más que cualquier registro: no "
-                "pautes ni vendas el producto mientras no esté aclarado.")
+                "Una alerta sanitaria pesa más que cualquier registro: no pautes ni "
+                "vendas el producto mientras no esté aclarado.")
             if a["coincidencia"] == "titular":
                 res["motivos"].append(
                     "La coincidencia es por el TITULAR del registro, no por el nombre "
@@ -1533,7 +1530,6 @@ def evaluar(consulta, tipo_forzado=None, sin_alertas=False, limite=5,
             # prueba que la alerta sea de este producto.
             _poner("ALERTA_POR_CONFIRMAR",
                    "Hay una alerta que coincide: confirma que sea tu producto")
-            res["motivos"].append(detalle + " Se muestra aparte, no como veredicto.")
             if a["coincidencia"] == "titular":
                 res["motivos"].append(
                     "La coincidencia es por el TITULAR de un registro candidato, no "
@@ -1872,6 +1868,34 @@ def _texto_sin_registros(res):
     return texto
 
 
+def _bloque_alertas(res, usar_color=True, limite=5):
+    """
+    Alertas que coinciden con el producto o su titular, con encabezado propio.
+
+    Va al principio de la salida, antes de los motivos: es el dato que el
+    usuario tiene que ver primero, y adentro de los motivos se perdia.
+    """
+    fuertes = [a for a in (res.get("alertas") or [])
+               if a["coincidencia"] != "relacionada"]
+    if not fuertes:
+        return False
+    print(_c("ALERTAS SANITARIAS", NEGRITA, usar_color))
+    for a in fuertes[:limite]:
+        print("  · %s %s — %s · %s (%s)" % (
+            a["numero"], a["titulo"][:80], a["fecha"], a["motivo"], a["direccion"]))
+        quien = "producto" if a["coincidencia"] == "producto" else "titular"
+        print(_envolver("coincide con el %s" % quien, sangria=6))
+        print(" " * 6 + _c(a["url"], TENUE, usar_color))
+        if res.get("estado") == "ALERTA":
+            print(_envolver("Coincide con el código verificado: pesa más que "
+                            "cualquier registro.", sangria=6))
+        else:
+            print(_envolver("Se muestra aparte, no como veredicto: confirma el "
+                            "número de registro con el proveedor.", sangria=6))
+        print()
+    return True
+
+
 def imprimir(res, usar_color=True, limite=5):
     ancho = ANCHO
     print("=" * ancho)
@@ -1891,6 +1915,8 @@ def imprimir(res, usar_color=True, limite=5):
         print(" CONFIRMA   solo el nombre, que no alcanza para verde")
     print("=" * ancho)
     print()
+
+    _bloque_alertas(res, usar_color, limite)
 
     if res["motivos"]:
         print(_c("POR QUÉ", NEGRITA, usar_color))
@@ -1976,27 +2002,18 @@ def imprimir(res, usar_color=True, limite=5):
         print()
 
     alertas = res.get("alertas") or []
-    if alertas:
-        fuertes = [a for a in alertas if a["coincidencia"] != "relacionada"]
-        otras = [a for a in alertas if a["coincidencia"] == "relacionada"]
-        if fuertes:
-            print(_c("ALERTAS SANITARIAS", NEGRITA, usar_color))
-            for a in fuertes[:limite]:
-                print("  · %s %s — %s · %s (%s)" % (
-                    a["numero"], a["titulo"][:80], a["fecha"],
-                    a["motivo"], a["direccion"]))
-                quien = "producto" if a["coincidencia"] == "producto" else "titular"
-                print(_envolver("coincide con el %s" % quien, sangria=6))
-                print(" " * 6 + _c(a["url"], TENUE, usar_color))
-                print()
-        if otras:
-            print(_c("ALERTAS RELACIONADAS (sin coincidencia de nombre)", NEGRITA, usar_color))
-            for a in otras[:2]:
-                print("  · %s %s — %s · %s" % (a["numero"], a["titulo"][:70], a["fecha"], a["motivo"]))
-            print(_envolver("El buscador las devuelve por parecido de texto; no son este producto.",
-                            sangria=2))
-            print()
-    elif res.get("terminos_alertas"):
+    otras = [a for a in alertas if a["coincidencia"] == "relacionada"]
+    fuertes = [a for a in alertas if a["coincidencia"] != "relacionada"]
+    if otras:
+        print(_c("ALERTAS RELACIONADAS (sin coincidencia de nombre)", NEGRITA,
+                 usar_color))
+        for a in otras[:2]:
+            print("  · %s %s — %s · %s" % (
+                a["numero"], a["titulo"][:70], a["fecha"], a["motivo"]))
+        print(_envolver("El buscador las devuelve por parecido de texto; no son "
+                        "este producto.", sangria=2))
+        print()
+    elif not fuertes and res.get("terminos_alertas"):
         print(_c("ALERTAS SANITARIAS", NEGRITA, usar_color))
         print(_envolver("Ninguna alerta menciona este producto ni su titular (se consultó: %s)."
                         % ", ".join(res["terminos_alertas"])))

@@ -238,6 +238,13 @@ verificado:
   proveedor. Los nombres de catálogo son genéricos y el titular de un candidato puede
   señalar otro producto de esa misma empresa.
 
+La alerta que coincide va arriba, en un bloque con encabezado propio
+(`ALERTAS SANITARIAS`) que sale antes de los motivos, porque es el dato que cambia la
+decisión y no debe quedar enterrado entre explicaciones. Los motivos ya no repiten el
+detalle de la alerta: solo dicen por qué el semáforo quedó en amarillo y qué falta para
+cerrarlo. Al final de la salida queda únicamente `ALERTAS RELACIONADAS`, las que el
+buscador devolvió por parecido de texto y no son este producto.
+
 Esta separación es la decisión más importante de la herramienta. El buscador del INVIMA
 hace coincidencia laxa: buscar `MEDI VARIC` devuelve 14 documentos, y buscar `biotina`
 devuelve alertas de productos fraudulentos que no tienen nada que ver con el registro

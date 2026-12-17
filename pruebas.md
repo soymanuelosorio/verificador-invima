@@ -212,8 +212,8 @@ ALERTAS SANITARIAS
       https://investigacionsanitaria.invima.gov.co/alertas-sanitarias/echofree
 
 ALERTAS RELACIONADAS (sin coincidencia de nombre)
-  ·  Informe de seguridad sobre sistema de corazón artificial total tempora — 31-01-2018 · 
-  ·  Informe de seguridad sobre sistemas de elevación con unidades de grúa  — 18-05-2016 · 
+  ·  Informe de seguridad sobre sistema de corazón artificial total tempora — 31-01-2018 ·
+  ·  Informe de seguridad sobre sistemas de elevación con unidades de grúa  — 18-05-2016 ·
   El buscador las devuelve por parecido de texto; no son este producto.
 
 FUENTES

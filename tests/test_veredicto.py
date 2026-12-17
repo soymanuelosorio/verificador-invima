@@ -9,7 +9,9 @@ Desde la raiz del repo:
     python -m unittest
 """
 
+import contextlib
 import datetime as dt
+import io
 import unittest
 
 import verificar
@@ -341,10 +343,34 @@ class TestEstados(Base):
         res = self.evaluar("echo free", sin_alertas=False)
         self.assertEqual(res["semaforo"], "amarillo")
         self.assertEqual(res["estado"], "ALERTA_POR_CONFIRMAR")
-        self.assertTrue(any("Se muestra aparte, no como veredicto" in m
+        self.assertTrue(any("puede tratarse de otra marca" in m
                             for m in res["motivos"]))
         self.assertTrue(any("Pide el número de registro" in m
                             for m in res["motivos"]))
+
+    def test_el_bloque_de_alertas_sale_antes_de_los_motivos(self):
+        # El dato que el usuario tiene que ver primero va arriba, con su propio
+        # encabezado, y no se repite mas abajo.
+        self.alertas = self.alerta()
+        res = self.evaluar("echo free", sin_alertas=False)
+        salida = io.StringIO()
+        with contextlib.redirect_stdout(salida):
+            verificar.imprimir(res, usar_color=False)
+        texto = salida.getvalue()
+        self.assertLess(texto.index("ALERTAS SANITARIAS"), texto.index("POR QUÉ"))
+        self.assertIn("Se muestra aparte, no como veredicto", texto)
+        self.assertEqual(texto.count("ALERTAS SANITARIAS"), 1)
+
+    def test_el_bloque_de_alerta_verificada_dice_que_pesa_mas(self):
+        self.filas_cod = [fila(rsynso="INVIMA 2022DM-0026318",
+                               producto="ECHO FREE")]
+        self.nivel = "exacta"
+        self.alertas = self.alerta()
+        res = self.evaluar("INVIMA 2022DM-0026318", sin_alertas=False)
+        salida = io.StringIO()
+        with contextlib.redirect_stdout(salida):
+            verificar.imprimir(res, usar_color=False)
+        self.assertIn("Coincide con el código verificado", salida.getvalue())
 
     def test_alerta_por_titular_sin_codigo_es_amarilla(self):
         self.alertas = self.alerta("titular")
