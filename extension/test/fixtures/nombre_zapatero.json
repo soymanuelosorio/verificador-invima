@@ -1,0 +1,150 @@
+{
+ "caso": "nombre_zapatero",
+ "consulta": "zapatero de 10 niveles",
+ "esperado": {
+  "alertas": [],
+  "avisos": [],
+  "base_legal": {
+   "extra": "Un mueble o un artículo de hogar no es un producto de uso o consumo humano con efecto sobre la salud, y no está en la lista de productos que requieren registro sanitario.",
+   "fuente": "https://www.invima.gov.co/productos-vigilados",
+   "norma": "Ley 9 de 1979, artículo 457 (productos que requieren registro sanitario) y Decreto 1290 de 1994, artículo 4 (funciones del INVIMA)",
+   "tramite": ""
+  },
+  "busqueda": {
+   "codigo": {
+    "base": "ZAPATERODE10NIVELES",
+    "canon": "ZAPATERODE10NIVELES",
+    "coincidencias": 0,
+    "consulta": "replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'ZAPATERODE10NIVELES%' or replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'INVIMAZAPATERODE10NIVELES%'",
+    "motivo_salto": null,
+    "nivel": null,
+    "revision": null,
+    "se_busco": true
+   },
+   "nombre": {
+    "confirmadas": 0,
+    "descartados": 2,
+    "estrategia": "texto completo (zapatero)",
+    "parciales": 0,
+    "tokens": [
+     "zapatero",
+     "niveles"
+    ]
+   }
+  },
+  "categoria": {
+   "ambito": {
+    "autoridad": "ninguna autoridad sanitaria",
+    "razon": "Un mueble o un artículo de hogar no es un producto de uso o consumo humano con efecto sobre la salud, y no está en la lista de productos que requieren registro sanitario.",
+    "vigilado": false
+   },
+   "autoridad": "INVIMA",
+   "base_legal": {
+    "extra": "Un mueble o un artículo de hogar no es un producto de uso o consumo humano con efecto sobre la salud, y no está en la lista de productos que requieren registro sanitario.",
+    "fuente": "https://www.invima.gov.co/productos-vigilados",
+    "norma": "Ley 9 de 1979, artículo 457 (productos que requieren registro sanitario) y Decreto 1290 de 1994, artículo 4 (funciones del INVIMA)",
+    "tramite": ""
+   },
+   "categoria": "MUEBLES Y HOGAR",
+   "discrepancia": null,
+   "origen": "palabras",
+   "prohibicion_confirmada": false,
+   "prohibido_pautar": false,
+   "requiere_registro": false,
+   "senales": [
+    "zapatero"
+   ]
+  },
+  "consulta": "zapatero de 10 niveles",
+  "consultas_api": [
+   "rsynso (replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'ZAPATERODE10NIVELES%' or replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'INVIMAZAPATERODE10NIVELES%')",
+   "busqueda por nombre (texto completo (zapatero))"
+  ],
+  "descartados": {
+   "ejemplo": "GVACUUM PECTUS EXCAVATUM POSTURE CORRECTION VACUUM BELL - CAMPANA DE VACÍO PARA CORRECCIÓN DE POSTURA GVACUUM ",
+   "total": 2
+  },
+  "estado": "NO_REQUIERE",
+  "estrategia_busqueda": "texto completo (zapatero)",
+  "fecha_consulta": "2026-12-17",
+  "fuentes": {
+   "alertas": "https://investigacionsanitaria.invima.gov.co/alertas-sanitarias",
+   "registros": "https://www.datos.gov.co/Salud-y-Protecci-n-Social/INFORMACI-N-SOBRE-RS-Y-NSO-VIGENTES-Y-VENCIDAS/ui32-p9f2"
+  },
+  "motivo_principal": "categoria",
+  "motivos": [
+   "No requiere registro: categoría MUEBLES Y HOGAR, identificada por el nombre del producto. Un mueble o un artículo de hogar no es un producto de uso o consumo humano con efecto sobre la salud, y no está en la lista de productos que requieren registro sanitario.",
+   "Fuera del ámbito del INVIMA según Ley 9 de 1979, artículo 457 (productos que requieren registro sanitario) y Decreto 1290 de 1994, artículo 4 (funciones del INVIMA).",
+   "Si tu producto tiene un componente sanitario, verifícalo."
+  ],
+  "normalizado": {
+   "codigo": {
+    "base": "ZAPATERODE10NIVELES",
+    "canon": "ZAPATERODE10NIVELES",
+    "motivo_salto": null,
+    "revision": null,
+    "se_busca": true
+   },
+   "crudo": "zapatero de 10 niveles",
+   "nombre": {
+    "refs": [],
+    "tokens": [
+     "zapatero",
+     "niveles"
+    ]
+   }
+  },
+  "registros": [],
+  "resumen": "No requiere registro del INVIMA",
+  "semaforo": "verde",
+  "terminos_busqueda": [
+   "zapatero",
+   "niveles"
+  ],
+  "tipo": "sin_resultado",
+  "via": "ninguna",
+  "via_confirmacion": "nombre"
+ },
+ "opciones": {
+  "tipo": null,
+  "titular": null
+ },
+ "respuestas": [
+  {
+   "cuerpo": "[]\n",
+   "params": {
+    "$limit": 200,
+    "$select": "rsynso,producto,titular,estadoregistro,fechavencimiento,fechaexpedicion,grupo,modalidad,usos,expediente,nivelriesgo,nombredireccion,rol,nombrerol,vidautil",
+    "$where": "replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') = 'ZAPATERODE10NIVELES' or replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') = 'INVIMAZAPATERODE10NIVELES'"
+   },
+   "url": "https://www.datos.gov.co/resource/ui32-p9f2.json"
+  },
+  {
+   "cuerpo": "[]\n",
+   "params": {
+    "$limit": 200,
+    "$select": "rsynso,producto,titular,estadoregistro,fechavencimiento,fechaexpedicion,grupo,modalidad,usos,expediente,nivelriesgo,nombredireccion,rol,nombrerol,vidautil",
+    "$where": "replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'ZAPATERODE10NIVELES%' or replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'INVIMAZAPATERODE10NIVELES%'"
+   },
+   "url": "https://www.datos.gov.co/resource/ui32-p9f2.json"
+  },
+  {
+   "cuerpo": "[]\n",
+   "params": {
+    "$limit": 300,
+    "$q": "zapatero niveles",
+    "$select": "rsynso,producto,titular,estadoregistro,fechavencimiento,fechaexpedicion,grupo,modalidad,usos,expediente,nivelriesgo,nombredireccion,rol,nombrerol,vidautil"
+   },
+   "url": "https://www.datos.gov.co/resource/ui32-p9f2.json"
+  },
+  {
+   "cuerpo": "[{\"rsynso\":\"INVIMA 2024DM-0029953\",\"producto\":\"GVACUUM PECTUS EXCAVATUM POSTURE CORRECTION VACUUM BELL - CAMPANA DE VACÍO PARA CORRECCIÓN DE POSTURA GVACUUM PECTUS EXCAVATUM\",\"titular\":\"FIXMEDICAL SAS BIC\",\"estadoregistro\":\"Vigente\",\"fechavencimiento\":\"2034-12-19T00:00:00.000\",\"fechaexpedicion\":\"1900-01-01T00:00:00.000\",\"grupo\":\"MEDICO QUIRURGICOS\",\"modalidad\":\"IMPORTAR Y VENDER\",\"usos\":\"\\\"SE UTILIZA PARA LA REPARACIÓN NO INVASIVA DEL PECTUS EXCAVATUM (PECHO DE ZAPATERO).\\nLA CAMPANA DE VACÍO GVACUUM SE PRODUCE PARA EL TRATAMIENTO NO QUIRÚRGICO DEL EXCAVATUM (PECHO DE ZAPATERO).\\\"\",\"expediente\":\"20296484\",\"nivelriesgo\":\"I\",\"nombredireccion\":\"DIRECCIÓN DE DISPOSITIVOS MÉDICOS\",\"rol\":\"FABRICANTE\",\"nombrerol\":\"TEDOB PRODÜKSIYON SAGLIK VE GIDA SAN. VE TIC. LTD. STL\",\"vidautil\":\"4 años\"}\n,{\"rsynso\":\"INVIMA 2024DM-0029953\",\"producto\":\"GVACUUM PECTUS EXCAVATUM POSTURE CORRECTION VACUUM BELL - CAMPANA DE VACÍO PARA CORRECCIÓN DE POSTURA GVACUUM PECTUS EXCAVATUM\",\"titular\":\"FIXMEDICAL SAS BIC\",\"estadoregistro\":\"Vigente\",\"fechavencimiento\":\"2034-12-19T00:00:00.000\",\"fechaexpedicion\":\"1900-01-01T00:00:00.000\",\"grupo\":\"MEDICO QUIRURGICOS\",\"modalidad\":\"IMPORTAR Y VENDER\",\"usos\":\"\\\"SE UTILIZA PARA LA REPARACIÓN NO INVASIVA DEL PECTUS EXCAVATUM (PECHO DE ZAPATERO).\\nLA CAMPANA DE VACÍO GVACUUM SE PRODUCE PARA EL TRATAMIENTO NO QUIRÚRGICO DEL EXCAVATUM (PECHO DE ZAPATERO).\\\"\",\"expediente\":\"20296484\",\"nivelriesgo\":\"I\",\"nombredireccion\":\"DIRECCIÓN DE DISPOSITIVOS MÉDICOS\",\"rol\":\"IMPORTADOR\",\"nombrerol\":\"FIXMEDICAL SAS BIC\",\"vidautil\":\"4 años\"}\n,{\"rsynso\":\"INVIMA 2024DM-0029953\",\"producto\":\"GVACUUM PECTUS EXCAVATUM POSTURE CORRECTION VACUUM BELL - CAMPANA DE VACÍO PARA CORRECCIÓN DE POSTURA GVACUUM PECTUS EXCAVATUM\",\"titular\":\"FIXMEDICAL SAS BIC\",\"estadoregistro\":\"Vigente\",\"fechavencimiento\":\"2034-12-19T00:00:00.000\",\"fechaexpedicion\":\"1900-01-01T00:00:00.000\",\"grupo\":\"MEDICO QUIRURGICOS\",\"modalidad\":\"IMPORTAR Y VENDER\",\"usos\":\"\\\"SE UTILIZA PARA LA REPARACIÓN NO INVASIVA DEL PECTUS EXCAVATUM (PECHO DE ZAPATERO).\\nLA CAMPANA DE VACÍO GVACUUM SE PRODUCE PARA EL TRATAMIENTO NO QUIRÚRGICO DEL EXCAVATUM (PECHO DE ZAPATERO).\\\"\",\"expediente\":\"20296484\",\"nivelriesgo\":\"I\",\"nombredireccion\":\"DIRECCIÓN DE DISPOSITIVOS MÉDICOS\",\"rol\":\"ACONDICIONADOR\",\"nombrerol\":\"FIXMEDICAL SAS BIC\",\"vidautil\":\"4 años\"}\n,{\"rsynso\":\"INVIMA 2026DM-0032012\",\"producto\":\"SISTEMA PECTUSBARRA DE SOPORTE PECTUS NO ESTÉRIL\",\"titular\":\"FIXMEDICAL SAS BIC\",\"estadoregistro\":\"Vigente\",\"fechavencimiento\":\"2036-01-30T00:00:00.000\",\"fechaexpedicion\":\"2026-01-30T00:00:00.000\",\"grupo\":\"MEDICO QUIRURGICOS\",\"modalidad\":\"IMPORTAR Y VENDER\",\"usos\":\"SON IMPLANTES QUIRÚRGICOS DISEÑADOS PARA CURAR DEFECTOS, FRACTURAS Y DEFORMIDADES DE LA PARED TORÁCICA. CON LOS IMPLANTES SE PUEDEN LOGRAR, CORREGIR O FIJAR LA RECONSTRUCCIÓN DE DEFORMIDADES DE ESTRUCTURAS ÓSEAS(ESTERNÓN, PARED \\nTORÁCICA), LA ELIMINACIÓN DE FRACTURAS Y TUMORES. LAS INDICACIONES DEL SISTEMA DE PECTUS NO DIFIEREN DE LAS DE CUALQUIER SISTEMA DE FIJACIÓN DE PECTUS. PRINCIPALES ÁREAS DE APLICACIÓN •DEFORMIDADES DEL PECTUS EN EL TÓRAX DE PALOMA  \\n•DEFORMIDADES DEL PECTUS EN EL TÓRAX DE ZAPATERO\",\"expediente\":\"20300862\",\"nivelriesgo\":\"IIb\",\"nombredireccion\":\"DIRECCIÓN DE DISPOSITIVOS MÉDICOS\",\"rol\":\"REPRESENTANTE LEGAL\",\"nombrerol\":\"ADRIANA ANDREA SANABRIA RINCON\",\"vidautil\":\"N/A\"}\n,{\"rsynso\":\"INVIMA 2026DM-0032012\",\"producto\":\"SISTEMA PECTUSBARRA DE SOPORTE PECTUS NO ESTÉRIL\",\"titular\":\"FIXMEDICAL SAS BIC\",\"estadoregistro\":\"Vigente\",\"fechavencimiento\":\"2036-01-30T00:00:00.000\",\"fechaexpedicion\":\"2026-01-30T00:00:00.000\",\"grupo\":\"MEDICO QUIRURGICOS\",\"modalidad\":\"IMPORTAR Y VENDER\",\"usos\":\"SON IMPLANTES QUIRÚRGICOS DISEÑADOS PARA CURAR DEFECTOS, FRACTURAS Y DEFORMIDADES DE LA PARED TORÁCICA. CON LOS IMPLANTES SE PUEDEN LOGRAR, CORREGIR O FIJAR LA RECONSTRUCCIÓN DE DEFORMIDADES DE ESTRUCTURAS ÓSEAS(ESTERNÓN, PARED \\nTORÁCICA), LA ELIMINACIÓN DE FRACTURAS Y TUMORES. LAS INDICACIONES DEL SISTEMA DE PECTUS NO DIFIEREN DE LAS DE CUALQUIER SISTEMA DE FIJACIÓN DE PECTUS. PRINCIPALES ÁREAS DE APLICACIÓN •DEFORMIDADES DEL PECTUS EN EL TÓRAX DE PALOMA  \\n•DEFORMIDADES DEL PECTUS EN EL TÓRAX DE ZAPATERO\",\"expediente\":\"20300862\",\"nivelriesgo\":\"IIb\",\"nombredireccion\":\"DIRECCIÓN DE DISPOSITIVOS MÉDICOS\",\"rol\":\"ACONDICIONADOR\",\"nombrerol\":\"FIXMEDICAL SAS BIC\",\"vidautil\":\"N/A\"}\n,{\"rsynso\":\"INVIMA 2026DM-0032012\",\"producto\":\"SISTEMA PECTUSBARRA DE SOPORTE PECTUS NO ESTÉRIL\",\"titular\":\"FIXMEDICAL SAS BIC\",\"estadoregistro\":\"Vigente\",\"fechavencimiento\":\"2036-01-30T00:00:00.000\",\"fechaexpedicion\":\"2026-01-30T00:00:00.000\",\"grupo\":\"MEDICO QUIRURGICOS\",\"modalidad\":\"IMPORTAR Y VENDER\",\"usos\":\"SON IMPLANTES QUIRÚRGICOS DISEÑADOS PARA CURAR DEFECTOS, FRACTURAS Y DEFORMIDADES DE LA PARED TORÁCICA. CON LOS IMPLANTES SE PUEDEN LOGRAR, CORREGIR O FIJAR LA RECONSTRUCCIÓN DE DEFORMIDADES DE ESTRUCTURAS ÓSEAS(ESTERNÓN, PARED \\nTORÁCICA), LA ELIMINACIÓN DE FRACTURAS Y TUMORES. LAS INDICACIONES DEL SISTEMA DE PECTUS NO DIFIEREN DE LAS DE CUALQUIER SISTEMA DE FIJACIÓN DE PECTUS. PRINCIPALES ÁREAS DE APLICACIÓN •DEFORMIDADES DEL PECTUS EN EL TÓRAX DE PALOMA  \\n•DEFORMIDADES DEL PECTUS EN EL TÓRAX DE ZAPATERO\",\"expediente\":\"20300862\",\"nivelriesgo\":\"IIb\",\"nombredireccion\":\"DIRECCIÓN DE DISPOSITIVOS MÉDICOS\",\"rol\":\"FABRICANTE\",\"nombrerol\":\"ALEDA MAKINA SANAYI DIS TICARET LIMITED SIRKETI\",\"vidautil\":\"N/A\"}\n,{\"rsynso\":\"INVIMA 2026DM-0032012\",\"producto\":\"SISTEMA PECTUSBARRA DE SOPORTE PECTUS NO ESTÉRIL\",\"titular\":\"FIXMEDICAL SAS BIC\",\"estadoregistro\":\"Vigente\",\"fechavencimiento\":\"2036-01-30T00:00:00.000\",\"fechaexpedicion\":\"2026-01-30T00:00:00.000\",\"grupo\":\"MEDICO QUIRURGICOS\",\"modalidad\":\"IMPORTAR Y VENDER\",\"usos\":\"SON IMPLANTES QUIRÚRGICOS DISEÑADOS PARA CURAR DEFECTOS, FRACTURAS Y DEFORMIDADES DE LA PARED TORÁCICA. CON LOS IMPLANTES SE PUEDEN LOGRAR, CORREGIR O FIJAR LA RECONSTRUCCIÓN DE DEFORMIDADES DE ESTRUCTURAS ÓSEAS(ESTERNÓN, PARED \\nTORÁCICA), LA ELIMINACIÓN DE FRACTURAS Y TUMORES. LAS INDICACIONES DEL SISTEMA DE PECTUS NO DIFIEREN DE LAS DE CUALQUIER SISTEMA DE FIJACIÓN DE PECTUS. PRINCIPALES ÁREAS DE APLICACIÓN •DEFORMIDADES DEL PECTUS EN EL TÓRAX DE PALOMA  \\n•DEFORMIDADES DEL PECTUS EN EL TÓRAX DE ZAPATERO\",\"expediente\":\"20300862\",\"nivelriesgo\":\"IIb\",\"nombredireccion\":\"DIRECCIÓN DE DISPOSITIVOS MÉDICOS\",\"rol\":\"IMPORTADOR\",\"nombrerol\":\"FIXMEDICAL SAS BIC\",\"vidautil\":\"N/A\"}]\n",
+   "params": {
+    "$limit": 300,
+    "$q": "zapatero",
+    "$select": "rsynso,producto,titular,estadoregistro,fechavencimiento,fechaexpedicion,grupo,modalidad,usos,expediente,nivelriesgo,nombredireccion,rol,nombrerol,vidautil"
+   },
+   "url": "https://www.datos.gov.co/resource/ui32-p9f2.json"
+  }
+ ]
+}

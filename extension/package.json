@@ -1,0 +1,13 @@
+{
+  "name": "verificador-invima-extension",
+  "version": "1.1.0-e2",
+  "private": true,
+  "type": "module",
+  "description": "Motor de la extension: veredicto de registro sanitario INVIMA por numero y por nombre (1.1.0-e2).",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "paridad": "node --test test/paridad.test.js",
+    "test:popup": "node --test test/manifest-and-popup.test.mjs",
+    "empaquetar": "node scripts/empaquetar.mjs"
+  }
+}

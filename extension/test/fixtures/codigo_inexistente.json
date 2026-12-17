@@ -1,0 +1,116 @@
+{
+ "caso": "codigo_inexistente",
+ "consulta": "C-1234",
+ "esperado": {
+  "alertas": [],
+  "avisos": [],
+  "base_legal": {
+   "extra": "No hay una norma verificada para esta categoria en esta version de la herramienta. No se cita ninguna para no inventarla.",
+   "fuente": "",
+   "norma": null,
+   "tramite": ""
+  },
+  "busqueda": {
+   "codigo": {
+    "base": "C1234",
+    "canon": "C1234",
+    "coincidencias": 0,
+    "consulta": "replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'C1234%' or replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'INVIMAC1234%'",
+    "motivo_salto": null,
+    "nivel": null,
+    "revision": null,
+    "se_busco": true
+   },
+   "nombre": {
+    "confirmadas": 0,
+    "descartados": 0,
+    "estrategia": "sin tokens",
+    "parciales": 0,
+    "tokens": []
+   }
+  },
+  "categoria": {
+   "ambito": null,
+   "autoridad": "INVIMA",
+   "base_legal": {
+    "extra": "No hay una norma verificada para esta categoria en esta version de la herramienta. No se cita ninguna para no inventarla.",
+    "fuente": "",
+    "norma": null,
+    "tramite": ""
+   },
+   "categoria": "DESCONOCIDA",
+   "discrepancia": null,
+   "origen": "palabras",
+   "prohibicion_confirmada": false,
+   "prohibido_pautar": false,
+   "requiere_registro": null,
+   "senales": []
+  },
+  "consulta": "C-1234",
+  "consultas_api": [
+   "rsynso (replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'C1234%' or replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'INVIMAC1234%')"
+  ],
+  "estado": "NO_ENCONTRADO",
+  "estrategia_busqueda": "sin tokens",
+  "fecha_consulta": "2026-12-17",
+  "fuentes": {
+   "alertas": "https://investigacionsanitaria.invima.gov.co/alertas-sanitarias",
+   "registros": "https://www.datos.gov.co/Salud-y-Protecci-n-Social/INFORMACI-N-SOBRE-RS-Y-NSO-VIGENTES-Y-VENCIDAS/ui32-p9f2"
+  },
+  "motivo_principal": "sin_registro",
+  "motivos": [
+   "No aparece ningún registro para «C-1234» en el dataset del INVIMA: se buscó el código C1234 en la columna rsynso y el nombre con los términos [ninguno].",
+   "Un código que no aparece puede estar mal copiado, ser de otro trámite o ser nuevo y no estar aún en el dataset. Pide el número completo al proveedor y confírmalo en el buscador del INVIMA antes de usarlo."
+  ],
+  "normalizado": {
+   "codigo": {
+    "base": "C1234",
+    "canon": "C1234",
+    "motivo_salto": null,
+    "revision": null,
+    "se_busca": true
+   },
+   "crudo": "C-1234",
+   "nombre": {
+    "refs": [
+     "1234"
+    ],
+    "tokens": []
+   }
+  },
+  "referencias_detectadas": [
+   "1234"
+  ],
+  "registros": [],
+  "resumen": "El código C1234 no aparece en el dataset del INVIMA",
+  "semaforo": "amarillo",
+  "terminos_busqueda": [],
+  "tipo": "sin_resultado",
+  "via": "ninguna",
+  "via_confirmacion": "nombre"
+ },
+ "opciones": {
+  "tipo": null,
+  "titular": null
+ },
+ "respuestas": [
+  {
+   "cuerpo": "[]\n",
+   "params": {
+    "$limit": 200,
+    "$select": "rsynso,producto,titular,estadoregistro,fechavencimiento,fechaexpedicion,grupo,modalidad,usos,expediente,nivelriesgo,nombredireccion,rol,nombrerol,vidautil",
+    "$where": "replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') = 'C1234' or replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') = 'INVIMAC1234'"
+   },
+   "url": "https://www.datos.gov.co/resource/ui32-p9f2.json"
+  },
+  {
+   "cuerpo": "[]\n",
+   "params": {
+    "$limit": 200,
+    "$select": "rsynso,producto,titular,estadoregistro,fechavencimiento,fechaexpedicion,grupo,modalidad,usos,expediente,nivelriesgo,nombredireccion,rol,nombrerol,vidautil",
+    "$where": "replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'C1234%' or replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'INVIMAC1234%'"
+   },
+   "url": "https://www.datos.gov.co/resource/ui32-p9f2.json"
+  }
+ ]
+}

@@ -1,0 +1,143 @@
+{
+ "caso": "codigo_otra_revision",
+ "consulta": "L 000532 R1",
+ "esperado": {
+  "alertas": [],
+  "avisos": [
+   "El registro L- 000532 R2 aparece en el dataset con la revisión R2; se usa esa fila."
+  ],
+  "base_legal": {
+   "extra": "Buenas practicas: Resolucion 2674 de 2013.",
+   "fuente": "https://normograma.invima.gov.co/compilacion/docs/decreto_3075_1997.htm",
+   "norma": "Decreto Ley 019 de 2012, articulo 126: los alimentos que se fabriquen, envasen o importen para comercializacion en el territorio nacional requieren notificacion sanitaria, permiso sanitario o registro sanitario",
+   "tramite": "Reglamentado por el Decreto 539 de 2014, que derogo el Decreto 3075 de 1997."
+  },
+  "busqueda": {
+   "codigo": {
+    "base": "L000532",
+    "canon": "L000532R1",
+    "coincidencias": 1,
+    "consulta": "replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'L000532%' or replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'INVIMAL000532%'",
+    "motivo_salto": null,
+    "nivel": "otra_revision",
+    "revision": 1,
+    "se_busco": true
+   },
+   "nombre": {
+    "confirmadas": 0,
+    "descartados": 0,
+    "estrategia": "sin tokens",
+    "parciales": 0,
+    "tokens": []
+   }
+  },
+  "candidatos_por_nombre": [],
+  "categoria": {
+   "ambito": {
+    "vigilado": true
+   },
+   "autoridad": "INVIMA",
+   "base_legal": {
+    "extra": "Buenas practicas: Resolucion 2674 de 2013.",
+    "fuente": "https://normograma.invima.gov.co/compilacion/docs/decreto_3075_1997.htm",
+    "norma": "Decreto Ley 019 de 2012, articulo 126: los alimentos que se fabriquen, envasen o importen para comercializacion en el territorio nacional requieren notificacion sanitaria, permiso sanitario o registro sanitario",
+    "tramite": "Reglamentado por el Decreto 539 de 2014, que derogo el Decreto 3075 de 1997."
+   },
+   "categoria": "ALIMENTO Y BEBIDA",
+   "discrepancia": null,
+   "origen": "dato",
+   "prohibicion_confirmada": false,
+   "prohibido_pautar": false,
+   "requiere_registro": true,
+   "senales": [
+    "dirección del INVIMA: DIRECCION DE ALIMENTOS Y BEBIDAS"
+   ]
+  },
+  "consulta": "L 000532 R1",
+  "consultas_api": [
+   "rsynso (replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'L000532%' or replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'INVIMAL000532%')"
+  ],
+  "estado": "NO_VIGENTE",
+  "estrategia_busqueda": "sin tokens",
+  "fecha_consulta": "2026-12-17",
+  "fuentes": {
+   "alertas": "https://investigacionsanitaria.invima.gov.co/alertas-sanitarias",
+   "registros": "https://www.datos.gov.co/Salud-y-Protecci-n-Social/INFORMACI-N-SOBRE-RS-Y-NSO-VIGENTES-Y-VENCIDAS/ui32-p9f2"
+  },
+  "motivo_principal": "vencimiento",
+  "motivos": [
+   "El registro L- 000532 R2 está en estado 'Vencido' (vencimiento 2006-09-09, titular ALEJANDRO AMPLE ACAYDE). Un registro no vigente no cubre el producto: no se puede pautar."
+  ],
+  "normalizado": {
+   "codigo": {
+    "base": "L000532",
+    "canon": "L000532R1",
+    "motivo_salto": null,
+    "revision": 1,
+    "se_busca": true
+   },
+   "crudo": "L 000532 R1",
+   "nombre": {
+    "refs": [
+     "000532"
+    ],
+    "tokens": []
+   }
+  },
+  "referencias_detectadas": [
+   "000532"
+  ],
+  "registro_consultado": "L000532R1",
+  "registros": [
+   {
+    "clase": "",
+    "contradiccion": null,
+    "dias_para_vencer": -7404,
+    "direccion": "DIRECCION DE ALIMENTOS Y BEBIDAS",
+    "estado": "Vencido",
+    "expediente": "23841",
+    "fecha_expedicion": "1999-01-01",
+    "fecha_vencimiento": "2006-09-09",
+    "grupo": "BEBIDAS ALCOHOLICAS",
+    "identidad": "confirmada",
+    "modalidad": "IMPORTAR Y VENDER",
+    "producto": "VINO DULCE DE MISA",
+    "registro": "L- 000532 R2",
+    "rol": "ALEJANDRO AMPLE ACAYDE",
+    "titular": "ALEJANDRO AMPLE ACAYDE",
+    "usos": "",
+    "vigente": false
+   }
+  ],
+  "resumen": "Registro vencido",
+  "semaforo": "rojo",
+  "terminos_busqueda": [],
+  "tipo": "registro",
+  "via": "codigo_otra_revision",
+  "via_confirmacion": "numero"
+ },
+ "opciones": {
+  "tipo": null,
+  "titular": null
+ },
+ "respuestas": [
+  {
+   "cuerpo": "[]\n",
+   "params": {
+    "$limit": 200,
+    "$select": "rsynso,producto,titular,estadoregistro,fechavencimiento,fechaexpedicion,grupo,modalidad,usos,expediente,nivelriesgo,nombredireccion,rol,nombrerol,vidautil",
+    "$where": "replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') = 'L000532R1' or replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') = 'INVIMAL000532R1' or replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') = 'L000532' or replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') = 'INVIMAL000532'"
+   },
+   "url": "https://www.datos.gov.co/resource/ui32-p9f2.json"
+  },
+  {
+   "cuerpo": "[{\"rsynso\":\"L- 000532 R2\",\"producto\":\"VINO DULCE DE MISA\",\"titular\":\"ALEJANDRO AMPLE ACAYDE\",\"estadoregistro\":\"Vencido\",\"fechavencimiento\":\"2006-09-09T00:00:00.000\",\"fechaexpedicion\":\"1999-01-01T00:00:00.000\",\"grupo\":\"BEBIDAS ALCOHOLICAS\",\"modalidad\":\"IMPORTAR Y VENDER\",\"expediente\":\"23841\",\"nombredireccion\":\"DIRECCION DE ALIMENTOS Y BEBIDAS\",\"rol\":\"IMPORTADOR\",\"nombrerol\":\"ALEJANDRO AMPLE ACAYDE\"}\n,{\"rsynso\":\"L- 000532 R2\",\"producto\":\"VINO DULCE DE MISA\",\"titular\":\"ALEJANDRO AMPLE ACAYDE\",\"estadoregistro\":\"Vencido\",\"fechavencimiento\":\"2006-09-09T00:00:00.000\",\"fechaexpedicion\":\"1999-01-01T00:00:00.000\",\"grupo\":\"BEBIDAS ALCOHOLICAS\",\"modalidad\":\"IMPORTAR Y VENDER\",\"expediente\":\"23841\",\"nombredireccion\":\"DIRECCION DE ALIMENTOS Y BEBIDAS\",\"rol\":\"FABRICANTE\",\"nombrerol\":\"DE MULLER S.A.\"}]\n",
+   "params": {
+    "$limit": 200,
+    "$select": "rsynso,producto,titular,estadoregistro,fechavencimiento,fechaexpedicion,grupo,modalidad,usos,expediente,nivelriesgo,nombredireccion,rol,nombrerol,vidautil",
+    "$where": "replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'L000532%' or replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','') like 'INVIMAL000532%'"
+   },
+   "url": "https://www.datos.gov.co/resource/ui32-p9f2.json"
+  }
+ ]
+}
