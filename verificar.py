@@ -128,11 +128,6 @@ NO_REGULADO = [
     "gorra", "maleta", "termo", "botella", "vaso", "plato", "cubo", "escoba",
 ]
 
-PREFIJOS_REGISTRO = (
-    "INVIMA", "SD", "NSO", "NSOH", "NSOC", "NSA", "PS", "RSA", "RSAA", "RSI",
-    "RSM", "ASUE", "EBC", "DM", "M", "C", "A", "IT", "RS", "PSA",
-)
-
 
 # --------------------------------------------------------------------------
 # Utilidades de texto
@@ -264,39 +259,61 @@ def escapar_soql(texto):
 
 
 # --------------------------------------------------------------------------
-# Deteccion del tipo de consulta
+# Normalizacion de la consulta
 # --------------------------------------------------------------------------
 
-def canonizar_registro(texto):
-    """Normaliza un numero de registro: mayusculas, sin espacios, sin 'INVIMA'."""
-    t = sin_acentos(texto).upper().strip()
-    t = re.sub(r"^INVIMA\s*", "", t)
-    t = re.sub(r"[\s.]", "", t)
-    return t
+MAX_LARGO_CODIGO = 25   # max(length(rsynso)) en ui32-p9f2, medido el 2026-12-16
+
+_RE_REVISION = re.compile(r"^(.*?[0-9])R0*([0-9]{1,3})$")
+_RE_NO_ALNUM = re.compile(r"[^A-Z0-9]+")
 
 
-def parece_registro(texto):
+def _canon_crudo(texto):
+    """Mayusculas, sin acentos, sin INVIMA inicial y sin separadores."""
+    t = sin_acentos(texto or "").upper().strip()
+    t = re.sub(r"^INVIMA", "", t)
+    return _RE_NO_ALNUM.sub("", t)
+
+
+def partir_codigo(canon):
+    """Separa la revision final. ('L000532R2') -> ('L000532', 2)."""
+    if not canon:
+        return None, None
+    m = _RE_REVISION.match(canon)
+    if m:
+        return m.group(1), int(m.group(2))
+    return canon, None
+
+
+def normalizar_consulta(texto):
     """
-    Decide si la consulta es un numero de registro y no un nombre de producto.
+    Prepara la consulta para buscar por los dos lados. No decide nada.
 
-    Criterio: cadena corta, solo codigo (letras/numeros/guiones), con al menos
-    4 digitos, y ademas con guion o con un prefijo conocido del INVIMA.
-    Asi 'REF 3129' no se confunde con un registro, pero 'SD2017-0003989',
-    'INVIMA 2022DM-0026318' y 'C-1234' si se reconocen.
+    Devuelve la forma canonica del codigo (base + revision) y los terminos de
+    nombre tal como los usa buscar_por_nombre. Un nombre de producto tambien
+    produce una base: 'Creatina 5000mg' -> 'CREATINA5000MG'. Eso no es un
+    error, es el punto: el codigo se busca y no aparece, y entonces decide el
+    nombre.
     """
-    t = canonizar_registro(texto)
-    if not t or len(t) > 32:
-        return False
-    if not re.match(r"^[A-Z0-9][A-Z0-9\-/]*$", t):
-        return False
-    if len(re.findall(r"\d", t)) < 4:
-        return False
-    if "-" in t:
-        return True
-    for prefijo in PREFIJOS_REGISTRO:
-        if t.startswith(prefijo) and len(t) > len(prefijo) + 3:
-            return True
-    return False
+    crudo = (texto or "").strip()
+    base, revision = partir_codigo(_canon_crudo(crudo))
+    canon = None
+    if base:
+        canon = base + ("R%d" % revision if revision is not None else "")
+    se_busca = bool(base) and len(base) <= MAX_LARGO_CODIGO
+    motivo = None
+    if not base:
+        motivo = "la consulta no tiene letras ni numeros"
+    elif not se_busca:
+        motivo = ("el codigo normalizado tiene %d caracteres y el mas largo "
+                  "del dataset mide %d" % (len(base), MAX_LARGO_CODIGO))
+    return {
+        "crudo": crudo,
+        "codigo": {"base": base, "revision": revision, "canon": canon,
+                   "se_busca": se_busca, "motivo_salto": motivo},
+        "nombre": {"tokens": tokens_significativos(crudo),
+                   "refs": sorted(extraer_referencias(crudo))},
+    }
 
 
 # --------------------------------------------------------------------------
@@ -324,37 +341,59 @@ def _dedupe(filas):
     return salida
 
 
-def buscar_por_registro(canon):
-    """Busca un registro exacto (con tolerancia de formato). Devuelve filas."""
-    variantes = [canon]
-    m = re.match(r"^(\d{4})([A-Z].*)$", canon)       # 2022DM-0026318 -> DM-0026318
-    if m:
-        variantes.append(m.group(2))
-    m = re.match(r"^(.*?)-R\d+$", canon)             # quita revision -R1, -R2
-    if m:
-        variantes.append(m.group(1))
-    m = re.match(r"^([A-Z]+)(\d{4})(\d+)$", canon)   # SD20170003989 -> SD2017-0003989
-    if m:
-        variantes.append("%s%s-%s" % (m.group(1), m.group(2), m.group(3)))
+_EXPR_CANON = ("replace(replace(replace(replace(upper(rsynso),'-',''),' ',''),'.',''),'/','')")
 
-    filas = []
-    usadas = []
-    for v in variantes:
-        v = escapar_soql(v)
-        if not v or v in usadas:
+
+def formas_codigo(cod):
+    """Las formas con las que puede estar guardado el codigo en rsynso."""
+    formas = []
+    for f in (cod["canon"], cod["base"]):
+        for g in (f, ("INVIMA" + f) if f else None):
+            if g and g not in formas:
+                formas.append(g)
+    return formas
+
+
+def where_codigo_exacto(cod):
+    return " or ".join("%s = '%s'" % (_EXPR_CANON, f) for f in formas_codigo(cod))
+
+
+def where_codigo_prefijo(cod):
+    b = cod["base"]
+    return "%s like '%s%%' or %s like 'INVIMA%s%%'" % (_EXPR_CANON, b, _EXPR_CANON, b)
+
+
+def clasificar_codigo(filas, cod):
+    """Separa las filas que son este codigo de las que son otra revision."""
+    exactas, otras = [], []
+    for f in filas:
+        base_r, rev_r = partir_codigo(_canon_crudo(f.get("rsynso") or ""))
+        if base_r != cod["base"]:
             continue
-        usadas.append(v)
-        try:
-            filas = socrata(API_RS, {
-                "$where": "upper(rsynso) like '%%%s%%'" % v,
-                "$select": CAMPOS,
-                "$limit": 50,
-            })
-        except ErrorFuente:
-            raise
-        if filas:
-            break
-    return _dedupe(filas), usadas
+        if rev_r == cod["revision"] or rev_r is None or cod["revision"] is None:
+            exactas.append(f)
+        else:
+            otras.append(f)
+    return exactas, otras
+
+
+def buscar_por_codigo(cod):
+    """Busca el codigo normalizado. Devuelve (filas, nivel, consulta_usada)."""
+    consulta = where_codigo_exacto(cod)
+    filas = socrata(API_RS, {"$where": consulta, "$select": CAMPOS, "$limit": 200})
+    exactas, otras = clasificar_codigo(filas, cod)
+    if exactas:
+        return _dedupe(exactas), "exacta", consulta
+    if otras:
+        return _dedupe(otras), "otra_revision", consulta
+    consulta = where_codigo_prefijo(cod)
+    filas = socrata(API_RS, {"$where": consulta, "$select": CAMPOS, "$limit": 200})
+    exactas, otras = clasificar_codigo(filas, cod)
+    if exactas:
+        return _dedupe(exactas), "exacta", consulta
+    if otras:
+        return _dedupe(otras), "otra_revision", consulta
+    return [], None, consulta
 
 
 def _consulta_like(tokens):
@@ -728,6 +767,20 @@ def _mejor(registros, identidades):
     return pool[0]
 
 
+def _motivo_nada(res):
+    """Frase para cuando no apareció nada, ni por código ni por nombre."""
+    b = res.get("busqueda") or {}
+    c = b.get("codigo") or {}
+    if c.get("se_busco"):
+        return ("No aparece ningún registro para «%s» en el dataset del INVIMA: se "
+                "buscó el código %s en la columna rsynso y el nombre con los términos "
+                "[%s]." % (res["consulta"], c.get("canon"),
+                           ", ".join((b.get("nombre") or {}).get("tokens") or []) or "ninguno"))
+    return ("No aparece ningún registro para «%s» en el dataset del INVIMA "
+            "(búsqueda por nombre: %s)." % (res["consulta"],
+                                            res.get("estrategia_busqueda", "")))
+
+
 def evaluar(consulta, tipo_forzado=None, sin_alertas=False, limite=5):
     hoy = dt.date.today()
     res = {
@@ -747,64 +800,96 @@ def evaluar(consulta, tipo_forzado=None, sin_alertas=False, limite=5):
             "alertas": URL_ALERTAS,
         },
     }
-    es_registro = parece_registro(consulta)
-    tokens_q, refs = [], set()
+    norm = normalizar_consulta(consulta)
+    res["normalizado"] = norm
+    cod = norm["codigo"]
+    tokens_q = norm["nombre"]["tokens"]
+    refs = set(norm["nombre"]["refs"])
+    res["terminos_busqueda"] = tokens_q
+    if refs:
+        res["referencias_detectadas"] = sorted(refs)
 
-    if es_registro:
-        canon = canonizar_registro(consulta)
-        res["tipo"] = "registro"
-        res["registro_consultado"] = canon
-        filas, variantes = buscar_por_registro(canon)
-        res["consultas_api"].append("rsynso like %s" % " / ".join(variantes))
-        if not filas:
-            res["semaforo"] = "rojo"
-            res["resumen"] = "El número %s no aparece en el dataset del INVIMA" % canon
-            res["motivos"].append(
-                "Se buscó '%s' en los 1.406.496 registros (RS y NSO) y no hay "
-                "ninguna coincidencia, ni con variantes de formato." % canon)
-            res["motivos"].append(
-                "Un número que no existe no sirve para pautar: o está mal copiado "
-                "o corresponde a otro tipo de trámite. Verifícalo en el buscador "
-                "de registros del INVIMA antes de usarlo.")
-            res["categoria"] = clasificar_categoria(consulta, tipo_forzado)
-            return res
-        registros = []
-        for f in filas:
-            r = _fila_a_registro(f, hoy)
-            r["identidad"] = "confirmada"
-            registros.append(r)
-        res["registros"] = registros
-    else:
-        res["tipo"] = "nombre"
-        tokens_q = tokens_significativos(consulta)
-        refs = extraer_referencias(consulta)
-        consulta_norm = " ".join(tokens_q)
-        res["terminos_busqueda"] = tokens_q
-        if refs:
-            res["referencias_detectadas"] = sorted(refs)
-        filas, estrategia = buscar_por_nombre(consulta, tokens_q)
+    filas_cod, nivel, consulta_soql = [], None, None
+    if cod["se_busca"]:
+        filas_cod, nivel, consulta_soql = buscar_por_codigo(cod)
+        res["consultas_api"].append("rsynso (%s)" % consulta_soql)
+
+    filas_nom, estrategia = [], "sin tokens"
+    if tokens_q:
+        filas_nom, estrategia = buscar_por_nombre(consulta, tokens_q)
         res["consultas_api"].append("busqueda por nombre (%s)" % estrategia)
-        res["estrategia_busqueda"] = estrategia
-        registros = []
-        for f in filas:
-            r = _fila_a_registro(f, hoy)
-            p = puntuar(consulta_norm, tokens_q, refs, f)
-            r.update(p)
-            registros.append(r)
-        descartados = [r for r in registros if r["identidad"] == "descartable"]
-        if descartados:
-            res["descartados"] = {
-                "total": len(descartados),
-                "ejemplo": descartados[0]["producto"][:110],
-            }
-        registros = [r for r in registros if r["identidad"] != "descartable"]
-        registros.sort(key=lambda r: (
-            {"confirmada": 0, "parcial": 1}.get(r["identidad"], 2),
-            -r["cobertura"],
+    res["estrategia_busqueda"] = estrategia
+
+    regs_cod = []
+    for f in filas_cod:
+        r = _fila_a_registro(f, hoy)
+        r["identidad"] = "confirmada"
+        regs_cod.append(r)
+
+    consulta_norm = " ".join(tokens_q)
+    regs_nom = []
+    for f in filas_nom:
+        r = _fila_a_registro(f, hoy)
+        r.update(puntuar(consulta_norm, tokens_q, refs, f))
+        regs_nom.append(r)
+    descartados = [r for r in regs_nom if r["identidad"] == "descartable"]
+    if descartados:
+        res["descartados"] = {"total": len(descartados),
+                              "ejemplo": descartados[0]["producto"][:110]}
+    regs_nom = [r for r in regs_nom if r["identidad"] != "descartable"]
+    regs_nom.sort(key=lambda r: ({"confirmada": 0, "parcial": 1}.get(r["identidad"], 2),
+                                 -r["cobertura"], 0 if r["vigente"] else 1))
+
+    confirmadas = [r for r in regs_nom if r["identidad"] == "confirmada"]
+    parciales = [r for r in regs_nom if r["identidad"] == "parcial"]
+
+    if nivel in ("exacta", "otra_revision"):
+        res["tipo"] = "registro"
+        res["via"] = "codigo" if nivel == "exacta" else "codigo_otra_revision"
+        res["registro_consultado"] = cod["canon"]
+        res["registros"] = sorted(regs_cod, key=lambda r: (
             0 if r["vigente"] else 1,
-        ))
-        res["registros"] = registros
-        res["total_candidatos"] = len(registros)
+            -(r["dias_para_vencer"] if r["dias_para_vencer"] is not None else -99999),
+            r["registro"], r["producto"]))
+        if nivel == "otra_revision":
+            r0 = res["registros"][0]
+            rev_r = partir_codigo(_canon_crudo(r0["registro"]))[1]
+            res["avisos"].append(
+                "El registro %s aparece en el dataset con la revisión R%s; se usa esa fila."
+                % (r0["registro"], rev_r))
+        res["candidatos_por_nombre"] = [
+            {"registro": r["registro"], "producto": r["producto"][:90],
+             "titular": r["titular"], "identidad": r["identidad"]}
+            for r in confirmadas[:3]]
+        if res["candidatos_por_nombre"]:
+            c0 = res["candidatos_por_nombre"][0]
+            res["avisos"].append(
+                "El nombre también coincide con el registro %s (%s). Se usó el código."
+                % (c0["registro"], c0["producto"]))
+    elif confirmadas:
+        res["tipo"] = "nombre"
+        res["via"] = "nombre_confirmada"
+        res["registros"] = regs_nom
+        res["total_candidatos"] = len(regs_nom)
+    elif parciales:
+        res["tipo"] = "nombre"
+        res["via"] = "nombre_candidatos"
+        res["registros"] = regs_nom
+        res["total_candidatos"] = len(regs_nom)
+    else:
+        res["tipo"] = "sin_resultado"
+        res["via"] = "ninguna"
+        res["registros"] = []
+
+    res["busqueda"] = {
+        "codigo": {"base": cod["base"], "revision": cod["revision"],
+                   "canon": cod["canon"], "se_busco": cod["se_busca"],
+                   "motivo_salto": cod["motivo_salto"], "nivel": nivel,
+                   "coincidencias": len(regs_cod), "consulta": consulta_soql},
+        "nombre": {"tokens": tokens_q, "estrategia": estrategia,
+                   "confirmadas": len(confirmadas), "parciales": len(parciales),
+                   "descartados": len(descartados)},
+    }
 
     # ---- marca (solo suplementos: el dataset principal no la trae) ----
     for r in res["registros"][:2]:
@@ -816,7 +901,7 @@ def evaluar(consulta, tipo_forzado=None, sin_alertas=False, limite=5):
 
     # ---- categoria ----
     texto_categoria = consulta
-    if res["tipo"] == "registro" and res["registros"]:
+    if res["via"] in ("codigo", "codigo_otra_revision") and res["registros"]:
         r0 = res["registros"][0]
         texto_categoria = "%s %s" % (consulta, r0["grupo"] or r0["producto"])
         cat = clasificar_categoria(texto_categoria, tipo_forzado)
@@ -830,7 +915,7 @@ def evaluar(consulta, tipo_forzado=None, sin_alertas=False, limite=5):
     # ---- alertas ----
     if not sin_alertas:
         terminos = []
-        if res["tipo"] == "registro" and res["registros"]:
+        if res["via"] in ("codigo", "codigo_otra_revision") and res["registros"]:
             r0 = res["registros"][0]
             terminos += tokens_significativos(r0["producto"])[:2]
             terminos += [" ".join(tokens_significativos(r0["titular"])[:2])]
@@ -845,7 +930,7 @@ def evaluar(consulta, tipo_forzado=None, sin_alertas=False, limite=5):
         producto_ref = None
         titular_ref = None
         identidad = []
-        if res["tipo"] == "nombre":
+        if res["via"] not in ("codigo", "codigo_otra_revision"):
             identidad = [consulta.strip(), re.sub(r"\s+", "", consulta.strip())]
         if res["registros"]:
             producto_ref = res["registros"][0]["producto"]
@@ -880,7 +965,7 @@ def evaluar(consulta, tipo_forzado=None, sin_alertas=False, limite=5):
             res["motivos"].append(
                 "La coincidencia es por el TITULAR, no por el nombre del producto: "
                 "revisa el PDF de la alerta para saber qué producto exacto señala.")
-    elif res["tipo"] == "registro":
+    elif res["via"] in ("codigo", "codigo_otra_revision"):
         r = res["registros"][0]
         if r["vigente"] and not r["contradiccion"] and (r["dias_para_vencer"] is None
                                                         or r["dias_para_vencer"] > DIAS_AVISO_VENCIMIENTO):
@@ -915,12 +1000,20 @@ def evaluar(consulta, tipo_forzado=None, sin_alertas=False, limite=5):
             r = mejor_conf
             if r["vigente"] and not r["contradiccion"] and (r["dias_para_vencer"] is None
                                                             or r["dias_para_vencer"] > DIAS_AVISO_VENCIMIENTO):
-                res["semaforo"] = "verde"
-                res["resumen"] = "Coincidencia con registro vigente"
+                # Un nombre no prueba nada: el registro puede ser de otro producto o
+                # de otra empresa. Verde solo cuando el codigo esta verificado.
+                res["semaforo"] = "amarillo"
+                res["resumen"] = "Coincidencia de nombre, sin código verificado"
                 res["motivos"].append(
-                    "El producto coincide con el registro %s (%s), Vigente hasta el %s, "
-                    "titular %s." % (r["registro"], r["producto"][:90],
-                                     r["fecha_vencimiento"], r["titular"]))
+                    "El nombre de la consulta aparece en el registro %s (%s), Vigente "
+                    "hasta el %s, titular %s. Es una coincidencia de nombre, no un "
+                    "código verificado: el registro puede ser de otro producto o de "
+                    "otra empresa." % (r["registro"], r["producto"][:90],
+                                       r["fecha_vencimiento"], r["titular"]))
+                res["motivos"].append(
+                    "No des por hecho que este producto tiene registro. Confirma el "
+                    "número con el proveedor y búscalo tal cual en el buscador de "
+                    "registros del INVIMA antes de pautar.")
             elif r["vigente"]:
                 res["semaforo"] = "amarillo"
                 res["resumen"] = "Coincidencia vigente con algo que revisar"
@@ -956,8 +1049,7 @@ def evaluar(consulta, tipo_forzado=None, sin_alertas=False, limite=5):
         elif requiere is True:
             res["semaforo"] = "rojo"
             res["resumen"] = "Sin registro INVIMA identificable"
-            res["motivos"].append(
-                "No aparece ningún registro para este producto en el dataset del INVIMA.")
+            res["motivos"].append(_motivo_nada(res))
             res["motivos"].append(
                 "La categoría %s exige registro sanitario (señal detectada: '%s'). "
                 "Sin registro no se puede vender ni pautar legalmente en Colombia." % (
@@ -975,8 +1067,7 @@ def evaluar(consulta, tipo_forzado=None, sin_alertas=False, limite=5):
         else:
             res["semaforo"] = "amarillo"
             res["resumen"] = "Sin registro y sin categoría clara"
-            res["motivos"].append(
-                "No aparece ningún registro para este producto en el dataset del INVIMA.")
+            res["motivos"].append(_motivo_nada(res))
             res["motivos"].append(
                 "El nombre no dice qué tipo de producto es, así que no puedo saber si "
                 "necesita registro. Si es suplemento, alimento, cosmético, medicamento "
@@ -988,7 +1079,7 @@ def evaluar(consulta, tipo_forzado=None, sin_alertas=False, limite=5):
         if r.get("contradiccion"):
             res["avisos"].append(
                 "%s: %s." % (r["registro"], r["contradiccion"]))
-    if res["tipo"] == "nombre" and res["registros"]:
+    if res["via"] in ("nombre_confirmada", "nombre_candidatos") and res["registros"]:
         sin_conf = [r for r in res["registros"] if r["identidad"] != "confirmada"]
         if sin_conf:
             res["avisos"].append(
@@ -1045,11 +1136,63 @@ def _envolver(texto, sangria=2, ancho=ANCHO):
     return "\n".join(" " * sangria + l for l in lineas)
 
 
+TIPOS_LEGIBLES = {
+    "registro": "número de registro",
+    "nombre": "nombre de producto",
+    "sin_resultado": "sin coincidencias",
+}
+
+
+def _tipo_legible(tipo):
+    return TIPOS_LEGIBLES.get(tipo, tipo or "")
+
+
+def _linea_busqueda(res):
+    """Que se busco por cada lado, en una sola linea."""
+    b = res.get("busqueda") or {}
+    c = b.get("codigo") or {}
+    n = b.get("nombre") or {}
+    if not c.get("se_busco"):
+        lado_codigo = "no consultado (%s)" % (c.get("motivo_salto") or "sin codigo")
+    else:
+        lado_codigo = c.get("canon") or "(vacio)"
+        if c.get("nivel") is None:
+            lado_codigo += " (sin coincidencias)"
+        elif c.get("nivel") == "otra_revision":
+            lado_codigo += " (otra revisión)"
+    toks = n.get("tokens") or []
+    lado_nombre = " ".join(toks) if toks else "sin términos útiles"
+    return "código %s · nombre: %s" % (lado_codigo, lado_nombre)
+
+
+def _texto_sin_registros(res):
+    """Texto del bloque SIN REGISTROS, nombrando las dos busquedas."""
+    b = res.get("busqueda") or {}
+    c = b.get("codigo") or {}
+    n = b.get("nombre") or {}
+    toks = ", ".join(n.get("tokens") or []) or "ninguno"
+    estrategia = n.get("estrategia") or res.get("estrategia_busqueda") or "sin tokens"
+    if c.get("se_busco"):
+        texto = ("Ningún registro del dataset coincide: se buscó el código %s en la "
+                 "columna rsynso y el nombre con los términos [%s] (búsqueda: %s)."
+                 % (c.get("canon"), toks, estrategia))
+    else:
+        texto = ("Ningún registro del dataset coincide: no se consultó el código (%s) "
+                 "y el nombre se buscó con los términos [%s] (búsqueda: %s)."
+                 % (c.get("motivo_salto") or "sin código", toks, estrategia))
+    desc = res.get("descartados")
+    if desc:
+        texto += (" Se descartaron %d registro(s) que solo compartían letras, "
+                  "por ejemplo: %s." % (desc["total"], desc["ejemplo"]))
+    return texto
+
+
 def imprimir(res, usar_color=True, limite=5):
     ancho = ANCHO
     print("=" * ancho)
     print(_c(" CONSULTA  ", NEGRITA, usar_color).strip() + "  " + res["consulta"])
-    print(" TIPO       " + ("número de registro" if res["tipo"] == "registro" else "nombre de producto"))
+    print(" TIPO       " + _tipo_legible(res["tipo"]))
+    print(" BÚSQUEDA   " + _linea_busqueda(res))
     etiqueta = {"verde": "VERDE", "amarillo": "AMARILLO", "rojo": "ROJO"}.get(res["semaforo"], "?")
     print(" RESULTADO  " + _c(etiqueta, res["semaforo"], usar_color) + "  ·  " + res["resumen"])
     print("=" * ancho)
@@ -1104,15 +1247,9 @@ def imprimir(res, usar_color=True, limite=5):
             if extra:
                 print(_envolver(" · ".join(extra), sangria=6))
             print()
-    elif res["tipo"] == "nombre":
+    elif res["tipo"] in ("nombre", "sin_resultado"):
         print(_c("SIN REGISTROS", NEGRITA, usar_color))
-        texto = ("Ningún registro del dataset coincide con este nombre "
-                 "(búsqueda: %s)." % res.get("estrategia_busqueda", ""))
-        desc = res.get("descartados")
-        if desc:
-            texto += (" Se descartaron %d registro(s) que solo compartían letras, "
-                      "por ejemplo: %s." % (desc["total"], desc["ejemplo"]))
-        print(_envolver(texto))
+        print(_envolver(_texto_sin_registros(res)))
         print()
 
     alertas = res.get("alertas") or []

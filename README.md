@@ -30,7 +30,7 @@ Un semáforo y el motivo:
 
 | Color | Significa |
 | --- | --- |
-| **VERDE** | Hay un registro vigente que cubre el producto, o el producto no es de una categoría que el INVIMA vigile. |
+| **VERDE** | Hay un registro vigente, verificado por su número, que cubre el producto, o el producto no es de una categoría que el INVIMA vigile. Una coincidencia por nombre nunca da verde. |
 | **AMARILLO** | Hay algo que revisar a mano: un registro vigente que vence pronto, un registro que figura vigente pero con fecha pasada, candidatos parecidos que no se pueden confirmar, o un producto sin registro cuya categoría no se pudo determinar. |
 | **ROJO** | Alerta sanitaria sobre el producto o su titular, registro vencido o no vigente, o producto de categoría regulada sin registro identificable. |
 
@@ -86,6 +86,10 @@ python verificar.py "rodillera con soporte metalico ref 3129"
 python verificar.py "SD2017-0003989"
 python verificar.py "INVIMA 2022DM-0026318"
 
+# el mismo código escrito de cualquier forma
+python verificar.py "C 1234"
+python verificar.py "L-003897 R1"
+
 # decir de qué tipo es el producto cuando el nombre no lo dice
 python verificar.py "Lullabites" --tipo suplemento
 
@@ -115,37 +119,52 @@ datos.gov.co y expórtalo como `SOCRATA_APP_TOKEN`; la herramienta lo envía sol
 
 ## Cómo decide
 
-### Si le pasas un número
+### Cómo busca
 
-Se normaliza el número (mayúsculas, sin espacios, sin el prefijo `INVIMA`) y se busca con
-tolerancia de formato: `2022DM-0026318` encuentra `INVIMA 2022DM-0026318`, y
-`SD2017-0003989-R1` encuentra `SD2017-0003989`. Luego:
+La consulta se normaliza una sola vez y se busca por los dos lados: por código y por
+nombre. No hay una decisión previa sobre "esto parece un número" o "esto parece un
+nombre"; decide lo que aparece.
 
-- Estado `Vigente`, vencimiento a más de 90 días y sin contradicción: **verde**.
-- Estado `Vigente` pero vence en 90 días o menos, o la fecha ya pasó: **amarillo**.
-- Cualquier otro estado (`Vencido`, `Cancelado`, `Negado`, `Suspendido`, `En trámite`...): **rojo**.
-- El número no aparece en el dataset: **rojo**, con el aviso de que puede estar mal copiado.
+- **Código.** Se quitan tildes, el prefijo `INVIMA` inicial y todos los separadores
+  (espacios, guiones, puntos, barras), y la revisión final (`R1`, `R-1`, `R2`) se compara
+  aparte, como número. Así `C 1234`, `C-1234` y `c.1234` son la misma consulta, y
+  `L-003897 R1` encuentra la fila `L-003897 R1`. La misma limpieza se aplica al valor
+  guardado, porque el dataset mezcla formatos: `INVIMA C - 033768`, `C.042455`,
+  `C.-042472`, `L- 000479`, `L- 000532 R2`. Si la igualdad no encuentra nada, se busca por
+  prefijo para alcanzar una revisión que no se escribió (`L 000532` encuentra
+  `L- 000532 R2`). Nada de lo que devuelve la API se da por bueno sin comparar la base
+  completa: `NSOC12343-22CO` no es `C1234` aunque lo contenga.
+- **Nombre.** El nombre comercial de un catálogo casi nunca coincide palabra por palabra
+  con el registro, porque el registro usa el nombre técnico del fabricante. La búsqueda
+  sigue siendo progresiva: índice de texto completo del portal, luego `LIKE` relajando
+  términos (todos, dos, uno, prefijo de cinco letras), puntaje por cobertura y por frase
+  literal, y confirmación solo cuando la consulta aparece literal en el nombre registrado
+  o cuando la referencia (`ref 3129`) aparece en el registro.
+- **Decisión.** Gana el código cuando aparece: el veredicto es el del registro, y si el
+  nombre además confirma otro registro se muestra como aviso. Si el código no aparece,
+  decide el nombre: coincidencia confirmada, candidatos parecidos, o nada. Cuando no
+  aparece en ningún lado manda la categoría: **rojo** si la exige, **verde** si no la
+  exige, **amarillo** si no se pudo determinar. Un nombre nunca da verde: aunque la
+  coincidencia sea exacta, el registro puede ser de otro producto o de otra empresa, así
+  que el resultado queda en **amarillo** con el número para que se confirme a mano.
+- **El semáforo no cambia.** `Vigente`, sin contradicción y con vencimiento a más de 90
+  días es **verde**; `Vigente` con contradicción o que vence en 90 días o menos es
+  **amarillo**; cualquier otro estado (`Vencido`, `Cancelado`, `Negado`, `Suspendido`,
+  `En trámite`...) es **rojo**.
 
-### Si le pasas un nombre
+Un código que no existe ya no se marca rojo automáticamente. Si la consulta no dice de qué
+producto se trata, la respuesta es **amarilla**, con el mensaje de qué se buscó y qué no
+apareció: `C 1234` da amarillo y no arrastra labiales de otra marca que solo comparten
+letras. El rojo queda para cuando hay evidencia: un registro que existe y no cubre el
+producto, una alerta, o una categoría regulada. Si sabes que el producto es un suplemento,
+`--tipo suplemento "SD2017-9999999"` da rojo.
 
-El nombre comercial de un catálogo de dropshipping casi nunca coincide palabra por palabra
-con el registro, porque el registro usa el nombre técnico del fabricante. Por eso la
-búsqueda es progresiva y honesta:
-
-1. Se quitan palabras de relleno (`con`, `para`, `ref`, `pack`...) y los números de referencia.
-2. Se busca primero con el índice de texto completo del portal (rápido incluso con
-   palabras comunes como "crema"), y si no hay nada se pasa a `LIKE` relajando los
-   términos: todos, dos, uno, y al final por prefijo de cinco letras (para variantes de
-   escritura).
-3. Cada candidato se puntúa por cobertura de términos y por frase literal.
-4. Un candidato solo se marca **confirmado** cuando la consulta aparece literal dentro del
-   nombre del producto registrado, o cuando la referencia (`ref 3129`) aparece en el
-   registro. Parecido de categoría no confirma nada.
-
-Con eso, el resultado es uno de: coincidencia confirmada con registro vigente (**verde**),
-coincidencia confirmada con registro no vigente (**rojo**), candidatos parecidos sin
-confirmar (**rojo** si la categoría exige registro, **amarillo** si no se puede saber), o
-sin ninguna coincidencia.
+Con `--json`, `tipo` toma tres valores (`registro`, `nombre`, `sin_resultado`) y `via` dice
+por dónde se resolvió (`codigo`, `codigo_otra_revision`, `nombre_confirmada`,
+`nombre_candidatos`, `ninguna`). Se agregan `normalizado` (la consulta partida en código y
+términos), `busqueda` (qué se consultó por cada lado y qué devolvió) y
+`candidatos_por_nombre` (los registros que confirmó el nombre cuando el veredicto lo dio el
+código).
 
 ### Las alertas
 
@@ -246,8 +265,9 @@ en un verde.
 
 ```
 verificar.py    # todo el programa: consulta, puntaje, alertas, salida
+tests/          # pruebas offline: python -m unittest discover -s tests
 README.md       # este archivo
-pruebas.md      # salida completa de los cuatro casos, con fecha
+pruebas.md      # salida completa de los casos de prueba, con fecha
 ```
 
 ## Fuentes oficiales

@@ -3,6 +3,11 @@
 Salida tal cual de `python verificar.py`, corrida contra las APIs el **14 de diciembre de 2026**.
 Sin colores (`--sin-color`) para que se lea igual en cualquier terminal y en GitHub.
 
+> Nota: estas salidas son de la versión anterior del buscador, la que decidía por la forma
+> del texto (`parece_registro()`). Con el buscador nuevo la salida cambia en dos detalles:
+> `TIPO` puede decir `sin coincidencias` y hay una línea `BÚSQUEDA` con lo que se consultó
+> por código y por nombre. No se regeneraron en ese cambio.
+
 ## 1. Producto sin registro conocido
 
 ```bash
