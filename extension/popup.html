@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verificador INVIMA</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="cabecera">
+    <img src="icons/icon-32.png" width="32" height="32" alt="">
+    <div>
+      <h1>Verificador INVIMA</h1>
+      <p>Número de registro o nombre del producto</p>
+    </div>
+  </header>
+
+  <form id="formulario">
+    <label for="consulta">Consulta</label>
+    <input id="consulta" name="consulta" type="text" autocomplete="off" required
+           placeholder="SD2017-0003989 o serum vitamina c">
+    <div class="acciones">
+      <button id="consultar" type="submit">Consultar</button>
+      <button id="cancelar" type="button" hidden>Cancelar</button>
+    </div>
+    <div id="progreso" hidden>
+      <div class="barra" aria-hidden="true"><div id="barra-relleno"></div></div>
+      <p id="progreso-texto" role="status"></p>
+    </div>
+
+    <details id="opciones">
+      <summary>Opciones avanzadas</summary>
+      <label for="tipo">Tipo de producto</label>
+      <select id="tipo" name="tipo"></select>
+      <label for="titular">Titular o importador declarado</label>
+      <input id="titular" name="titular" type="text" autocomplete="off"
+             placeholder="Opcional. No alcanza para verde.">
+    </details>
+  </form>
+
+  <section id="error" hidden role="alert"></section>
+  <section id="resultado" hidden aria-live="polite"></section>
+
+  <details id="panel-token">
+    <summary>Token de datos.gov.co</summary>
+    <p id="nota-token"></p>
+    <p id="estado-token"></p>
+    <label for="token">X-App-Token</label>
+    <input id="token" name="token" type="password" autocomplete="off" spellcheck="false">
+    <div class="acciones">
+      <button id="guardar-token" type="button">Guardar token</button>
+      <button id="borrar-token" type="button">Borrar token</button>
+    </div>
+  </details>
+
+  <div class="cache">
+    <button id="borrar-cache" type="button" class="secundario">Borrar caché local</button>
+    <p id="nota-cache" class="nota"></p>
+    <p id="estado-cache" class="nota"></p>
+  </div>
+
+  <footer>
+    <p>
+      <a id="enlace-fuente" href="https://www.datos.gov.co/Salud-y-Protecci-n-Social/INFORMACI-N-SOBRE-RS-Y-NSO-VIGENTES-Y-VENCIDAS/ui32-p9f2"
+         target="_blank" rel="noopener noreferrer">Fuente: Portal de Datos Abiertos www.datos.gov.co</a>
+    </p>
+    <p id="fecha-dataset">Fecha del dataset no disponible</p>
+  </footer>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
