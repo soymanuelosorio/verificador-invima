@@ -284,6 +284,11 @@ El verde solo sale si la categoría del producto está identificada y aparece en
 de "No". Si el nombre no alcanza para identificar la categoría, el resultado es `AVERIGUA`
 amarillo, aunque el producto parezca un accesorio: la duda no se resuelve adivinando.
 
+Y el verde dice sobre qué se apoya. El motivo nombra el origen de la categoría: "identificada
+por el nombre del producto" o "identificada por un dato del registro", según el caso. Así
+quien lee sabe si el veredicto se sostiene en un campo del dataset o en el nombre comercial
+que él mismo escribió.
+
 ### La base legal
 
 Cada veredicto sale con la norma que lo sostiene, citada. Todas las citas se verificaron

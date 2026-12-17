@@ -750,13 +750,14 @@ CONSULTA  organizador de cocina
 ==============================================================================
 
 POR QUÉ
-  · Categoría: MUEBLES Y HOGAR (señal detectada: 'organizador'). Un mueble o
-    un artículo de hogar no es un producto de uso o consumo humano con efecto
-    sobre la salud, y no está en la lista de productos que requieren registro
-    sanitario.
-  · Norma que define el ámbito: Ley 9 de 1979, artículo 457 (productos que
-    requieren registro sanitario) y Decreto 1290 de 1994, artículo 4
+  · No requiere registro: categoría MUEBLES Y HOGAR, identificada por el
+    nombre del producto. Un mueble o un artículo de hogar no es un producto de
+    uso o consumo humano con efecto sobre la salud, y no está en la lista de
+    productos que requieren registro sanitario.
+  · Fuera del ámbito del INVIMA según Ley 9 de 1979, artículo 457 (productos
+    que requieren registro sanitario) y Decreto 1290 de 1994, artículo 4
     (funciones del INVIMA).
+  · Si tu producto tiene un componente sanitario, verifícalo.
 
 CATEGORÍA   MUEBLES Y HOGAR · no requiere registro del INVIMA · señal: organizador · estimada por palabras
 
@@ -771,17 +772,12 @@ BASE LEGAL
 SIN REGISTROS
   Ningún registro del dataset coincide: se buscó el código ORGANIZADORDECOCINA
   en la columna rsynso y el nombre con los términos [organizador, cocina]
-  (búsqueda: prefijo 'organ'). Se descartaron 145 registro(s) que solo
+  (búsqueda: prefijo 'organ'). Se descartaron 149 registro(s) que solo
   compartían letras, por ejemplo: ORGANO GOLD GOURMET CAFE MOCHA.
 
 ALERTAS SANITARIAS
   Ninguna alerta menciona este producto ni su titular (se consultó:
   organizador de cocina, organizadordecocina, organizador).
-
-AVISOS
-  · La categoría sale de palabras del nombre. Si el producto tiene cualquier
-    componente sanitario (alimento, cosmético, suplemento, dispositivo), sí
-    requiere registro: confírmalo antes de pautar.
 
 FUENTES
   Registros: https://www.datos.gov.co/Salud-y-Protecci-n-Social/INFORMACI-N-SOBRE-RS-Y-NSO-VIGENTES-Y-VENCIDAS/ui32-p9f2
@@ -806,13 +802,14 @@ CONSULTA  zapatero de 10 niveles
 ==============================================================================
 
 POR QUÉ
-  · Categoría: MUEBLES Y HOGAR (señal detectada: 'zapatero'). Un mueble o un
-    artículo de hogar no es un producto de uso o consumo humano con efecto
-    sobre la salud, y no está en la lista de productos que requieren registro
-    sanitario.
-  · Norma que define el ámbito: Ley 9 de 1979, artículo 457 (productos que
-    requieren registro sanitario) y Decreto 1290 de 1994, artículo 4
+  · No requiere registro: categoría MUEBLES Y HOGAR, identificada por el
+    nombre del producto. Un mueble o un artículo de hogar no es un producto de
+    uso o consumo humano con efecto sobre la salud, y no está en la lista de
+    productos que requieren registro sanitario.
+  · Fuera del ámbito del INVIMA según Ley 9 de 1979, artículo 457 (productos
+    que requieren registro sanitario) y Decreto 1290 de 1994, artículo 4
     (funciones del INVIMA).
+  · Si tu producto tiene un componente sanitario, verifícalo.
 
 CATEGORÍA   MUEBLES Y HOGAR · no requiere registro del INVIMA · señal: zapatero · estimada por palabras
 
@@ -834,11 +831,6 @@ SIN REGISTROS
 ALERTAS SANITARIAS
   Ninguna alerta menciona este producto ni su titular (se consultó: zapatero
   de 10 niveles, zapaterode10niveles, zapatero).
-
-AVISOS
-  · La categoría sale de palabras del nombre. Si el producto tiene cualquier
-    componente sanitario (alimento, cosmético, suplemento, dispositivo), sí
-    requiere registro: confírmalo antes de pautar.
 
 FUENTES
   Registros: https://www.datos.gov.co/Salud-y-Protecci-n-Social/INFORMACI-N-SOBRE-RS-Y-NSO-VIGENTES-Y-VENCIDAS/ui32-p9f2
