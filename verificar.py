@@ -283,7 +283,8 @@ PALABRAS_NO_VIGILADAS = [
 ESTADOS = {
     "CUBIERTO":          ("verde",    "Registro verificado y vigente"),
     "NO_REQUIERE":       ("verde",    "No requiere registro del INVIMA"),
-    "POR_VENCER":        ("amarillo", "Vigente pero vence pronto o con contradiccion"),
+    "POR_VENCER":        ("amarillo", "Vigente pero vence pronto"),
+    "CONTRADICCION_FECHA": ("amarillo", "El estado Vigente contradice la fecha de vencimiento"),
     "NO_ENCONTRADO":     ("amarillo", "No aparece registro: averigua mas"),
     "AVERIGUA":          ("amarillo", "Sin evidencia suficiente: averigua mas"),
     "OTRA_AUTORIDAD":    ("amarillo", "Lo vigila otra autoridad, no el INVIMA"),
@@ -1513,7 +1514,16 @@ def evaluar(consulta, tipo_forzado=None, sin_alertas=False, limite=5,
                 and (r["dias_para_vencer"] is None
                      or r["dias_para_vencer"] > DIAS_AVISO_VENCIMIENTO))
 
-    if fuertes:
+    if nivel == "exacta" and not regs_cod:
+        # Defensa ante una respuesta inconsistente: la busqueda afirmo coincidencia
+        # exacta, pero no entrego filas. La ruta normal nunca debe producirlo.
+        _poner("AVERIGUA",
+               "El código figura como coincidencia exacta, pero no llegó ninguna fila")
+        res["motivos"].append(
+            "La búsqueda devolvió un nivel exacto sin datos del registro. No se puede "
+            "confirmar su estado: vuelve a consultar el código en el buscador del "
+            "INVIMA antes de usarlo.")
+    elif fuertes:
         a = fuertes[0]
         if es_codigo:
             # El codigo identifica el producto: la alerta si es evidencia.
@@ -1629,7 +1639,7 @@ def evaluar(consulta, tipo_forzado=None, sin_alertas=False, limite=5,
             # registro es suyo y que lo unico que pasa es que esta venciendo.
             dias = r["dias_para_vencer"]
             if dias is not None and dias < 0:
-                _poner("POR_VENCER",
+                _poner("CONTRADICCION_FECHA",
                        "El número es de otro importador y su fecha ya pasó: "
                        "confírmalo antes de usarlo")
             else:
@@ -1668,7 +1678,7 @@ def evaluar(consulta, tipo_forzado=None, sin_alertas=False, limite=5,
             # Fila que dice 'Vigente' con la fecha ya pasada: es la
             # contradiccion del dataset, no una vigencia. Ni dias negativos ni
             # "por vencer".
-            _poner("POR_VENCER",
+            _poner("CONTRADICCION_FECHA",
                    "El dataset dice 'Vigente' pero la fecha de vencimiento ya pasó")
             res["motivos"].append(
                 "La fecha de vencimiento ya pasó (%s, hace %d días) y el dataset "
@@ -1850,13 +1860,15 @@ def evaluar(consulta, tipo_forzado=None, sin_alertas=False, limite=5,
         "CUBIERTO": "registro",
         "NO_VIGENTE": "vencimiento",
         "POR_VENCER": "vencimiento",
+        "CONTRADICCION_FECHA": "contradiccion_fecha",
         "NO_ENCONTRADO": "sin_registro",
         "NO_REQUIERE": "categoria",
         "OTRA_AUTORIDAD": "categoria",
         "AVERIGUA": "sin_evidencia",
     }
     motivo = por_estado.get(res["estado"], "sin_evidencia")
-    if titular_discrepa and res["estado"] in ("AVERIGUA", "POR_VENCER"):
+    if titular_discrepa and res["estado"] in (
+            "AVERIGUA", "POR_VENCER", "CONTRADICCION_FECHA"):
         motivo = "titular"
     res["motivo_principal"] = motivo
     return res
