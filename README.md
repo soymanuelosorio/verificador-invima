@@ -33,7 +33,8 @@ colores para cinco situaciones distintas y eso aplastaba casos que no son lo mis
 | --- | --- | --- |
 | `CUBIERTO` | **VERDE** | Número de registro verificado y vigente. Es la única vía al verde por registro. |
 | `NO_REQUIERE` | **VERDE** | La categoría está identificada y figura en la tabla de ámbito como no vigilada por el INVIMA, con su razón y su norma. |
-| `POR_VENCER` | **AMARILLO** | El registro está vigente pero vence en 90 días o menos, o el estado contradice la fecha. Cuando la fecha ya pasó, el texto lo dice con los días transcurridos y señala la contradicción del dataset: nunca habla de días negativos ni de algo "por vencer". |
+| `POR_VENCER` | **AMARILLO** | El registro está vigente y vence en 90 días o menos. |
+| `CONTRADICCION_FECHA` | **AMARILLO** | El dataset marca el registro como `Vigente`, pero la fecha de vencimiento ya pasó. Se señala como contradicción del dataset, no como prueba de vigencia. |
 | `NO_ENCONTRADO` | **AMARILLO** | Se buscó y no aparece. No prueba que no lo tenga: puede estar con otro nombre o a nombre del importador. |
 | `AVERIGUA` | **AMARILLO** | Solo coincide el nombre, hay candidatos parecidos, el número existe pero está a nombre de otro importador, o la categoría sale de palabras y no de un dato. |
 | `OTRA_AUTORIDAD` | **AMARILLO** | Lo vigila el ICA u otra autoridad, no el INVIMA. |
