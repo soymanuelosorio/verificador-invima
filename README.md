@@ -52,8 +52,8 @@ y los avisos sobre datos contradictorios.
 En JSON, `motivo_principal` dice cuál de las señales manda en el resultado, porque el
 estado da el color pero no cuál pesó: `titular` (el titular que declaraste no coincide con
 el del registro), `alerta`, `prohibicion`, `vencimiento`, `registro`, `categoria`,
-`sin_registro` o `sin_evidencia`. Los campos que ya existían conservan su nombre y su
-valor; este solo se agrega.
+`sin_registro`, `sin_evidencia` o `contradiccion_fecha`. Los campos que ya existían
+conservan su nombre y su valor; este solo se agrega.
 
 ## La regla del verde
 
