@@ -254,7 +254,8 @@ class TestReglaDura(Base):
         self.nivel = "exacta"
         res = self.evaluar("INVIMA 2022DM-0026318")
         self.assertEqual(res["semaforo"], "amarillo")
-        self.assertEqual(res["estado"], "POR_VENCER")
+        self.assertEqual(res["estado"], "CONTRADICCION_FECHA")
+        self.assertEqual(res["motivo_principal"], "contradiccion_fecha")
         self.assertIn("ya pasó", res["resumen"])
         self.assertNotIn("por vencer", res["resumen"].lower())
         texto = " ".join(res["motivos"])
@@ -271,7 +272,8 @@ class TestReglaDura(Base):
         self.nivel = "exacta"
         res = self.evaluar("INVIMA 2022DM-0026318", titular="OTRO IMPORTADOR LTDA")
         self.assertEqual(res["semaforo"], "amarillo")
-        self.assertEqual(res["estado"], "POR_VENCER")
+        self.assertEqual(res["estado"], "CONTRADICCION_FECHA")
+        self.assertEqual(res["motivo_principal"], "titular")
         self.assertNotIn("por vencer", res["resumen"].lower())
         self.assertIn("ya pasó", res["resumen"])
         texto = " ".join(res["motivos"])
@@ -346,7 +348,17 @@ class TestMotivoPrincipal(Base):
             res = self.evaluar("INVIMA 2022DM-0026318",
                                titular="OTRO IMPORTADOR LTDA")
             self.assertEqual(res["motivo_principal"], "titular", vence)
-            self.assertIn(res["estado"], ("AVERIGUA", "POR_VENCER"))
+            self.assertIn(res["estado"], ("AVERIGUA", "POR_VENCER", "CONTRADICCION_FECHA"))
+
+    def test_contradiccion_fecha_tiene_estado_y_motivo_propio(self):
+        self.filas_cod = [fila(rsynso="INVIMA 2022DM-0026318",
+                               estadoregistro="Vigente",
+                               fechavencimiento=fecha(-300))]
+        self.nivel = "exacta"
+        res = self.evaluar("INVIMA 2022DM-0026318")
+        self.assertEqual(res["estado"], "CONTRADICCION_FECHA")
+        self.assertEqual(res["motivo_principal"], "contradiccion_fecha")
+        self.assertEqual(res["semaforo"], "amarillo")
 
     def test_sin_titular_declarado_el_motivo_principal_es_el_de_siempre(self):
         self.filas_cod = [fila(rsynso="INVIMA 2022DM-0026318")]
