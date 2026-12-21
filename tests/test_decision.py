@@ -45,6 +45,14 @@ class TestDecision(unittest.TestCase):
         self.assertEqual((cod["base"], cod["revision"]), ("L003897", 1))
         self.assertEqual(res["semaforo"], "rojo")
 
+    def test_nivel_exacto_sin_filas_no_lanza_index_error(self):
+        res, _, _ = self.correr("SD2017-0003989", filas_cod=[], nivel="exacta")
+        self.assertEqual((res["tipo"], res["via"], res["semaforo"]),
+                         ("registro", "codigo", "amarillo"))
+        self.assertEqual(res["estado"], "AVERIGUA")
+        self.assertEqual(res["registros"], [])
+        self.assertIn("coincidencia exacta", res["resumen"])
+
     def test_otra_revision_marca_aviso(self):
         res, _, _ = self.correr("L 000532 R1", filas_cod=[fila("L- 000532 R2")], nivel="otra_revision")
         self.assertEqual(res["via"], "codigo_otra_revision")

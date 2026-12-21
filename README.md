@@ -33,7 +33,8 @@ colores para cinco situaciones distintas y eso aplastaba casos que no son lo mis
 | --- | --- | --- |
 | `CUBIERTO` | **VERDE** | Número de registro verificado y vigente. Es la única vía al verde por registro. |
 | `NO_REQUIERE` | **VERDE** | La categoría está identificada y figura en la tabla de ámbito como no vigilada por el INVIMA, con su razón y su norma. |
-| `POR_VENCER` | **AMARILLO** | El registro está vigente pero vence en 90 días o menos, o el estado contradice la fecha. Cuando la fecha ya pasó, el texto lo dice con los días transcurridos y señala la contradicción del dataset: nunca habla de días negativos ni de algo "por vencer". |
+| `POR_VENCER` | **AMARILLO** | El registro está vigente y vence en 90 días o menos. |
+| `CONTRADICCION_FECHA` | **AMARILLO** | El dataset marca el registro como `Vigente`, pero la fecha de vencimiento ya pasó. Se señala como contradicción del dataset, no como prueba de vigencia. |
 | `NO_ENCONTRADO` | **AMARILLO** | Se buscó y no aparece. No prueba que no lo tenga: puede estar con otro nombre o a nombre del importador. |
 | `AVERIGUA` | **AMARILLO** | Solo coincide el nombre, hay candidatos parecidos, el número existe pero está a nombre de otro importador, o la categoría sale de palabras y no de un dato. |
 | `OTRA_AUTORIDAD` | **AMARILLO** | Lo vigila el ICA u otra autoridad, no el INVIMA. |
@@ -51,8 +52,8 @@ y los avisos sobre datos contradictorios.
 En JSON, `motivo_principal` dice cuál de las señales manda en el resultado, porque el
 estado da el color pero no cuál pesó: `titular` (el titular que declaraste no coincide con
 el del registro), `alerta`, `prohibicion`, `vencimiento`, `registro`, `categoria`,
-`sin_registro` o `sin_evidencia`. Los campos que ya existían conservan su nombre y su
-valor; este solo se agrega.
+`sin_registro`, `sin_evidencia` o `contradiccion_fecha`. Los campos que ya existían
+conservan su nombre y su valor; este solo se agrega.
 
 ## La regla del verde
 
